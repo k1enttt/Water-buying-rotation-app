@@ -63,8 +63,10 @@ function RequireAuth() {
 // màn bắt đầu, có rồi thì mở phòng dùng gần nhất (danh sách đã sắp theo -updated).
 function RoomResolver() {
   const { data: rooms, isPending } = useRooms()
+  const location = useLocation()
   if (isPending) return <Loading />
-  if (!rooms?.length) return <Navigate to="/start" replace />
+  // Chuyển tiếp lý do bị đá về đây, để màn bắt đầu giải thích được.
+  if (!rooms?.length) return <Navigate to="/start" replace state={location.state} />
   return <Navigate to={`/r/${rooms[0].id}`} replace />
 }
 

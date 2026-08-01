@@ -31,8 +31,8 @@ import {
   IconX,
 } from '@tabler/icons-react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router'
 
 import { pb, useAuthUser, type InvitePreview } from './pocketbase'
 import { keys, useClaimMembership, useCreateRoom, useInvite } from './queries'
@@ -62,10 +62,25 @@ function Screen({ title, onBack, children }: { title?: string; onBack?: () => vo
 export function StartPage() {
   const user = useAuthUser()
   const navigate = useNavigate()
+  const location = useLocation()
   const qc = useQueryClient()
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  // Bị đá về đây từ một link phòng mà mình không có quyền vào — thường là ai đó
+  // dán link phòng vào nhóm chat. Nói ra lý do, nếu không họ tưởng link hỏng.
+  //
+  // Đọc một lần rồi xoá: state của react-router nằm trong history entry nên
+  // sống sót qua cả reload, không xoá thì cảnh báo dính lại mãi ở màn này.
+  const [noRoomAccess] = useState(
+    () => !!(location.state as { noRoomAccess?: boolean } | null)?.noRoomAccess,
+  )
+  useEffect(() => {
+    if (noRoomAccess) navigate(location.pathname, { replace: true, state: null })
+    // chỉ chạy một lần sau lần render đầu
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Mã sai phải báo ngay tại chỗ chứ không chuyển màn rồi mới báo, nên kiểm tra
   // trước khi điều hướng. fetchQuery vừa kiểm vừa nạp sẵn cache cho màn sau.
@@ -90,6 +105,13 @@ export function StartPage() {
       <Text ta="center" fw={700} fz="lg" mb="lg">
         Chào {user?.name || 'bạn'} 👋
       </Text>
+
+      {noRoomAccess && (
+        <Alert color="yellow" mb="md">
+          Bạn chưa ở trong phòng đó. Nhập mã mời bên dưới để tham gia, hoặc nhờ người trong phòng
+          gửi lại link mời.
+        </Alert>
+      )}
 
       <Card withBorder padding="md" style={{ borderColor: 'var(--mantine-primary-color-filled)' }}>
         <Text size="xs" tt="uppercase" fw={700} c="var(--mantine-primary-color-filled)" mb="sm">

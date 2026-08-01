@@ -34,11 +34,12 @@ export function Shell() {
     to: item.path ? `/r/${roomId}/${item.path}` : `/r/${roomId}`,
   }))
 
-  // Phòng không tồn tại, hoặc mình đã bị mời khỏi phòng: server trả 404/403.
+  // Phòng không tồn tại, hoặc mình không ở trong đó: server trả 404/403.
   // Đừng vẽ ra một phòng rỗng trông y như thật — người dùng sẽ đọc dòng "không
   // ai đang rảnh để mua" và tưởng đó là tình trạng phòng của mình. Đẩy về bộ
-  // giải phòng để nó chọn phòng hợp lệ hoặc đưa tới màn bắt đầu.
-  if (isError) return <Navigate to="/" replace />
+  // giải phòng để nó chọn phòng hợp lệ hoặc đưa tới màn bắt đầu, kèm lý do để
+  // màn đó nói được vì sao chứ không im lặng.
+  if (isError) return <Navigate to="/" replace state={{ noRoomAccess: true }} />
 
   return (
     <AppShell
