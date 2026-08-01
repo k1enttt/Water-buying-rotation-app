@@ -26,6 +26,7 @@ export const keys = {
   purchases: (id: string) => ['room', id, 'purchases'] as const,
   history: (id: string, withVoided: boolean) => ['room', id, 'history', withVoided] as const,
   awaiting: (id: string, me: string) => ['room', id, 'awaiting', me] as const,
+  disputed: (id: string) => ['room', id, 'disputed'] as const,
   invite: (code: string) => ['invite', code] as const,
   notifications: ['notifications'] as const,
 }
@@ -181,6 +182,27 @@ export function useDisputePurchase(roomId: string) {
       qc.invalidateQueries({ queryKey: keys.room(roomId) })
       qc.invalidateQueries({ queryKey: keys.notifications })
     },
+  })
+}
+
+/**
+ * useDisputed lấy những bản ghi đang bị treo chờ admin phân xử.
+ *
+ * Cron tự xác nhận chỉ đụng `pending`, không đụng `disputed` — tranh chấp cần
+ * người quyết chứ không nên có bộ đếm giờ tự xử. Nhưng vì vậy một bản ghi bị
+ * treo sẽ nằm đó mãi nếu không ai nhắc, và trong lúc đó thứ tự lượt của cả
+ * phòng chạy trên bảng số thiếu một lần mua.
+ */
+export function useDisputed(roomId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: keys.disputed(roomId),
+    enabled,
+    queryFn: () =>
+      pb.collection('purchases').getFullList<Purchase>({
+        filter: pb.filter('room = {:room} && status = "disputed"', { room: roomId }),
+        sort: '-occurred_at',
+        expand: 'credited_to,created_by',
+      }),
   })
 }
 

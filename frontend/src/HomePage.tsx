@@ -17,6 +17,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router'
 
 import { ConfirmCard } from './ConfirmCard'
+import { DisputedBanner } from './DisputedBanner'
 import { NudgeModal } from './NudgeModal'
 import { PushPrompt } from './PushPrompt'
 import { RecordPurchaseSheet } from './RecordPurchaseSheet'
@@ -28,6 +29,7 @@ import { PurchaseRow, VoidModal, mergeJustVoided, useVoidFlow } from './purchase
 import { canAskForPush } from './push'
 import {
   useAwaitingMe,
+  useDisputed,
   useMemberships,
   useNextBuyer,
   useRecentPurchases,
@@ -56,6 +58,8 @@ export function HomePage() {
   const myMembership = memberships?.find((m) => m.user === user?.id)
   const recent = mergeJustVoided(purchases?.items ?? [], voidFlow.justVoided)
   const { data: awaiting } = useAwaitingMe(roomId, myMembership?.id ?? '')
+  const isAdmin = myMembership?.role === 'admin'
+  const { data: disputed } = useDisputed(roomId, isAdmin)
 
   return (
     <>
@@ -63,6 +67,12 @@ export function HomePage() {
         {/* Trên cùng: có câu hỏi đang chờ bạn thì nó quan trọng hơn cả việc tới
             lượt ai, vì im lặng ở đây cũng là một câu trả lời. */}
         <ConfirmCard roomId={roomId} purchases={awaiting ?? []} bottleLabel={bottleLabel} />
+
+        {/* Chỉ admin thấy: người khác có nhìn cũng không làm gì được, hiện ra chỉ
+            là một cảnh báo đỏ không có lối thoát. */}
+        {isAdmin && (
+          <DisputedBanner roomId={roomId} purchases={disputed ?? []} bottleLabel={bottleLabel} />
+        )}
 
         {nextPending ? (
           <Skeleton h={96} radius="md" />

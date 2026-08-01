@@ -2,7 +2,30 @@ import { Button, Group, Text } from '@mantine/core'
 import { IconRefresh } from '@tabler/icons-react'
 import { useState } from 'react'
 
-type State = 'idle' | 'checking' | 'up-to-date' | 'has-update' | 'unsupported'
+type State =
+  | 'idle'
+  | 'checking'
+  | 'up-to-date'
+  | 'has-update'
+  | 'failed'
+  // Trình duyệt không có Service Worker API.
+  | 'unsupported'
+  // Có API nhưng chưa đăng ký service worker nào — khác hẳn 'unsupported' và
+  // nguyên nhân thường không phải trình duyệt.
+  | 'not-registered'
+
+/**
+ * Hạn chờ cho một lần dò.
+ *
+ * try/catch một mình không đủ: server nhận kết nối rồi im (treo, quá tải, đứt
+ * giữa chừng) thì update() **không ném lỗi**, nó chờ. Đo thử bằng cách SIGSTOP
+ * server: sau 40 giây nút vẫn còn quay. Nên phải tự đặt hạn.
+ */
+const CHECK_TIMEOUT_MS = 10_000
+
+function rejectAfter(ms: number): Promise<never> {
+  return new Promise((_, reject) => setTimeout(() => reject(new Error('quá hạn dò')), ms))
+}
 
 /**
  * Kiểm tra bản cập nhật thủ công.
@@ -22,13 +45,20 @@ export function UpdateSection() {
       return
     }
     setState('checking')
-    const registration = await navigator.serviceWorker.getRegistration()
-    if (!registration) {
-      setState('unsupported')
-      return
+    try {
+      const registration = await navigator.serviceWorker.getRegistration()
+      if (!registration) {
+        setState('not-registered')
+        return
+      }
+      await Promise.race([registration.update(), rejectAfter(CHECK_TIMEOUT_MS)])
+      // Đọc cả `installing`: update() trả về ngay khi tải xong script, lúc đó bản
+      // mới mới đang cài chứ chưa kịp sang `waiting` — đo được là 19ms so với
+      // 100ms. Chỉ nhìn `waiting` là bỏ sót đúng nhịp người dùng bấm nút.
+      setState(registration.waiting || registration.installing ? 'has-update' : 'up-to-date')
+    } catch {
+      setState('failed')
     }
-    await registration.update()
-    setState(registration.waiting || registration.installing ? 'has-update' : 'up-to-date')
   }
 
   return (
@@ -44,6 +74,8 @@ export function UpdateSection() {
               checking: 'Đang kiểm tra…',
               'up-to-date': 'Bạn đang dùng bản mới nhất.',
               'has-update': 'Có bản mới. Chọn “Tải lại” ở dải thông báo bên dưới.',
+              failed: 'Không hỏi được server. Kiểm tra mạng rồi thử lại.',
+              'not-registered': 'Chưa chạy được ở chế độ nền. Tải lại trang rồi thử lại.',
               unsupported: 'Trình duyệt này không hỗ trợ cập nhật nền.',
             }[state]
           }
