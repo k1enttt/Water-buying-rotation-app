@@ -1,0 +1,33 @@
+import { Affix, Button, Group, Paper, Text } from '@mantine/core'
+import { useRegisterSW } from 'virtual:pwa-register/react'
+
+/**
+ * Hỏi trước khi nạp bản mới, thay vì tự tải lại — người dùng có thể đang mở dở
+ * sheet ghi nhận mua, tải lại giữa chừng là mất thao tác.
+ */
+export function UpdatePrompt() {
+  const {
+    needRefresh: [needRefresh, setNeedRefresh],
+    updateServiceWorker,
+  } = useRegisterSW()
+
+  if (!needRefresh) return null
+
+  return (
+    <Affix position={{ bottom: 12, left: 12, right: 12 }}>
+      <Paper withBorder shadow="md" p="sm">
+        <Group justify="space-between" wrap="nowrap">
+          <Text size="sm">Có phiên bản mới.</Text>
+          <Group gap="xs" wrap="nowrap">
+            <Button variant="subtle" size="sm" onClick={() => setNeedRefresh(false)}>
+              Để sau
+            </Button>
+            <Button size="sm" onClick={() => updateServiceWorker(true)}>
+              Tải lại
+            </Button>
+          </Group>
+        </Group>
+      </Paper>
+    </Affix>
+  )
+}

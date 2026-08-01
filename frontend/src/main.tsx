@@ -13,6 +13,7 @@ import { HomePage } from './HomePage'
 import { LoginPage } from './LoginPage'
 import { MembersPage } from './MembersPage'
 import { SettingsPage } from './SettingsPage'
+import { UpdatePrompt } from './UpdatePrompt'
 import { ClaimPage, CreateRoomPage, StartPage } from './onboarding'
 import { pb, useAuthUser } from './pocketbase'
 import { useRooms } from './queries'
@@ -77,6 +78,7 @@ createRoot(document.getElementById('root')!).render(
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <UpdatePrompt />
         </BrowserRouter>
       </QueryClientProvider>
     </MantineProvider>

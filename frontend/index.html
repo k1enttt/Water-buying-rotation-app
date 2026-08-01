@@ -6,6 +6,11 @@
     <!-- viewport-fit=cover là điều kiện để env(safe-area-inset-*) có giá trị
          thật trên iPhone, thanh điều hướng dưới cần nó. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#228be6" />
+    <!-- iOS không lấy icon từ manifest, phải chỉ riêng ở đây. Đúng đường này mới
+         thêm được vào Màn hình chính, và đó lại là điều kiện bắt buộc để Web Push
+         chạy trên iPhone (Safari 16.4+). -->
+    <link rel="apple-touch-icon" href="/pwa-192.png" />
     <title>Tới Lượt</title>
   </head>
   <body>

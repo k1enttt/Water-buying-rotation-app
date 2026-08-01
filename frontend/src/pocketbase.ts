@@ -1,4 +1,4 @@
-import PocketBase, { type RecordModel } from 'pocketbase'
+import PocketBase, { type ClientResponseError, type RecordModel } from 'pocketbase'
 import { useSyncExternalStore } from 'react'
 
 // Cùng origin: khi chạy thật, một binary PocketBase phục vụ cả API lẫn web app.
@@ -8,6 +8,26 @@ export const pb = new PocketBase(window.location.origin)
 // SDK mặc định hủy request cũ khi có request trùng key. Với TanStack Query chạy
 // nhiều truy vấn song song, cơ chế đó hủy nhầm request đang cần.
 pb.autoCancellation(false)
+
+// Token sống 5 ngày và có cờ gia hạn được, nhưng SDK không tự gia hạn. Không gọi
+// thì người dùng mở app mỗi ngày vẫn bị đá ra đăng nhập lại đúng ngày thứ sáu.
+//
+// Gọi luôn lúc nạp trang, không chờ: nếu server từ chối (tài khoản bị xóa, token
+// bị thu hồi) thì phiên bị dọn và RequireAuth đưa về màn đăng nhập. Đây cũng là
+// chỗ duy nhất hỏi server xem phiên còn giá trị thật không — isValid chỉ xem hạn
+// ghi trong token chứ không hỏi ai.
+if (pb.authStore.isValid) {
+  pb.collection('users')
+    .authRefresh()
+    .catch((err: ClientResponseError) => {
+      // CHỈ dọn khi server thật sự từ chối. Mất mạng cũng ném lỗi ở đây, mà đá
+      // người dùng ra vì wifi chập chờn thì tệ hơn nhiều so với việc giữ phiên
+      // và để họ dùng tiếp bằng dữ liệu đã cache.
+      if (err?.status === 401 || err?.status === 403) {
+        pb.authStore.clear()
+      }
+    })
+}
 
 /**
  * useAuthUser đọc trạng thái đăng nhập từ pb.authStore.

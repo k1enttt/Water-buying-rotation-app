@@ -4,6 +4,7 @@ package main
 
 import (
 	"log"
+	"mime"
 	"os"
 
 	"github.com/pocketbase/pocketbase"
@@ -17,6 +18,12 @@ import (
 )
 
 func main() {
+	// Go không biết đuôi .webmanifest nên phục vụ nó dưới dạng text/plain, và
+	// trình duyệt có thể từ chối cài PWA vì sai kiểu nội dung.
+	if err := mime.AddExtensionType(".webmanifest", "application/manifest+json"); err != nil {
+		log.Fatal(err)
+	}
+
 	app := pocketbase.New()
 
 	migratecmd.MustRegister(app, app.RootCmd, migratecmd.Config{
