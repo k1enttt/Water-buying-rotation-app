@@ -823,69 +823,91 @@ Kênh 3 **không phải** cách gửi thông báo — nó là đường lui cho 
 
 ---
 
-## Phụ lục A — Mã giả thuật toán
+## Phụ lục A — Sơ đồ thuật toán
 
-```ts
-const UNIT = 720_720; // 1 lượt; BCNN(1..16)
+Bốn sơ đồ dưới đây mô tả toàn bộ phần tính lượt. Đọc được mà không cần biết lập trình — mọi con số kỹ thuật đã nằm ở §4.
 
-/** Sinh bút toán cho một lần mua. Chạy trong hook backend, trong một transaction. */
-function postPurchase(room: Room, p: Purchase): LedgerEntry[] {
-  const entries: LedgerEntry[] = [];
-  const total = UNIT * p.quantity;
+> Bản cài đặt thật là `backend/internal/ledger`. Sơ đồ ở đây vẽ theo đúng mã đó; lệch nhau thì mã đúng, sơ đồ sai.
 
-  // (a) Đóng góp — chia đều nếu mua chung
-  const credited = p.credited_to;              // mảng membership id
-  const share = Math.floor(total / credited.length);
-  let rem = total - share * credited.length;
-  credited.forEach((m, i) => {
-    entries.push({ membership: m, delta: share + (i < rem ? 1 : 0),
-                   reason: 'contribution', purchase: p.id });
-  });
+### A.1 Ghi nhận một lần mua
 
-  // (b) Nghĩa vụ — chia cho người đang uống nước TẠI THỜI ĐIỂM p.occurred_at
-  const drinkers = activeDrinkersAt(room, p.occurred_at);   // loại unavailable, left
-  const n = drinkers.length;
-  if (n > 0) {
-    const per = Math.floor(total / n);
-    rem = total - per * n;                     // = 0 khi n ≤ 16
-    const ranked = [...drinkers].sort(byBalanceAsc);
-    ranked.forEach((m, i) => {
-      entries.push({ membership: m.id, delta: -(per + (i < rem ? 1 : 0)),
-                     reason: 'consumption', purchase: p.id });
-    });
-  }
-  return entries;   // bất biến: tổng delta = 0
-}
+Mỗi lần mua sinh ra hai vế đối nhau: **cộng công** cho người bỏ tiền, **trừ nợ** cho người uống nước. Hai vế luôn bằng nhau, nên sổ cái của cả phòng cộng lại luôn bằng 0.
 
-/** Chọn người tiếp theo. */
-function nextBuyer(room: Room): Membership | null {
-  const c = room.memberships.filter(m => m.status === 'active');
-  if (c.length === 0) return null;             // → cảnh báo cả phòng (E28)
-  return c.sort((a, b) =>
-      a.balance_units - b.balance_units                       // 1. ai nợ nhiều nhất
-   || dateAsc(a.last_purchased_at, b.last_purchased_at)       // 2. ai lâu chưa mua
-   || a.rotation_order - b.rotation_order                     // 3. thứ tự vòng
-  )[0];
-}
-
-/** Hàng chờ dự đoán: mô phỏng trên bản sao trong bộ nhớ. */
-function queue(room: Room, k = 3): Membership[] {
-  const ghost = clone(room), out = [];
-  for (let i = 0; i < k; i++) {
-    const n = nextBuyer(ghost);
-    if (!n) break;
-    out.push(n);
-    applySimulatedPurchase(ghost, n);
-  }
-  return out;
-}
-
-/** Hủy một lần mua: ghi nghịch đảo, không xóa gì. */
-function voidPurchase(p: Purchase): LedgerEntry[] {
-  return ledgerOf(p).map(e => ({ ...e, delta: -e.delta,
-                                 reason: 'void_reversal', note: `hủy #${p.id}` }));
-}
+```mermaid
+flowchart TD
+    start(["Có người bấm Ghi nhận đã mua"]) --> given[/"Ai được ghi công, và mua mấy bình"/]
+    given --> ok{"Có ít nhất một người<br>và ít nhất một bình?"}
+    ok -- Không --> nope(["Không ghi gì cả"])
+    ok -- Có --> credit["CỘNG CÔNG<br>chia đều số bình cho những người được ghi công"]
+    credit --> drink{"Trong phòng còn ai<br>đang uống nước không?"}
+    drink -- "Còn" --> debt["TRỪ NỢ<br>chia đều số bình cho những người đang uống nước"]
+    drink -- "Không, cả phòng đang vắng" --> self["TRỪ NỢ vào chính người vừa mua"]
+    debt --> out[/"Các dòng bút toán, ghi thêm vào sổ cái"/]
+    self --> out
+    out --> done(["Xong"])
 ```
+
+Ba điều dễ bỏ sót ở sơ đồ này:
+
+- **Cộng công không loại ai.** Người đang vắng mặt mà tạt về mua một bình vẫn được ghi công đủ. Chỉ vế trừ nợ mới bỏ qua người vắng.
+- **Chia luôn chẵn.** Phòng từ 16 người trở xuống chia không bao giờ dư — xem §4.3. Phòng đông hơn thì phần lẻ được phát cho người đang thiếu nhiều nhất.
+- **Nhánh "cả phòng đang vắng"** tồn tại để tổng sổ cái không bao giờ khác 0. Không có nhánh này, một lần mua lúc cả nhà đi vắng sẽ cộng mà không trừ.
+
+### A.2 Chọn người tới lượt
+
+```mermaid
+flowchart TD
+    start(["Cần biết đến lượt ai"]) --> filter["Lấy danh sách những người đang ở phòng,<br>bỏ người vắng mặt và người đã rời"]
+    filter --> any{"Còn ai trong danh sách?"}
+    any -- "Không còn ai" --> none(["Báo cả phòng: lúc này không ai đủ điều kiện mua"])
+    any -- "Còn" --> sort["Xếp hàng theo ba tiêu chí, ưu tiên từ trên xuống:<br>1 — ai đang thiếu nhiều nhất<br>2 — ai lâu chưa mua nhất<br>3 — thứ tự vòng do phòng tự đặt"]
+    sort --> pick["Lấy người đứng đầu hàng"]
+    pick --> reason["Ghi lại tiêu chí nào đã tách họ<br>khỏi người đứng thứ hai"]
+    reason --> out[/"Người tới lượt, kèm lý do được chọn"/]
+    out --> done(["Xong"])
+```
+
+Ô "ghi lại tiêu chí" không thừa. Lý do đi ra cùng tên người, để màn **"Vì sao đến lượt X?"** (§4.6) đọc lại đúng thứ vừa xảy ra thay vì tự suy đoán — suy đoán lại là mở đường cho lời giải thích lệch khỏi kết quả thật. Bốn lý do có thể xảy ra:
+
+| Người đứng đầu hơn người thứ hai ở đâu | Câu app nói với người dùng |
+|---|---|
+| Đang thiếu nhiều hơn | *đang thiếu nhiều nhất phòng* |
+| Thiếu bằng nhau, nhưng lâu chưa mua hơn | *lâu nhất chưa tới lượt* |
+| Hòa cả hai tiêu chí trên | *theo thứ tự vòng phòng tự đặt* |
+| Không có người thứ hai để so | *không còn ai khác đủ điều kiện* |
+
+### A.3 Hàng chờ dự đoán
+
+Màn hình chính hiện "sắp tới lượt ai" cho vài người kế tiếp. Không ai mua thật cả — app chỉ diễn thử trên một bản nháp.
+
+```mermaid
+flowchart TD
+    start(["Muốn biết ba người mua kế tiếp"]) --> copy["Chép ra một bản nháp của phòng,<br>số liệu thật không bị đụng tới"]
+    copy --> enough{"Đã đủ ba người chưa?"}
+    enough -- "Đủ rồi" --> out[/"Hàng chờ dự đoán"/]
+    enough -- "Chưa" --> pick[["Chọn người tới lượt — xem A.2"]]
+    pick --> found{"Có chọn được ai không?"}
+    found -- "Không, hết người" --> out
+    found -- "Có" --> add["Thêm tên họ vào hàng chờ"]
+    add --> sim[["Trên bản nháp, coi như họ vừa mua một bình — xem A.1"]]
+    sim --> enough
+    out --> done(["Xong"])
+```
+
+Vòng lặp này chính là lý do hàng chờ không phải "A rồi B rồi C" cứng nhắc: mỗi bước mô phỏng làm số liệu đổi, nên bước sau có thể chọn ra người mà vòng tròn đơn giản không chọn.
+
+### A.4 Hủy một lần mua
+
+```mermaid
+flowchart TD
+    start(["Một lần mua bị hủy"]) --> read[/"Những dòng bút toán mà lần mua đó đã sinh ra"/]
+    read --> flip["Với mỗi dòng, ghi thêm một dòng ngược dấu:<br>cộng thành trừ, trừ thành cộng"]
+    flip --> keep["Dòng cũ giữ nguyên, không xóa dòng nào"]
+    keep --> out[/"Các dòng nghịch đảo, ghi thêm vào sổ cái"/]
+    out --> done(["Số dư trở lại như chưa từng có lần mua đó,<br>nhưng lịch sử vẫn kể lại được chuyện gì đã xảy ra"])
+```
+
+Sổ cái **chỉ ghi thêm, không sửa không xóa** (§5.3 E20). Nhờ vậy mọi con số đều truy ngược được về một sự kiện có thật, và một lần hủy nhầm cũng hủy ngược lại được.
 
 ## Phụ lục B — Kết quả mô phỏng
 
