@@ -30,4 +30,11 @@ body,
     min-width: 44px;
     min-height: 44px;
   }
+
+  /* Công tắc: cần gạt chỉ cao 20px, nhưng cả hàng đều bấm được nhờ <label>. Nới
+     hàng lên 44px thay vì nới cần gạt — phóng to cần gạt sẽ phá tỷ lệ của nó. */
+  .mantine-Switch-root {
+    min-height: 44px;
+    align-items: center;
+  }
 }

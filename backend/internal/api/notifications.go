@@ -95,6 +95,77 @@ func nudgeTarget(app core.App, roomID, membershipID string) (*core.Record, error
 	return app.FindRecordById("memberships", next.ID)
 }
 
+// notifyPurchase báo cho cả phòng biết vừa có người mua (§11.1
+// `purchase_recorded`), trừ chính người ghi bản ghi.
+//
+// Không trả lỗi: báo hỏng thì lần mua vẫn phải đứng nguyên. Xem announcePurchase.
+func notifyPurchase(app core.App, purchase *core.Record) {
+	roomID := purchase.GetString("room")
+	members, err := roomMemberships(app, roomID)
+	if err != nil {
+		app.Logger().Warn("không đọc được thành viên để báo lần mua", "err", err)
+		return
+	}
+
+	names := make(map[string]string, len(members))
+	for _, m := range members {
+		names[m.Id] = m.GetString("display_name")
+	}
+	// Ghi công theo credited_to chứ không theo created_by: mua hộ thì người bỏ
+	// tiền mới là người đáng được cảm ơn.
+	buyers := make([]string, 0, 2)
+	for _, id := range purchase.GetStringSlice("credited_to") {
+		if n := names[id]; n != "" {
+			buyers = append(buyers, n)
+		}
+	}
+	if len(buyers) == 0 {
+		return
+	}
+
+	who := strings.Join(buyers, " và ")
+	title := fmt.Sprintf("%s vừa mua %d %s", who, purchase.GetInt("quantity"), bottleLabel(app, roomID))
+	body := fmt.Sprintf("Cảm ơn %s 💧", who)
+
+	author := purchase.GetString("created_by")
+	for _, m := range members {
+		userID := m.GetString("user")
+		// Thành viên ảo chưa gắn tài khoản thì không có hộp thư nào để ghi vào.
+		if m.Id == author || userID == "" {
+			continue
+		}
+		user, err := app.FindRecordById("users", userID)
+		if err != nil || !wantsPurchaseAlerts(user) {
+			continue
+		}
+		if _, err := createNotification(app, notificationInput{
+			RoomID:      roomID,
+			RecipientID: m.Id,
+			ActorID:     author,
+			Type:        "purchase_recorded",
+			Title:       title,
+			Body:        body,
+		}); err != nil {
+			app.Logger().Warn("ghi thông báo lần mua hỏng", "err", err, "recipient", m.Id)
+		}
+	}
+}
+
+// wantsPurchaseAlerts đọc công tắc trong users.notification_prefs. Thiếu khóa =
+// bật: mặc định của một thông báo là được gửi, phải chủ động tắt.
+//
+// Tắt công tắc thì KHÔNG ghi hộp thư luôn, khác hẳn giờ yên lặng vốn chỉ hoãn.
+// "Đừng báo" mà chuông vẫn đỏ thì công tắc trông như hỏng.
+func wantsPurchaseAlerts(user *core.Record) bool {
+	var prefs struct {
+		PurchaseRecorded *bool `json:"purchaseRecorded"`
+	}
+	if err := user.UnmarshalJSONField("notification_prefs", &prefs); err != nil {
+		return true
+	}
+	return prefs.PurchaseRecorded == nil || *prefs.PurchaseRecorded
+}
+
 type notificationInput struct {
 	RoomID      string
 	RecipientID string

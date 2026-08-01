@@ -12,7 +12,10 @@ import (
 	"github.com/k1enttt/water-buying-rotation-app/backend/internal/ledger"
 )
 
-const defaultEditWindow = 15 * time.Minute
+const (
+	defaultEditWindow  = 15 * time.Minute
+	defaultBottleLabel = "bình"
+)
 
 // RegisterHooks gắn mọi record hook của app.
 func RegisterHooks(app core.App) {
@@ -27,6 +30,7 @@ func RegisterHooks(app core.App) {
 	app.OnRecordUpdateRequest("purchases").BindFunc(guardVoid)
 	app.OnRecordCreateExecute("purchases").BindFunc(postPurchase)
 	app.OnRecordUpdateExecute("purchases").BindFunc(reversePurchase)
+	app.OnRecordAfterCreateSuccess("purchases").BindFunc(announcePurchase)
 }
 
 // stampAuthor ép created_by về đúng membership của người gọi trong phòng đó, và
@@ -108,6 +112,20 @@ func postPurchase(e *core.RecordEvent) error {
 		}
 		return writeLedger(txApp, e.Record)
 	})
+}
+
+// announcePurchase báo cho cả phòng sau khi lần mua đã chắc chắn nằm trong DB.
+//
+// Cố ý dùng AfterCreateSuccess — ngược hẳn postPurchase ngay bên trên, và có lý
+// do. Sổ cái phải nằm trong cùng transaction vì nó là bất biến. Thông báo thì
+// không: gửi hỏng không được phép kéo theo lần mua, và createNotification có gọi
+// Web Push ra ngoài mạng, giữ transaction mở suốt lúc chờ mạng là sai.
+func announcePurchase(e *core.RecordEvent) error {
+	if err := e.Next(); err != nil {
+		return err
+	}
+	notifyPurchase(e.App, e.Record)
+	return nil
 }
 
 // reversePurchase ghi bút toán nghịch đảo khi một lần mua chuyển sang hủy.
@@ -302,4 +320,22 @@ func editWindow(app core.App, roomID string) time.Duration {
 		return defaultEditWindow
 	}
 	return time.Duration(*settings.EditWindowMinutes) * time.Minute
+}
+
+// bottleLabel là cách phòng gọi thứ phải mua ("bình 20L"), dùng trong câu thông báo.
+func bottleLabel(app core.App, roomID string) string {
+	room, err := app.FindRecordById("rooms", roomID)
+	if err != nil {
+		return defaultBottleLabel
+	}
+	var settings struct {
+		BottleLabel string `json:"bottleLabel"`
+	}
+	if err := room.UnmarshalJSONField("settings", &settings); err != nil {
+		return defaultBottleLabel
+	}
+	if label := strings.TrimSpace(settings.BottleLabel); label != "" {
+		return label
+	}
+	return defaultBottleLabel
 }

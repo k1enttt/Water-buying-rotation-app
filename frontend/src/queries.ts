@@ -6,8 +6,11 @@ import {
   type InvitePreview,
   type Membership,
   type NextResponse,
+  type NotificationPrefs,
   type Purchase,
+  type QuietHours,
   type Room,
+  type User,
 } from './pocketbase'
 
 // File duy nhất chạm vào pb.collection. Giữ mọi truy vấn ở một chỗ để kiểu bản
@@ -202,6 +205,21 @@ export function useUpdateRoom(roomId: string) {
       qc.invalidateQueries({ queryKey: keys.room(roomId) })
       qc.invalidateQueries({ queryKey: keys.rooms })
     },
+  })
+}
+
+/**
+ * useUpdateMe ghi cài đặt cá nhân lên chính tài khoản đang đăng nhập.
+ *
+ * SDK tự đồng bộ lại pb.authStore sau khi update trúng bản ghi đang đăng nhập,
+ * nên không cần invalidate gì. Nhưng cũng đừng trông vào đó để vẽ lại màn hình:
+ * useAuthUser lấy snapshot là `token`, mà token không đổi khi chỉ đổi record —
+ * useSyncExternalStore sẽ bỏ qua. Component gọi hàm này phải tự giữ state.
+ */
+export function useUpdateMe() {
+  return useMutation({
+    mutationFn: (patch: { quiet_hours?: QuietHours; notification_prefs?: NotificationPrefs }) =>
+      pb.collection('users').update<User>(pb.authStore.record?.id ?? '', patch),
   })
 }
 

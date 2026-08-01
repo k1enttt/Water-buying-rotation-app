@@ -347,7 +347,8 @@ users (auth)
 | `name` | text | Tên hiển thị |
 | `avatar` | file | |
 | `push_subscriptions` | json | Mảng các Web Push subscription (nhiều thiết bị) |
-| `quiet_hours` | json | `{ from: "22:00", to: "07:00", enabled: true }` |
+| `quiet_hours` | json | `{ from: "22:00", to: "07:00", enabled: true }`. Thiếu `from`/`to` hoặc `enabled: false` = không có giờ yên lặng |
+| `notification_prefs` | json | Công tắc từng loại thông báo, `{ purchaseRecorded: false }`. Thiếu khóa = bật |
 
 #### `rooms`
 
@@ -666,7 +667,7 @@ Tên phòng, mã mời (`CopyButton` + QR), nhãn đơn vị ("bình 20L"), th�
 |---|---|---|
 | `turn_assigned` | Người tới lượt | "Tới lượt bạn mua nước rồi 💧" |
 | `water_empty` | Người tới lượt + cả phòng | "Bình nước hết rồi. Tới lượt Bình mua." |
-| `purchase_recorded` | Cả phòng trừ người ghi | "Cường vừa mua 1 bình. Cảm ơn Cường!" |
+| `purchase_recorded` | Cả phòng trừ người ghi | "Cường vừa mua 1 bình 20L" / "Cảm ơn Cường 💧". Ghi công theo `credited_to`, không theo `created_by`. Tắt được ở Cài đặt bằng `notification_prefs.purchaseRecorded` |
 | `needs_confirm` | Người được tính lượt (nếu người khác ghi hộ) | "An ghi nhận bạn đã mua 1 bình. Đúng không?" |
 | `overdue` | Người tới lượt | "Phòng hết nước từ hôm qua rồi 😅" |
 | `predicted` | Người tới lượt | "Bình nước sắp hết, tầm mai. Chuẩn bị nhé." |
@@ -689,6 +690,7 @@ Kênh 3 **không phải** cách gửi thông báo — nó là đường lui cho 
 - **Android/Chrome:** hoạt động bình thường sau khi cấp quyền.
 - Không xin quyền thông báo ngay lúc mở app lần đầu. Xin **sau khi người dùng ghi nhận lần mua đầu tiên** — lúc đó họ đã hiểu giá trị và tỷ lệ đồng ý cao hơn nhiều.
 - Tôn trọng giờ yên lặng ở phía backend, không phải phía client.
+- **Giờ yên lặng và công tắc loại thông báo là hai thứ khác nhau.** Giờ yên lặng nghĩa là "để lát nữa": thư vẫn vào hộp thư ngay, chỉ hoãn push tới hết khoảng. Tắt công tắc nghĩa là "đừng báo": không ghi thư nào cả — nếu vẫn ghi thì chuông vẫn đỏ và công tắc trông như hỏng.
 
 ---
 

@@ -49,9 +49,23 @@ export function useAuthUser(): User | null {
 
 // Chỉ khai báo những trường lát này thực sự đọc. Tên trường lấy từ migration.
 
+/** Giờ yên lặng theo tài khoản, không theo phòng — xem §11.3 và E27. */
+export interface QuietHours {
+  from: string
+  to: string
+  enabled: boolean
+}
+
+export interface NotificationPrefs {
+  purchaseRecorded?: boolean
+}
+
 export interface User extends RecordModel {
   name: string
   avatar: string
+  // Trường JSON chưa ai đặt thì PocketBase trả về null, không phải object rỗng.
+  quiet_hours: QuietHours | null
+  notification_prefs: NotificationPrefs | null
 }
 
 export interface Room extends RecordModel {

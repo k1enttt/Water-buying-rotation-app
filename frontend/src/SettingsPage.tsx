@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 
 import { LeaveRoomSection } from './LeaveRoomSection'
+import { NotificationSection } from './NotificationSection'
 import { UpdateSection } from './UpdateSection'
 import { useAuthUser } from './pocketbase'
 import { useMemberships, useNextBuyer, useRoom, useUpdateRoom } from './queries'
@@ -24,11 +25,14 @@ const DEFAULT_EDIT_WINDOW = 15
 /**
  * Màn 12, rút gọn có chủ đích.
  *
- * Mockup còn có thông báo, bắt đầu kỳ mới, tạm dừng phòng, xuất CSV và xóa
- * phòng — backend chưa có gì phía sau cả năm mục đó. Vẽ ra công tắc bấm không
- * chạy còn tệ hơn không vẽ: người dùng bật rồi tin là đã bật.
+ * Mockup còn có bắt đầu kỳ mới, tạm dừng phòng, xuất CSV và xóa phòng — backend
+ * chưa có gì phía sau bốn mục đó. Vẽ ra công tắc bấm không chạy còn tệ hơn không
+ * vẽ: người dùng bật rồi tin là đã bật.
  *
- * Ở đây chỉ có bốn thứ backend thật sự đọc.
+ * Mockup cũng có "Báo khi tới lượt tôi", nhưng không có mã nào sinh thông báo
+ * turn_assigned nên mục đó cũng không vẽ.
+ *
+ * Ở đây chỉ có những thứ backend thật sự đọc.
  */
 export function SettingsPage() {
   const { roomId = '' } = useParams()
@@ -145,6 +149,8 @@ export function SettingsPage() {
         </Button>
       )}
 
+      <NotificationSection />
+
       <UpdateSection />
 
       <LeaveRoomSection
@@ -157,8 +163,7 @@ export function SettingsPage() {
       />
 
       <Text size="xs" c="dimmed" mt="lg">
-        Thông báo, bắt đầu kỳ mới và xuất CSV sẽ xuất hiện ở đây khi phần backend tương ứng
-        được làm.
+        Bắt đầu kỳ mới và xuất CSV sẽ xuất hiện ở đây khi phần backend tương ứng được làm.
       </Text>
     </Stack>
   )
