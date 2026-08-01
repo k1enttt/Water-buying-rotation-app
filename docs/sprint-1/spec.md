@@ -7,12 +7,39 @@
 > trước đây chỉ mở khay chia sẻ để người gửi tự dán tin nhắn vào nhóm chat; nay
 > phải gửi thông báo thật tới người bị huých.
 >
+> **Nghiệp vụ đã có thêm, chưa ghi trong thân — 01/08/2026:** màn đăng nhập
+> Google · chuông và hộp thư trên mọi trang · thẻ "Chờ bạn xác nhận" ở Trang chủ
+> khi có người ghi hộ bạn · dải nhắc admin khi phòng còn bản ghi bị treo · mở app
+> thì vào lại đúng phòng dùng gần nhất trên máy đó · mời vào phòng bằng QR ·
+> đang ở phòng này mà mở lời mời phòng khác thì được hỏi lại trước khi đổi (E34).
+> Chi tiết ở đặc tả sống.
+>
 > **Đã lạc hậu, cố ý không sửa — 01/08/2026:** phần thân dưới đây vẫn mô tả
 > `water_state`, `purchases.is_stock`, `purchases.on_behalf_mode`, dự đoán ngày
 > hết nước, kho bình dự trữ và bộ đếm vỏ bình. Cả năm thứ đó **đã bỏ khỏi sản
 > phẩm** — xem dòng "Đã bỏ hẳn khỏi sản phẩm" trong `mockup.html` cùng thư mục.
 > Không xóa khỏi bản đóng băng vì xóa là làm hỏng ảnh chụp; tra schema thì đọc
 > `docs/spec.md`.
+>
+> **Cắt phạm vi — 01/08/2026.** Năm nghiệp vụ dưới đây **bỏ hẳn khỏi sản phẩm**,
+> không phải hoãn:
+>
+> | Bỏ | Vì sao |
+> |---|---|
+> | **E10 · Đặt lịch vắng trước** | Các thành viên tự hẹn nhau và đặt hộ. Vẫn giữ E8 — bật/tắt "đang vắng" bằng tay |
+> | **E15 · Tạm dừng phòng** | Không cần |
+> | **E18 · Cảnh báo trùng bản ghi** | Không cần |
+> | **Đính ảnh hóa đơn** khi ghi nhận | Mua nước không có hóa đơn |
+> | **Trang Thống kê** (biểu đồ, huy hiệu, chia sẻ ảnh) | Hiện chưa cần |
+>
+> Kéo theo: bỏ collection `absences`, trường `purchases.photo`, khóa
+> `duplicateWindowHours`, và trạng thái phòng `paused`.
+>
+> **Vẫn thuộc sprint 1, còn dở:** kéo thả sắp thứ tự vòng (E17) — hiện là hai
+> nút ↑↓.
+>
+> **Đẩy sang sprint 2:** Bắt đầu kỳ mới · Xuất CSV · Xóa phòng · vuốt sang trái
+> ở màn Lịch sử · hai loại thông báo `turn_assigned` và `overdue`.
 >
 > **Sửa link — 01/08/2026:** đặc tả sống đổi tên từ `dactaappnuoc.md` sang
 > `spec.md` cho đúng quy tắc đặt tên của repo (tên file phải tiếng Anh). Chỉ hai

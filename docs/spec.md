@@ -186,20 +186,17 @@ Không bao giờ hiển thị con số `−0.67` cho người dùng thường. Q
 |---|---|---|
 | E8 | **Vắng mặt dài ngày** (về quê, thực tập, nghỉ hè) — không uống nước ở phòng | Trạng thái **`unavailable`**: loại khỏi hàng chờ **và** không tính nghĩa vụ. Quay lại là hòa, không nợ gì |
 | E9 | **Có mặt nhưng không đi mua được** (ốm, thi cử, gãy chân) | *Không có trạng thái riêng.* Người đó cứ để `active`, hệ thống vẫn xếp lượt, và họ dùng E2 để nhờ người khác khiêng giùm — lượt vẫn tính cho họ. Đánh dấu `unavailable` trong trường hợp này sẽ cho họ uống nước không phải đóng góp |
-| E10 | **Đặt lịch vắng trước** | Bản ghi `absence` có `from`/`to`. Hệ thống tự chuyển trạng thái theo ngày, không cần nhớ bật/tắt |
 | E11 | **Thành viên mới vào giữa chừng** | Điểm cân bằng khởi tạo = 0, chỉ chịu nghĩa vụ từ các bình mua **sau khi** vào. Chèn cuối `rotation_order` |
 | E12 | **Thành viên rời phòng khi đang nợ lượt** | Rời phòng **không đụng vào sổ cái**: phần thiếu ở nguyên đó, lịch sử ở nguyên đó, không ai mất dữ liệu. Hộp thoại xác nhận phải nói thẳng ba điều — sẽ không xem được phòng nữa trừ khi được mời lại; lịch sử ở lại phòng; và nếu đang thiếu thì nói rõ thiếu bao nhiêu. Người cuối cùng rời thì phòng được đóng lại.<br>Ba lựa chọn xử lý nợ (xóa / giữ / chuyển cho người thay) là việc của admin **sau đó**, bằng điều chỉnh lượt thủ công — không nhét vào luồng rời phòng, vì người đang muốn đi không nên bị chặn lại chờ admin quyết |
 | E13 | **Thành viên chưa cài app** (thành viên ảo) | Admin tạo chỉ với tên. Sau này người đó cài app, quét mã mời và **"Nhận là tôi"** → gắn `user` vào `membership`, giữ nguyên toàn bộ lịch sử |
 | E14 | **Khách ở nhờ** | *Không xử lý trong hệ thống.* Khách không được tạo thành viên; thành viên nào đón khách thì tự thu xếp với khách bên ngoài app |
-| E15 | **Cả phòng đi vắng** (nghỉ hè) | Chế độ **"Tạm dừng phòng"**: tắt mọi thông báo, đóng băng hàng chờ. Mở lại tiếp tục nguyên trạng |
 | E16 | **Admin rời phòng** | **Không chặn.** Admin cuối cùng rời đi thì người vào phòng sớm nhất trong số còn lại được nâng quyền tự động — và phải là người **đã có tài khoản**, nâng quyền cho một thành viên ảo là để phòng không còn ai quản trị được. Bắt chuyển quyền trước khi rời nghe có vẻ chặt chẽ, nhưng nó biến "tôi chuyển nhà" thành một thủ tục có thể bế tắc nếu không ai chịu nhận |
-| E17 | **Đổi thứ tự vòng** | Kéo thả để sắp lại `rotation_order`. Không ảnh hưởng điểm cân bằng, chỉ đổi tiêu chí phá hòa thứ 3 |
+| E17 | **Đổi thứ tự vòng** | Kéo thả để sắp lại thứ tự. Không ảnh hưởng điểm cân bằng, chỉ đổi tiêu chí phá hòa thứ 3.<br>⏳ **Còn dở trong sprint 1:** hiện là hai nút ↑↓, kéo thả làm nốt trong sprint này |
 
 ### 5.3 Nhóm: sai sót & tranh chấp
 
 | # | Tình huống | Cách xử lý |
 |---|---|---|
-| E18 | **Hai người cùng bấm "đã mua"** cho một bình | Phát hiện trùng: nếu đã có bản ghi trong vòng 3 giờ, hiện hộp thoại — *"Cường vừa ghi nhận mua lúc 19:32. Bạn muốn: [Mua chung với Cường] · [Đây là bình khác] · [Hủy]"* |
 | E19 | **Ghi nhầm người mua** | Sửa trong 15 phút bởi người tạo; sau đó cần admin. Cơ chế: **hủy bản ghi cũ + tạo bản ghi mới**, không sửa đè |
 | E20 | **Hủy một lần mua** | Không xóa dòng nào. Ghi các bút toán nghịch đảo, bản ghi chuyển `status = void` và vẫn hiện trong lịch sử với dấu gạch ngang |
 | E21 | **Ghi muộn / ghi lùi ngày** | Chọn ngày giờ trong quá khứ. Nghĩa vụ được chia theo **danh sách người có mặt tại thời điểm đó** |
@@ -243,7 +240,6 @@ Không bao giờ hiển thị con số `−0.67` cho người dùng thường. Q
 - Là **thành viên**, tôi đặt lịch vắng mặt để không bị xếp lượt oan.
 - Là **thành viên**, tôi sửa hoặc hủy bản ghi sai.
 - Là **admin**, tôi điều chỉnh lượt thủ công khi có tình huống ngoài dự kiến.
-- Là **thành viên**, tôi thấy thống kê ai mua bao nhiêu bình trong tháng.
 
 ### P2 — làm sau
 
@@ -291,7 +287,7 @@ App **không theo dõi trong bình còn bao nhiêu nước**. Ai thấy hết th
    - Thời điểm: **bây giờ**
 3. Chạm **Xong**. → Hoàn tất.
 
-Các tùy chọn nâng cao (mua hộ, mua chung, lùi ngày, ảnh, ghi chú) nằm sau một dòng **"Tùy chọn khác"** thu gọn — không cản đường luồng 2 chạm.
+Các tùy chọn nâng cao (mua hộ, mua chung, lùi ngày, ghi chú) nằm sau một dòng **"Tùy chọn khác"** thu gọn — không cản đường luồng 2 chạm.
 
 Nếu người ghi **không phải** người đang tới lượt, sheet hiện dòng gợi ý nhẹ nhàng:
 
@@ -343,7 +339,6 @@ Vì sao không treo bằng bút toán đảo: khi admin quyết **Hủy**, luồ
 users (auth)
   └─< memberships >─ rooms
                        ├─< purchases ─< turn_ledger
-                       ├─< absences
                        ├─< invites
                        ├─< notifications
                        └─< activity_log
@@ -370,7 +365,7 @@ users (auth)
 | `owner` | relation → users | |
 | `member_users` | relation → users, multiple | **Denormalize** để viết API rule đơn giản và nhanh |
 | `settings` | json | Xem §8.3 |
-| `status` | select | `active` / `paused` / `archived` |
+| `status` | select | `active` / `archived`. `archived` = người cuối cùng đã rời |
 | `current_term` | text | Nhãn kỳ hiện tại, ví dụ "HK1 2026" |
 
 #### `memberships`
@@ -384,7 +379,7 @@ users (auth)
 | `status` | select | `active` / `unavailable` / `left` |
 | `rotation_order` | number | Thứ tự vòng |
 | `balance_units` | number | **Cache** của tổng sổ cái. Đơn vị 1 lượt = 720720 |
-| `purchase_count` | number | Cache số lần mua (cho thống kê nhanh) |
+| `purchase_count` | number | Cache số lần mua, dùng cho màn hình "Vì sao?" |
 | `last_purchased_at` | date | Cache, dùng cho tiêu chí phá hòa thứ 2 |
 | `joined_at` / `left_at` | date | |
 | `claim_token` | text | Token dùng một lần để nhận thành viên ảo |
@@ -401,7 +396,6 @@ users (auth)
 | `quantity` | number, min 1 | Số bình |
 | `occurred_at` | date | Cho phép lùi ngày |
 | `note` | text | |
-| `photo` | file, nullable | Ảnh bình / hóa đơn |
 | `status` | select | `pending` / `confirmed` / `disputed` / `void` |
 | `confirmed_by` | relation → memberships, nullable | |
 | `void_reason` | text | |
@@ -422,14 +416,6 @@ users (auth)
 | `occurred_at` | date | |
 
 **Bất biến kiểm tra được:** `SUM(delta_units) GROUP BY room` phải luôn = 0.
-
-#### `absences`
-
-| Field | Type | Ghi chú |
-|---|---|---|
-| `membership` | relation → memberships | |
-| `from_date` / `to_date` | date | `to_date` null = chưa hẹn ngày về |
-| `reason` | text | |
 
 #### `invites`
 
@@ -469,7 +455,6 @@ Client **không được tự tạo** thông báo — `createRule = null`, chỉ
   "rotationMode": "balanced",
   "autoConfirmHours": 12,
   "editWindowMinutes": 15,
-  "duplicateWindowHours": 3,
   "reminderOverdueHours": 24,
   "allowMemberEditOthers": false,
   "bottleLabel": "bình 20L"
@@ -491,7 +476,7 @@ updateRule: owner.id = @request.auth.id
                && @collection.memberships.role ?= "admin"
 deleteRule: owner.id = @request.auth.id
 
-// memberships, purchases, absences, activity_log
+// memberships, purchases, activity_log
 listRule:   @request.auth.id != "" && room.member_users.id ?= @request.auth.id
 viewRule:   @request.auth.id != "" && room.member_users.id ?= @request.auth.id
 createRule: @request.auth.id != "" && room.member_users.id ?= @request.auth.id
@@ -532,7 +517,6 @@ Chạy PocketBase như một **Go framework** (`main.go` gọi `pocketbase.New()
 | Lịch | Việc làm |
 |---|---|
 | Mỗi giờ | Tự xác nhận các `purchase` ở `pending` quá `autoConfirmHours` |
-| Mỗi giờ | Áp dụng `absences` tới hạn (đổi `memberships.status`) |
 | 08:00 hằng ngày | Nhắc người tới lượt nếu đã tới lượt quá `reminderOverdueHours` mà chưa ai mua |
 | Mỗi 5 phút | Đẩy những thông báo bị hoãn qua giờ yên lặng và nay đã tới hạn |
 | 03:00 Chủ nhật | Kiểm tra bất biến `SUM(delta_units) = 0` mỗi phòng; đối chiếu cache vs sổ cái **trừ bút toán đang bị treo** (§7.4); ghi cảnh báo nếu lệch |
@@ -549,7 +533,15 @@ Chạy PocketBase như một **Go framework** (`main.go` gọi `pocketbase.New()
   Mantine chưa có bottom nav sẵn → dựng bằng `Paper` cố định + `Group` + `UnstyledButton`, có `env(safe-area-inset-bottom)`.
 - **Desktop:** `AppShell.Navbar` bên trái.
 
+**Phòng nằm trong đường dẫn**, nên mọi link đều chia sẻ được và nút back của trình duyệt chạy đúng. Mở app ở đường dẫn gốc thì vào lại **phòng bạn mở gần nhất trên chính máy đó** — không phải phòng nào vừa có người sửa tên. Mốc này nhớ theo từng máy, và luôn được đối chiếu lại với danh sách phòng thật: đã rời phòng đó rồi thì rơi về phòng còn lại.
+
 ### 10.2 Màn hình
+
+#### 0. Đăng nhập
+
+Một nút **"Tiếp tục với Google"**, không có gì khác. Không mật khẩu, không email xác thực, không luồng quên mật khẩu (§7.3).
+
+Mở link mời trong lúc chưa đăng nhập thì đi qua màn này rồi **quay lại đúng link đó**, không rơi về trang chủ — người được mời không phải đi tìm lại tin nhắn.
 
 #### 1. Trang chủ — màn hình quan trọng nhất
 
@@ -560,11 +552,15 @@ Người dùng phải trả lời được câu hỏi của mình mà **không c
 │  Phòng 305 B3            🔔        │
 ├────────────────────────────────────┤
 │                                    │
-│      ┌──────────────────┐          │
-│      │   💧  CÒN ÍT     │          │  ← SegmentedControl 3 mức
-│      │  Đầy ▸ Còn ít ▸ Hết│         │     ai cũng bấm được
-│      └──────────────────┘          │
-│      Cường cập nhật 2 giờ trước    │
+│   ┌────────────────────────────┐   │
+│   │ ⚠ Bản ghi của Kiên đang treo│   │  ← chỉ admin, chỉ khi có
+│   └────────────────────────────┘   │
+│                                    │
+│   ┌────────────────────────────┐   │
+│   │ CHỜ BẠN XÁC NHẬN           │   │  ← chỉ khi có người ghi hộ bạn
+│   │ Bình ghi bạn đã mua 2 bình │   │
+│   │ [Đúng rồi] [Không phải tôi]│   │
+│   └────────────────────────────┘   │
 │                                    │
 │   ╔════════════════════════════╗   │
 │   ║   👤  TỚI LƯỢT BÌNH        ║   │  ← Card nổi bật
@@ -585,7 +581,12 @@ Người dùng phải trả lời được câu hỏi của mình mà **không c
 └────────────────────────────────────┘
 ```
 
-Component Mantine: `SegmentedControl`, `Card` + `ThemeIcon`, `Button size="xl"`, `Avatar.Group`, `Timeline`, `Badge`.
+Component Mantine: `Card` + `ThemeIcon`, `Button size="xl"`, `Avatar.Group`, `Timeline`, `Badge`.
+
+Hai khối trên cùng **chỉ hiện khi có việc**, và cố ý đứng trước cả câu trả lời "tới lượt ai":
+
+- **Chờ bạn xác nhận** — có người ghi hộ bạn một lần mua. Im lặng ở đây cũng là một câu trả lời (sau vài giờ hệ thống tự tính là đúng), nên nó phải nằm chỗ dễ thấy nhất chứ không giấu trong hộp thư. Xem E22.
+- **Nhắc bản ghi đang treo** — chỉ admin thấy, khi phòng còn bản ghi bị phản đối chưa xử. Nói rõ hậu quả: bản ghi treo không được tính vào điểm cân bằng nên thứ tự lượt đang thiếu phần đó. Xem §7.4.
 
 #### 2. Sheet "Ghi nhận lần mua"
 
@@ -593,9 +594,8 @@ Component Mantine: `SegmentedControl`, `Card` + `ThemeIcon`, `Button size="xl"`,
 
 - `Avatar.Group` chọn người được tính lượt (mặc định = tôi, chạm để đổi, chạm nhiều người = mua chung)
 - `NumberInput` số lượng, mặc định 1
-- Khối radio E1/E2/E3 — **chỉ hiện khi người ghi ≠ người tới lượt**
-- `Spoiler` "Tùy chọn khác": `DateTimePicker` lùi ngày, `FileInput` ảnh, `Textarea` ghi chú
-- Cảnh báo trùng (E18) hiện dưới dạng `Alert color="yellow"` ngay trong sheet
+- Ghi hộ người khác thì hiện một câu nói rõ ai được tính lượt và rằng người đó sẽ được hỏi xác nhận — **không** phải ba lựa chọn radio, mockup đã cắt khối đó
+- `Spoiler` "Tùy chọn khác": `DateTimePicker` lùi ngày, `Textarea` ghi chú
 
 #### 3. Lịch sử
 
@@ -609,7 +609,7 @@ Trạng thái nói bằng chữ chứ không bằng kiểu viền — viền né
 | `disputed` | Huy hiệu đỏ "bị phản đối", kèm dòng "đang treo, chờ admin xem" |
 | `void` | Gạch ngang mờ, kèm lý do hủy |
 
-Hành động nằm trong menu **⋯** ở cuối dòng, không phải cử chỉ vuốt — vuốt là thao tác ẩn, người dùng không biết nó tồn tại thì cũng như không có:
+Hành động nằm trong menu **⋯** ở cuối dòng. *(Sprint 2: thêm vuốt sang trái làm lối tắt — giữ menu ⋯ bên cạnh, vì vuốt là cử chỉ ẩn, ai không biết nó tồn tại thì vẫn phải có đường khác.)*
 
 | Mục | Ai thấy |
 |---|---|
@@ -632,17 +632,23 @@ Cường   ██████████  5 bình   dư 1 bình      (đang v�
 Dung    ███░░░░░░░  1 bình   mới vào 12/07
 ```
 
-Kéo thả (`@dnd-kit`) để đổi thứ tự vòng. Menu mỗi người: Đặt lịch vắng · Điều chỉnh lượt (admin) · Cho rời phòng.
+Đổi thứ tự vòng bằng kéo thả (E17) — ⏳ hiện tạm là hai nút ↑↓, kéo thả làm nốt trong sprint 1.
+
+Mỗi người có công tắc **đang uống / đang vắng**: vắng thì loại khỏi hàng chờ và không tính nghĩa vụ, quay lại là hòa (E8). Bật tắt bằng tay, cả phòng ai cũng thấy.
+
+⏳ **Chưa có:** điều chỉnh lượt thủ công cho admin, và cho một người rời phòng. Hiện chỉ tự rời được ở màn Cài đặt.
+
+#### 4b. Hộp thư — chuông ở thanh trên cùng
+
+Có mặt trên **mọi trang trong phòng**, kèm số thư chưa đọc. Chạm mở ra danh sách, chạm một thư là đánh dấu đã đọc.
+
+Đây là nơi **không bao giờ mất thông tin**: mọi thông báo đều vào đây trước, kể cả khi người dùng từ chối quyền thông báo đẩy hoặc đang trong giờ yên lặng (§11.2). Hộp thư của ai người nấy đọc — cùng phòng cũng không xem được của nhau.
 
 #### 5. "Vì sao đến lượt X?"
 
 `Modal` theo mẫu ở §4.6: biểu đồ cột số bình, các dòng lý do bằng tiếng Việt tự nhiên, link tới các bản ghi liên quan, nút "Báo sai".
 
-#### 6. Thống kê
-
-`BarChart` (Mantine Charts) số bình theo người và theo tháng. Các huy hiệu vui: *Người chăm nhất tháng*, *Chuỗi không quên dài nhất*, *Người hay mua hộ nhất*. Nút **Chia sẻ ảnh** → render canvas → chia sẻ vào nhóm chat.
-
-#### 7. Cài đặt
+#### 6. Cài đặt
 
 Màn này trộn hai thứ khác hẳn nhau — luật của phòng và cài đặt của riêng bạn — nên phải tách khối và **gọi tên rõ ràng**, không thì admin sẽ tưởng mình đang đặt giờ ngủ cho cả nhà.
 
@@ -673,7 +679,9 @@ Kèm một dòng nói thẳng máy này có đang nhận được thông báo đ
 
 **Rời phòng.** Xem E12 và E16.
 
-#### 8. Onboarding
+**Chưa có, xếp sprint 2:** Bắt đầu kỳ mới (chốt sổ, đưa điểm cân bằng về 0) · Xuất CSV · Xóa phòng. Màn Cài đặt hiện nói thẳng ba mục này chưa làm thay vì vẽ nút bấm không chạy — người dùng bật một công tắc rồi tin là đã bật còn tệ hơn không có công tắc.
+
+#### 7. Onboarding
 
 3 bước, dùng `Stepper`: Tên phòng → Thêm thành viên (`TagsInput` nhập nhanh nhiều tên) → Chia sẻ mã. Xong trong dưới 60 giây.
 
@@ -691,12 +699,14 @@ Kèm một dòng nói thẳng máy này có đang nhận được thông báo đ
 
 ### 11.1 Các loại
 
+Bốn loại không đánh dấu ⏳ là những loại app **đang thật sự gửi**. Hai loại còn lại đã thiết kế nhưng chưa nối — ghi rõ ở đây để không ai đọc bảng này rồi tưởng app đã tự nhắc khi tới lượt.
+
 | Loại | Gửi cho | Nội dung mẫu |
 |---|---|---|
-| `turn_assigned` | Người tới lượt | "Tới lượt bạn mua nước rồi 💧" |
+| `turn_assigned` | Người tới lượt | "Tới lượt bạn mua nước rồi 💧" — ⏳ **chưa gửi**, xếp sprint 2 |
 | `purchase_recorded` | Cả phòng trừ người ghi | "Cường vừa mua 1 bình 20L" / "Cảm ơn Cường 💧". Ghi công theo `credited_to`, không theo `created_by`. Tắt được ở Cài đặt bằng `notification_prefs.purchaseRecorded` |
 | `needs_confirm` | Người được tính lượt (nếu người khác ghi hộ) | "An ghi nhận bạn đã mua 1 bình. Đúng không?" |
-| `overdue` | Người tới lượt | "Tới lượt bạn từ hôm qua rồi 😅" |
+| `overdue` | Người tới lượt | "Tới lượt bạn từ hôm qua rồi 😅" — ⏳ **chưa gửi**, xếp sprint 2 |
 | `nudge` | Người tới lượt | "An huých bạn một cái 👋" — vào hộp thư và đẩy push, **không** phải mở khay chia sẻ để người gửi tự dán vào nhóm chat. Người huých **sửa được câu nhắn kèm** trước khi gửi; để trống thì dùng câu mặc định |
 | `dispute` | Admin | "Có bản ghi bị phản đối, cần bạn xem." |
 
@@ -777,21 +787,23 @@ Kênh 3 **không phải** cách gửi thông báo — nó là đường lui cho 
 - **Hộp thư trong app + Web Push** cho `nudge` và `purchase_recorded`, kèm giờ yên lặng và công tắc tắt từng loại
 - Hủy bản ghi ghi nhầm (E20), xác nhận và phản đối ghi hộ (E22), rời phòng (E12/E16)
 - Cài đặt: luật phòng, thông báo cá nhân, kiểm tra bản cập nhật
-- Chưa có: thống kê
+- **Còn dở trong sprint 1:** kéo thả sắp thứ tự vòng (E17) — hiện là hai nút ↑↓
 
-### v1.1 — thêm 2 tuần
+### Sprint 2 — đang cân nhắc
 
-- Các loại thông báo còn lại (`turn_assigned`, `overdue`)
-- Đặt lịch vắng mặt (E8/E10)
+- Báo khi tới lượt bạn (`turn_assigned`) và nhắc khi quá hạn (`overdue`)
+- **Bắt đầu kỳ mới** — chốt sổ, đưa điểm cân bằng về 0
+- **Xuất CSV** toàn bộ lịch sử
+- **Xóa phòng**
+- Vuốt sang trái ở màn Lịch sử làm lối tắt cho hành động
 - Một tài khoản giữ nhiều phòng + bộ chuyển phòng (E30)
+- Điều chỉnh lượt thủ công cho admin, gồm ba lựa chọn xử lý nợ khi có người rời phòng (E12)
+
+### Sau nữa
+
+- Đổi lượt có xác nhận hai chiều (E23)
 - Hàng đợi ghi offline
-- Thống kê cơ bản
-
-### v1.2
-
-- Đổi lượt có xác nhận (E23)
 - Tổng kết kỳ + chia sẻ ảnh bảng vàng
-- Xuất CSV
 
 ### v2 — mở rộng
 
@@ -858,7 +870,6 @@ function postPurchase(room: Room, p: Purchase): LedgerEntry[] {
 
 /** Chọn người tiếp theo. */
 function nextBuyer(room: Room): Membership | null {
-  // absences tới hạn đã được cron đổi thành status = 'unavailable' (§9.2)
   const c = room.memberships.filter(m => m.status === 'active');
   if (c.length === 0) return null;             // → cảnh báo cả phòng (E28)
   return c.sort((a, b) =>
