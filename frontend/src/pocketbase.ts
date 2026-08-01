@@ -74,10 +74,24 @@ export interface QueueEntry {
   isYou: boolean
 }
 
+export interface Standing extends QueueEntry {
+  purchaseCount: number
+  lastPurchasedAt: string
+  eligible: boolean
+  // Đã quy đổi sẵn ra số bình. Dương = thiếu, 0 = đúng phần, âm = mua dư.
+  // Điểm cân bằng dạng phân số không bao giờ ra tới đây (§4.6).
+  shortfallBottles: number
+}
+
+/** Tiêu chí đã chọn ra người tới lượt — do backend quyết, xem §4.2. */
+export type Criterion = 'balance' | 'last_purchased' | 'rotation' | 'only_candidate' | ''
+
 export interface NextResponse {
   // null khi không ai đủ điều kiện mua (§5.4 E28).
-  next: (QueueEntry & { shortfallBottles: number }) | null
+  next: Standing | null
   queue: QueueEntry[]
+  criterion: Criterion
+  standings: Standing[]
 }
 
 export interface InvitePreview {

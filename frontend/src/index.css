@@ -16,4 +16,18 @@ body,
   .mantine-Input-input {
     --input-fz: 16px;
   }
+
+  /* Đặc tả §10.3 đòi vùng chạm ≥ 44px. Cỡ mặc định của Mantine cho 36px ở
+     size="sm" và 42px ở "md", nên đặt sàn ở đây thay vì nhớ gắn h={44} vào từng
+     nút — quên một chỗ là không ai phát hiện ra cho tới lúc dùng trên điện thoại. */
+  .mantine-Button-root {
+    min-height: 44px;
+  }
+
+  /* Nút biểu tượng cũng là nút bấm. Mặc định chỉ 28px, nhỏ hơn cả mức AA của
+     WCAG. Nới cả chiều ngang vì icon vuông. */
+  .mantine-ActionIcon-root {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }

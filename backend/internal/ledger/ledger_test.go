@@ -303,6 +303,65 @@ func TestS9_FourMembersFortyBottlesNoDrift(t *testing.T) {
 
 // ---------------------------------------------------------------------------
 
+func TestWhyNextNoiDungTieuChiDaQuyetDinh(t *testing.T) {
+	// Ba tiêu chí của §4.2, mỗi cái một tình huống nhận ra được.
+	base := time.Date(2026, 7, 1, 0, 0, 0, 0, time.UTC)
+
+	t.Run("thiếu nhiều nhất phòng", func(t *testing.T) {
+		_, got := WhyNext([]Member{
+			{ID: "a", Balance: 0, RotationOrder: 1, Status: Active},
+			{ID: "b", Balance: -Unit, RotationOrder: 2, Status: Active},
+		})
+		if got != ByBalance {
+			t.Errorf("tiêu chí = %q, muốn %q", got, ByBalance)
+		}
+	})
+
+	t.Run("thiếu bằng nhau thì ai lâu chưa mua", func(t *testing.T) {
+		who, got := WhyNext([]Member{
+			{ID: "a", Balance: 0, LastPurchased: base, RotationOrder: 2, Status: Active},
+			{ID: "b", Balance: 0, LastPurchased: base.Add(time.Hour), RotationOrder: 1, Status: Active},
+		})
+		if got != ByLastPurchased {
+			t.Errorf("tiêu chí = %q, muốn %q", got, ByLastPurchased)
+		}
+		// Chọn theo lần mua chứ không theo thứ tự vòng, dù b đứng trước trong vòng.
+		if who.ID != "a" {
+			t.Errorf("chọn %q, muốn a", who.ID)
+		}
+	})
+
+	t.Run("hòa cả hai thì theo thứ tự vòng", func(t *testing.T) {
+		who, got := WhyNext([]Member{
+			{ID: "a", Balance: 0, LastPurchased: base, RotationOrder: 2, Status: Active},
+			{ID: "b", Balance: 0, LastPurchased: base, RotationOrder: 1, Status: Active},
+		})
+		if got != ByRotation {
+			t.Errorf("tiêu chí = %q, muốn %q", got, ByRotation)
+		}
+		if who.ID != "b" {
+			t.Errorf("chọn %q, muốn b", who.ID)
+		}
+	})
+
+	t.Run("chỉ còn một người đủ điều kiện", func(t *testing.T) {
+		_, got := WhyNext([]Member{
+			{ID: "a", Status: Active},
+			{ID: "b", Status: Unavailable},
+		})
+		if got != OnlyCandidate {
+			t.Errorf("tiêu chí = %q, muốn %q", got, OnlyCandidate)
+		}
+	})
+
+	t.Run("không ai đủ điều kiện", func(t *testing.T) {
+		who, got := WhyNext([]Member{{ID: "a", Status: Unavailable}})
+		if who != nil || got != "" {
+			t.Errorf("muốn nil và tiêu chí rỗng, được %v / %q", who, got)
+		}
+	})
+}
+
 func TestShortfallDoiRaSoBinh(t *testing.T) {
 	// Các mốc lấy thẳng từ bảng §4.4 và màn "Vì sao?" của mockup: An đúng phần,
 	// Bình thiếu 1, Cường dư 1 — không bao giờ lộ số phân số ra giao diện.

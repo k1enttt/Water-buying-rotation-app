@@ -18,7 +18,8 @@ import { useParams } from 'react-router'
 
 import { RecordPurchaseSheet } from './RecordPurchaseSheet'
 import { TAB_BAR_HEIGHT } from './Shell'
-import { formatWhen } from './format'
+import { WhyModal } from './WhyModal'
+import { formatWhen, shortfallPhrase } from './format'
 import { useAuthUser, type Purchase } from './pocketbase'
 import { useMemberships, useNextBuyer, useRecentPurchases, useRoom } from './queries'
 
@@ -26,6 +27,7 @@ export function HomePage() {
   const { roomId = '' } = useParams()
   const user = useAuthUser()
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [whyOpen, setWhyOpen] = useState(false)
   const isDesktop = useMediaQuery('(min-width: 48em)')
 
   const { data: room } = useRoom(roomId)
@@ -48,6 +50,7 @@ export function HomePage() {
             isYou={next.next.isYou}
             shortfall={next.next.shortfallBottles}
             bottleLabel={bottleLabel}
+            onWhy={() => setWhyOpen(true)}
           />
         ) : (
           <Alert color="yellow">
@@ -112,12 +115,9 @@ export function HomePage() {
             }}
           />
           <Affix position={{ bottom: TAB_BAR_HEIGHT + 12, right: 12 }}>
-            {/* h=44 là sàn vùng chạm theo §10.3; size="md" của Mantine chỉ cho
-                42px nên phải đặt tay. */}
             <Button
               radius="xl"
               size="md"
-              h={44}
               leftSection={<IconCheck size={18} />}
               onClick={() => setSheetOpen(true)}
             >
@@ -135,6 +135,13 @@ export function HomePage() {
         memberships={memberships ?? []}
         myMembershipId={myMembership?.id ?? ''}
       />
+
+      <WhyModal
+        opened={whyOpen}
+        onClose={() => setWhyOpen(false)}
+        data={next}
+        bottleLabel={bottleLabel}
+      />
     </>
   )
 }
@@ -144,19 +151,16 @@ function TurnCard({
   isYou,
   shortfall,
   bottleLabel,
+  onWhy,
 }: {
   displayName: string
   isYou: boolean
   shortfall: number
   bottleLabel: string
+  onWhy: () => void
 }) {
   // Giọng điệu không phán xét: "đang thiếu" chứ không phải "đang nợ" (§10.3).
-  const detail =
-    shortfall > 0
-      ? `${isYou ? 'Bạn' : displayName} đang thiếu ${shortfall} ${bottleLabel}`
-      : shortfall < 0
-        ? `${isYou ? 'Bạn' : displayName} đã mua dư ${-shortfall} ${bottleLabel}`
-        : `${isYou ? 'Bạn' : displayName} đang đúng phần`
+  const detail = `${isYou ? 'Bạn' : displayName} đang ${shortfallPhrase(shortfall, bottleLabel)}`
 
   return (
     <Card withBorder padding="md" bg={isYou ? 'var(--mantine-primary-color-light)' : undefined}>
@@ -172,25 +176,28 @@ function TurnCard({
         </div>
       </Group>
 
-      {/* Huých chỉ hiện khi không phải lượt mình. Chưa có thông báo đẩy nên đẩy
-          thẳng một câu ra nhóm chat — đúng đường lui mà đặc tả §11.2 đã tính. */}
-      {!isYou && (
-        <Button
-          mt="sm"
-          variant="light"
-          size="sm"
-          radius="xl"
-          h={44}
-          leftSection={<IconHandClick size={16} />}
-          onClick={() => {
-            const text = `Tới lượt ${displayName} mua nước rồi nha 💧`
-            if (navigator.share) void navigator.share({ text })
-            else void navigator.clipboard.writeText(text)
-          }}
-        >
-          Huých {displayName}
+      <Group mt="sm" gap="xs">
+        <Button variant="light" size="sm" radius="xl" onClick={onWhy}>
+          Vì sao? →
         </Button>
-      )}
+        {/* Huých chỉ hiện khi không phải lượt mình. Chưa có thông báo đẩy nên đẩy
+            thẳng một câu ra nhóm chat — đúng đường lui mà đặc tả §11.2 đã tính. */}
+        {!isYou && (
+          <Button
+            variant="subtle"
+            size="sm"
+            radius="xl"
+            leftSection={<IconHandClick size={16} />}
+            onClick={() => {
+              const text = `Tới lượt ${displayName} mua nước rồi nha 💧`
+              if (navigator.share) void navigator.share({ text })
+              else void navigator.clipboard.writeText(text)
+            }}
+          >
+            Huých {displayName}
+          </Button>
+        )}
+      </Group>
     </Card>
   )
 }

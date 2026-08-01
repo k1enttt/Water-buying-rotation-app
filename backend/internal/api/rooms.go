@@ -132,16 +132,26 @@ type queueEntry struct {
 	IsYou        bool   `json:"isYou"`
 }
 
+// standing là một dòng trong bảng cân bằng của màn "Vì sao đến lượt X" (§4.6).
+type standing struct {
+	queueEntry
+	PurchaseCount int    `json:"purchaseCount"`
+	LastPurchased string `json:"lastPurchasedAt"`
+	Eligible      bool   `json:"eligible"`
+	// ShortfallBottles đã quy đổi sẵn sang số bình: đặc tả §4.6 cấm đẩy điểm cân
+	// bằng dạng phân số ra giao diện, nên frontend không bao giờ nhìn thấy
+	// balance_units và cũng không cần biết quy tắc làm tròn.
+	ShortfallBottles int `json:"shortfallBottles"`
+}
+
 type nextResponse struct {
 	// Next rỗng khi không ai đủ điều kiện mua (§5.4 E28).
-	Next *struct {
-		queueEntry
-		// ShortfallBottles đã quy đổi sẵn sang số bình: đặc tả §4.6 cấm đẩy
-		// điểm cân bằng dạng phân số ra giao diện, nên frontend không bao giờ
-		// nhìn thấy balance_units và cũng không cần biết quy tắc làm tròn.
-		ShortfallBottles int `json:"shortfallBottles"`
-	} `json:"next"`
+	Next  *standing    `json:"next"`
 	Queue []queueEntry `json:"queue"`
+	// Criterion cho biết tiêu chí nào đã chọn ra người tới lượt, để lời giải
+	// thích nói đúng thứ vừa xảy ra.
+	Criterion string     `json:"criterion"`
+	Standings []standing `json:"standings"`
 }
 
 // nextBuyer trả về người tới lượt cùng hàng chờ dự đoán.
@@ -161,27 +171,44 @@ func nextBuyer(e *core.RequestEvent) error {
 	}
 	nameOf := make(map[string]string, len(records))
 	members := make([]ledger.Member, 0, len(records))
+	out := nextResponse{Queue: []queueEntry{}, Standings: []standing{}}
+
 	for _, r := range records {
 		nameOf[r.Id] = r.GetString("display_name")
-		members = append(members, ledger.Member{
+		m := ledger.Member{
 			ID:            r.Id,
 			Balance:       int64(r.GetFloat("balance_units")),
 			LastPurchased: r.GetDateTime("last_purchased_at").Time(),
 			RotationOrder: r.GetInt("rotation_order"),
 			Status:        ledger.Status(r.GetString("status")),
+		}
+		members = append(members, m)
+		out.Standings = append(out.Standings, standing{
+			queueEntry: queueEntry{
+				MembershipID: r.Id, DisplayName: r.GetString("display_name"), IsYou: r.Id == me.Id,
+			},
+			PurchaseCount:    r.GetInt("purchase_count"),
+			LastPurchased:    r.GetDateTime("last_purchased_at").String(),
+			Eligible:         m.IsActive(),
+			ShortfallBottles: ledger.Shortfall(m.Balance),
 		})
 	}
 
-	out := nextResponse{Queue: []queueEntry{}}
-	if n := ledger.NextBuyer(members); n != nil {
-		out.Next = &struct {
-			queueEntry
-			ShortfallBottles int `json:"shortfallBottles"`
-		}{
+	if n, criterion := ledger.WhyNext(members); n != nil {
+		out.Criterion = string(criterion)
+		out.Next = &standing{
 			queueEntry: queueEntry{
 				MembershipID: n.ID, DisplayName: nameOf[n.ID], IsYou: n.ID == me.Id,
 			},
+			Eligible:         true,
 			ShortfallBottles: ledger.Shortfall(n.Balance),
+		}
+		for _, s := range out.Standings {
+			if s.MembershipID == n.ID {
+				out.Next.PurchaseCount = s.PurchaseCount
+				out.Next.LastPurchased = s.LastPurchased
+				break
+			}
 		}
 	}
 	for _, m := range ledger.Queue(members, 3) {

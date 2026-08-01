@@ -149,11 +149,31 @@ func PostPurchase(creditedTo []string, qty int, members []Member) []Entry {
 	return entries
 }
 
+// Criterion là tiêu chí đã quyết định người tới lượt.
+type Criterion string
+
+const (
+	ByBalance       Criterion = "balance"        // thiếu nhiều nhất phòng
+	ByLastPurchased Criterion = "last_purchased" // thiếu bằng nhau, lâu chưa mua hơn
+	ByRotation      Criterion = "rotation"       // hòa cả hai, theo thứ tự vòng
+	OnlyCandidate   Criterion = "only_candidate" // chỉ còn một người đủ điều kiện
+)
+
 // NextBuyer trả về người tới lượt, hoặc nil khi không ai đủ điều kiện (§5.4 E28).
 func NextBuyer(members []Member) *Member {
+	m, _ := WhyNext(members)
+	return m
+}
+
+// WhyNext trả về người tới lượt kèm tiêu chí đã chọn ra họ.
+//
+// Màn "Vì sao đến lượt X" (§4.6) phải nói đúng thứ vừa xảy ra, nên nó hỏi ở đây
+// chứ không suy đoán lại từ dữ liệu — suy đoán lại là mở đường cho lời giải
+// thích lệch khỏi kết quả thật.
+func WhyNext(members []Member) (*Member, Criterion) {
 	c := activeOf(members)
 	if len(c) == 0 {
-		return nil
+		return nil, ""
 	}
 	sort.SliceStable(c, func(i, j int) bool {
 		a, b := c[i], c[j]
@@ -166,7 +186,18 @@ func NextBuyer(members []Member) *Member {
 			return a.RotationOrder < b.RotationOrder // 3. thứ tự vòng
 		}
 	})
-	return &c[0]
+	if len(c) == 1 {
+		return &c[0], OnlyCandidate
+	}
+	winner, runnerUp := c[0], c[1]
+	switch {
+	case winner.Balance != runnerUp.Balance:
+		return &c[0], ByBalance
+	case !winner.LastPurchased.Equal(runnerUp.LastPurchased):
+		return &c[0], ByLastPurchased
+	default:
+		return &c[0], ByRotation
+	}
 }
 
 // Queue dự đoán k người mua tiếp theo bằng cách mô phỏng trên một bản sao.

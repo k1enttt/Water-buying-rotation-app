@@ -25,6 +25,21 @@ export function monthKey(iso: string): string {
   return `${at.getFullYear()}-${at.getMonth()}`
 }
 
+/** daysAgo trả về số ngày kể từ mốc, hoặc null nếu mốc rỗng. */
+export function daysAgo(iso: string): number | null {
+  if (!iso) return null
+  const at = parse(iso)
+  if (Number.isNaN(at.getTime())) return null
+  return Math.floor((startOfDay(new Date()) - startOfDay(at)) / 86_400_000)
+}
+
+/** shortfallPhrase đổi số bình thiếu/dư thành cách nói không phán xét (§10.3). */
+export function shortfallPhrase(bottles: number, bottleLabel: string): string {
+  if (bottles > 0) return `thiếu ${bottles} ${bottleLabel}`
+  if (bottles < 0) return `dư ${-bottles} ${bottleLabel}`
+  return 'đúng phần'
+}
+
 export function monthLabel(iso: string): string {
   const at = parse(iso)
   return `Tháng ${at.getMonth() + 1} · ${at.getFullYear()}`
