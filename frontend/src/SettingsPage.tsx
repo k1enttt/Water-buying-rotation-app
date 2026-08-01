@@ -14,8 +14,10 @@ import { IconCheck, IconCopy } from '@tabler/icons-react'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 
+import { LeaveRoomSection } from './LeaveRoomSection'
+import { UpdateSection } from './UpdateSection'
 import { useAuthUser } from './pocketbase'
-import { useMemberships, useRoom, useUpdateRoom } from './queries'
+import { useMemberships, useNextBuyer, useRoom, useUpdateRoom } from './queries'
 
 const DEFAULT_EDIT_WINDOW = 15
 
@@ -33,6 +35,7 @@ export function SettingsPage() {
   const user = useAuthUser()
   const { data: room, isPending } = useRoom(roomId)
   const { data: memberships } = useMemberships(roomId)
+  const { data: next } = useNextBuyer(roomId)
   const update = useUpdateRoom(roomId)
 
   const [name, setName] = useState('')
@@ -50,6 +53,7 @@ export function SettingsPage() {
 
   const me = memberships?.find((m) => m.user === user?.id)
   const canEdit = me?.role === 'admin' || room.owner === user?.id
+  const myStanding = next?.standings.find((s) => s.membershipId === me?.id)
 
   const dirty =
     name !== room.name ||
@@ -141,9 +145,20 @@ export function SettingsPage() {
         </Button>
       )}
 
+      <UpdateSection />
+
+      <LeaveRoomSection
+        roomId={roomId}
+        roomName={room.name}
+        // Dùng giá trị đã lưu chứ không phải ô đang sửa dở.
+        bottleLabel={room.settings?.bottleLabel ?? 'bình'}
+        shortfallBottles={myStanding?.shortfallBottles ?? 0}
+        isLastMember={(next?.standings.length ?? 0) <= 1}
+      />
+
       <Text size="xs" c="dimmed" mt="lg">
-        Thông báo, bắt đầu kỳ mới, xuất CSV và xóa phòng sẽ xuất hiện ở đây khi phần
-        backend tương ứng được làm.
+        Thông báo, bắt đầu kỳ mới và xuất CSV sẽ xuất hiện ở đây khi phần backend tương ứng
+        được làm.
       </Text>
     </Stack>
   )

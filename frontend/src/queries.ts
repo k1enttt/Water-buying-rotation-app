@@ -170,6 +170,15 @@ export function useNudge(roomId: string) {
   })
 }
 
+export function useLeaveRoom(roomId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () =>
+      pb.send<{ ok: boolean; archived: boolean }>(`/api/rooms/${roomId}/leave`, { method: 'POST' }),
+    onSuccess: () => qc.invalidateQueries(),
+  })
+}
+
 export function useSwapRotation(roomId: string) {
   const qc = useQueryClient()
   return useMutation({

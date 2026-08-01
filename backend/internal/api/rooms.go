@@ -20,6 +20,7 @@ func RegisterRoutes(se *core.ServeEvent) {
 	g.POST("/rooms", createRoom)
 	g.GET("/rooms/{id}/next", nextBuyer)
 	g.POST("/rooms/{id}/nudge", nudge)
+	g.POST("/rooms/{id}/leave", leaveRoom)
 	g.GET("/invites/{code}", previewInvite)
 	g.POST("/invites/{code}/claim", claimMembership)
 
