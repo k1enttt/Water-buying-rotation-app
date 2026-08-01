@@ -19,8 +19,24 @@ func RegisterRoutes(se *core.ServeEvent) {
 
 	g.POST("/rooms", createRoom)
 	g.GET("/rooms/{id}/next", nextBuyer)
+	g.POST("/rooms/{id}/nudge", nudge)
 	g.GET("/invites/{code}", previewInvite)
 	g.POST("/invites/{code}/claim", claimMembership)
+
+	g.GET("/push/key", pushPublicKey)
+	g.POST("/push/subscribe", subscribePush)
+	g.POST("/push/unsubscribe", unsubscribePush)
+}
+
+// RegisterCron gắn các việc chạy theo lịch.
+func RegisterCron(app core.App) {
+	// Thông báo bị hoãn qua giờ yên lặng cần có người đẩy đi khi tới giờ, nếu
+	// không nó nằm mãi trong hộp thư mà không ai được đánh thức.
+	app.Cron().MustAdd("deliver_due_notifications", "*/5 * * * *", func() {
+		if err := deliverDueNotifications(app); err != nil {
+			app.Logger().Warn("đẩy thông báo tới hạn hỏng", "err", err)
+		}
+	})
 }
 
 type createRoomInput struct {
@@ -175,13 +191,7 @@ func nextBuyer(e *core.RequestEvent) error {
 
 	for _, r := range records {
 		nameOf[r.Id] = r.GetString("display_name")
-		m := ledger.Member{
-			ID:            r.Id,
-			Balance:       int64(r.GetFloat("balance_units")),
-			LastPurchased: r.GetDateTime("last_purchased_at").Time(),
-			RotationOrder: r.GetInt("rotation_order"),
-			Status:        ledger.Status(r.GetString("status")),
-		}
+		m := memberOf(r)
 		members = append(members, m)
 		out.Standings = append(out.Standings, standing{
 			queueEntry: queueEntry{

@@ -32,6 +32,7 @@ func main() {
 	})
 
 	api.RegisterHooks(app)
+	api.RegisterCron(app)
 
 	app.OnServe().BindFunc(func(se *core.ServeEvent) error {
 		// Chạy sau khi migration đã áp, nên collection users chắc chắn đã bật OAuth2.

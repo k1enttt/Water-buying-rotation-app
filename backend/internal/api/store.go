@@ -6,6 +6,8 @@ import (
 
 	"github.com/pocketbase/dbx"
 	"github.com/pocketbase/pocketbase/core"
+
+	"github.com/k1enttt/water-buying-rotation-app/backend/internal/ledger"
 )
 
 // Bảng chữ cái sinh mã phòng: bỏ 0/O/1/I/L để đọc qua điện thoại không nhầm.
@@ -50,6 +52,32 @@ func membershipOf(app core.App, roomID, userID string) (*core.Record, error) {
 		return nil, fmt.Errorf("tài khoản %s không thuộc phòng %s: %w", userID, roomID, err)
 	}
 	return rec, nil
+}
+
+// memberOf đổi một bản ghi membership sang kiểu thuần của gói ledger.
+func memberOf(r *core.Record) ledger.Member {
+	return ledger.Member{
+		ID:            r.Id,
+		Balance:       int64(r.GetFloat("balance_units")),
+		LastPurchased: r.GetDateTime("last_purchased_at").Time(),
+		RotationOrder: r.GetInt("rotation_order"),
+		Status:        ledger.Status(r.GetString("status")),
+	}
+}
+
+// nextBuyerOf trả về người tới lượt của phòng kèm tiêu chí đã chọn ra họ.
+// nil khi không ai đủ điều kiện (§5.4 E28).
+func nextBuyerOf(app core.App, roomID string) (*ledger.Member, ledger.Criterion, error) {
+	records, err := roomMemberships(app, roomID)
+	if err != nil {
+		return nil, "", err
+	}
+	members := make([]ledger.Member, 0, len(records))
+	for _, r := range records {
+		members = append(members, memberOf(r))
+	}
+	next, criterion := ledger.WhyNext(members)
+	return next, criterion, nil
 }
 
 func logActivity(app core.App, roomID, actorID, kind string, payload map[string]any) error {

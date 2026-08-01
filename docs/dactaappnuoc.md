@@ -451,7 +451,7 @@ Hộp thư trong app. Mọi thông báo đều vào đây trước, push chỉ l
 | `recipient` | relation → memberships | Người nhận |
 | `actor` | relation → memberships, nullable | Người gây ra, để hiện "An huých bạn" |
 | `type` | select | Các loại ở §11.1 |
-| `title` / `body` | text | Nội dung đã dựng sẵn ở backend, client chỉ hiển thị |
+| `title` / `body` | text | Nội dung đã dựng sẵn ở backend, client chỉ hiển thị. Với `nudge`, `body` là câu nhắn người huých tự viết |
 | `read_at` | date, nullable | Rỗng = chưa đọc |
 | `deliver_after` | date, nullable | Khác rỗng = đang bị hoãn vì giờ yên lặng |
 
@@ -670,7 +670,7 @@ Tên phòng, mã mời (`CopyButton` + QR), nhãn đơn vị ("bình 20L"), th�
 | `needs_confirm` | Người được tính lượt (nếu người khác ghi hộ) | "An ghi nhận bạn đã mua 1 bình. Đúng không?" |
 | `overdue` | Người tới lượt | "Phòng hết nước từ hôm qua rồi 😅" |
 | `predicted` | Người tới lượt | "Bình nước sắp hết, tầm mai. Chuẩn bị nhé." |
-| `nudge` | Người tới lượt | "An huých bạn một cái 👋" — vào hộp thư và đẩy push, **không** phải mở khay chia sẻ để người gửi tự dán vào nhóm chat |
+| `nudge` | Người tới lượt | "An huých bạn một cái 👋" — vào hộp thư và đẩy push, **không** phải mở khay chia sẻ để người gửi tự dán vào nhóm chat. Người huých **sửa được câu nhắn kèm** trước khi gửi; để trống thì dùng câu mặc định |
 | `dispute` | Admin | "Có bản ghi bị phản đối, cần bạn xem." |
 
 ### 11.2 Kênh gửi
