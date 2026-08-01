@@ -203,7 +203,7 @@ Không bao giờ hiển thị con số `−0.67` cho người dùng thường. Q
 | E19 | **Ghi nhầm người mua** | Sửa trong 15 phút bởi người tạo; sau đó cần admin. Cơ chế: **hủy bản ghi cũ + tạo bản ghi mới**, không sửa đè |
 | E20 | **Hủy một lần mua** | Không xóa dòng nào. Ghi các bút toán nghịch đảo, bản ghi chuyển `status = void` và vẫn hiện trong lịch sử với dấu gạch ngang |
 | E21 | **Ghi muộn / ghi lùi ngày** | Chọn ngày giờ trong quá khứ. Nghĩa vụ được chia theo **danh sách người có mặt tại thời điểm đó** |
-| E22 | **Tranh chấp "tôi không mua đâu"** | Mỗi bản ghi có trạng thái `pending` → `confirmed`. Tự động xác nhận sau 12 giờ, hoặc ngay khi một thành viên khác bấm xác nhận. Bất kỳ ai cũng có thể bấm **"Có gì đó không đúng"** → chuyển `disputed`, thông báo admin, tạm treo bút toán |
+| E22 | **Tranh chấp "tôi không mua đâu"** | Ghi hộ người khác thì bản ghi vào `pending` và **người được ghi công được hỏi ngay**. Họ bấm "Đúng rồi" → `confirmed`; bấm "Không phải tôi" → `disputed`. Không trả lời thì sau `autoConfirmHours` hệ thống tự xác nhận — im lặng là đồng ý, vì đa số bản ghi ghi hộ là đúng và bắt xác nhận từng lần sẽ biến app thành việc vặt.<br>**Người ghi không tự xác nhận được, kể cả khi họ là admin.** Người tạo phòng gần như luôn là admin, cho phép ở đó là giết cả cơ chế.<br>Bất kỳ thành viên nào cũng bấm được **"Có gì đó không đúng"** trên một bản ghi bất kỳ → `disputed`, admin nhận thông báo, bút toán bị treo. Không đòi lý do: nút này là lối thoát nhanh, bắt gõ thêm một ô text là dựng rào ngay trên con đường trung thực |
 | E23 | **Đổi lượt cho nhau** | A đề nghị đổi lượt với B → B nhận thông báo, phải **đồng ý** → sinh cặp bút toán `A +1, B −1` với lý do "đổi lượt". Không cho đổi đơn phương |
 | E24 | **Nghi ngờ thuật toán sai** | Màn hình "Vì sao?" (§4.6) + xuất toàn bộ sổ cái ra CSV để cả phòng cùng soi |
 | E25 | **Reset đầu học kỳ** | Chức năng "Bắt đầu kỳ mới": chốt sổ, lưu bản tổng kết kỳ cũ, đưa mọi điểm cân bằng về 0 |
@@ -316,8 +316,14 @@ Bước 6 là chi tiết quan trọng: nó giữ nguyên lịch sử đã ghi h�
 
 1. Bất kỳ ai bấm "Có gì đó không đúng" trên một bản ghi.
 2. Bản ghi → `disputed`, bút toán bị treo (không tính vào điểm cân bằng).
-3. Admin và người tạo bản ghi nhận thông báo.
-4. Admin chọn: **Giữ nguyên** / **Sửa** / **Hủy**. Quyết định + lý do được ghi vào nhật ký.
+3. Admin của phòng nhận thông báo.
+4. Admin chọn **Giữ nguyên** (→ `confirmed`, bút toán được tính lại) hoặc **Hủy** (→ `void` kèm lý do). "Sửa" không phải một hành động riêng: E19 đã chốt là hủy bản ghi cũ rồi ghi bản mới, không sửa đè.
+
+**Treo bút toán làm thế nào.** Không ghi bút toán đảo, mà **loại bút toán của bản ghi đang tranh chấp ra khỏi phép cộng điểm cân bằng**. Sổ cái vẫn append-only, không dòng nào bị xoá, tổng theo phòng vẫn = 0.
+
+Hệ quả phải nhớ: điểm cân bằng lưu trên `memberships` bằng tổng những bút toán **chưa bị treo**, chứ không phải tổng mọi dòng trong sổ cái. Job đối chiếu cache ở §9.2 phải dùng đúng phép cộng đó.
+
+Vì sao không treo bằng bút toán đảo: khi admin quyết **Hủy**, luồng hủy sẽ ghi bút toán đảo lần nữa và số bị trừ hai lần. Cái bẫy đó không có gì cảnh báo, và nó chỉ lộ ra ở đúng chuỗi phản-đối-rồi-hủy.
 
 ---
 
@@ -521,7 +527,7 @@ Chạy PocketBase như một **Go framework** (`main.go` gọi `pocketbase.New()
 | Mỗi giờ | Áp dụng `absences` tới hạn (đổi `memberships.status`) |
 | 08:00 hằng ngày | Nhắc người tới lượt nếu đã tới lượt quá `reminderOverdueHours` mà chưa ai mua |
 | Mỗi 5 phút | Đẩy những thông báo bị hoãn qua giờ yên lặng và nay đã tới hạn |
-| 03:00 Chủ nhật | Kiểm tra bất biến `SUM(delta_units) = 0` mỗi phòng; đối chiếu cache vs sổ cái; ghi cảnh báo nếu lệch |
+| 03:00 Chủ nhật | Kiểm tra bất biến `SUM(delta_units) = 0` mỗi phòng; đối chiếu cache vs sổ cái **trừ bút toán đang bị treo** (§7.4); ghi cảnh báo nếu lệch |
 
 ---
 
@@ -741,15 +747,14 @@ Kênh 3 **không phải** cách gửi thông báo — nó là đường lui cho 
 - Trang chủ, ghi nhận mua (gồm E1/E2/E3), lịch sử, danh sách thành viên
 - PWA cài được, hoạt động offline ở mức đọc
 - **Hộp thư trong app + Web Push** cho `nudge` và `purchase_recorded`, kèm giờ yên lặng và công tắc tắt từng loại
-- Hủy bản ghi ghi nhầm (E20), rời phòng (E12/E16)
+- Hủy bản ghi ghi nhầm (E20), xác nhận và phản đối ghi hộ (E22), rời phòng (E12/E16)
 - Cài đặt: luật phòng, thông báo cá nhân, kiểm tra bản cập nhật
 - Chưa có: thống kê
 
 ### v1.1 — thêm 2 tuần
 
-- Các loại thông báo còn lại (`turn_assigned`, `needs_confirm`, `overdue`, `dispute`)
+- Các loại thông báo còn lại (`turn_assigned`, `overdue`)
 - Đặt lịch vắng mặt (E8/E10)
-- Sửa bản ghi và phản đối (E19/E22)
 - Một tài khoản giữ nhiều phòng + bộ chuyển phòng (E30)
 - Hàng đợi ghi offline
 - Thống kê cơ bản

@@ -126,7 +126,8 @@ function SheetBody({
       {forOthers && (
         <Alert variant="light" p="xs">
           <Text size="xs">
-            Coi như <b>{creditedNames}</b> đã mua lượt này. {creditedNames} sẽ được hỏi xác nhận.
+            Coi như <b>{creditedNames}</b> đã mua lượt này. {creditedNames} sẽ được hỏi xác nhận —
+            lượt tính ngay, không phải chờ.
           </Text>
         </Alert>
       )}

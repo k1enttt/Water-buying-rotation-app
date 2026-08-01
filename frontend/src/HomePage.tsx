@@ -16,6 +16,7 @@ import { IconCheck, IconHandClick } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useParams } from 'react-router'
 
+import { ConfirmCard } from './ConfirmCard'
 import { NudgeModal } from './NudgeModal'
 import { PushPrompt } from './PushPrompt'
 import { RecordPurchaseSheet } from './RecordPurchaseSheet'
@@ -25,7 +26,13 @@ import { shortfallPhrase } from './format'
 import { useAuthUser } from './pocketbase'
 import { PurchaseRow, VoidModal, mergeJustVoided, useVoidFlow } from './purchases'
 import { canAskForPush } from './push'
-import { useMemberships, useNextBuyer, useRecentPurchases, useRoom } from './queries'
+import {
+  useAwaitingMe,
+  useMemberships,
+  useNextBuyer,
+  useRecentPurchases,
+  useRoom,
+} from './queries'
 
 export function HomePage() {
   const { roomId = '' } = useParams()
@@ -48,10 +55,15 @@ export function HomePage() {
   const bottleLabel = room?.settings?.bottleLabel || 'bình'
   const myMembership = memberships?.find((m) => m.user === user?.id)
   const recent = mergeJustVoided(purchases?.items ?? [], voidFlow.justVoided)
+  const { data: awaiting } = useAwaitingMe(roomId, myMembership?.id ?? '')
 
   return (
     <>
       <Stack gap="md">
+        {/* Trên cùng: có câu hỏi đang chờ bạn thì nó quan trọng hơn cả việc tới
+            lượt ai, vì im lặng ở đây cũng là một câu trả lời. */}
+        <ConfirmCard roomId={roomId} purchases={awaiting ?? []} bottleLabel={bottleLabel} />
+
         {nextPending ? (
           <Skeleton h={96} radius="md" />
         ) : next?.next ? (
@@ -105,6 +117,8 @@ export function HomePage() {
                 <PurchaseRow
                   purchase={p}
                   bottleLabel={bottleLabel}
+                  roomId={roomId}
+                  isAdmin={myMembership?.role === 'admin'}
                   onVoid={() => voidFlow.open(p)}
                 />
               </Timeline.Item>

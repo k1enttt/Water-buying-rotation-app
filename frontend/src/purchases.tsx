@@ -1,11 +1,11 @@
 import { ActionIcon, Alert, Badge, Button, Group, Menu, Modal, Stack, Text, Textarea } from '@mantine/core'
 import { useTimeout } from '@mantine/hooks'
-import { IconDots, IconTrash } from '@tabler/icons-react'
+import { IconCheck, IconDots, IconQuestionMark, IconTrash } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import { formatWhen } from './format'
 import type { Purchase } from './pocketbase'
-import { useVoidPurchase } from './queries'
+import { useConfirmPurchase, useDisputePurchase, useVoidPurchase } from './queries'
 
 // Một dòng lịch sử mua và luồng hủy đi kèm, dùng chung cho Trang chủ lẫn Lịch sử.
 // Ghi nhầm hay được phát hiện ngay sau khi bấm, lúc đó người dùng đang ở Trang
@@ -47,13 +47,20 @@ export function mergeJustVoided(items: Purchase[], justVoided: Purchase | null):
 export function PurchaseRow({
   purchase,
   bottleLabel,
+  roomId,
+  isAdmin,
   onVoid,
 }: {
   purchase: Purchase
   bottleLabel: string
+  roomId: string
+  isAdmin: boolean
   onVoid: () => void
 }) {
+  const dispute = useDisputePurchase(roomId)
+  const confirm = useConfirmPurchase(roomId)
   const voided = purchase.status === 'void'
+  const disputed = purchase.status === 'disputed'
   const names = (purchase.expand?.credited_to ?? []).map((m) => m.display_name)
   const author = purchase.expand?.created_by?.display_name
 
@@ -82,7 +89,7 @@ export function PurchaseRow({
               chờ xác nhận
             </Badge>
           )}
-          {purchase.status === 'disputed' && (
+          {disputed && (
             <Badge size="xs" color="red">
               bị phản đối
             </Badge>
@@ -97,6 +104,7 @@ export function PurchaseRow({
           {formatWhen(purchase.occurred_at)}
           {onBehalf && ` · ${author} ghi hộ`}
           {voided && purchase.void_reason && ` · ${purchase.void_reason}`}
+          {disputed && ' · đang treo, chờ admin xem'}
         </Text>
       </div>
 
@@ -108,6 +116,26 @@ export function PurchaseRow({
             </ActionIcon>
           </Menu.Target>
           <Menu.Dropdown>
+            {/* Gỡ một phản đối là việc phân xử, §7.4 giao cho admin. Không vẽ mục
+                này cho người thường: bấm vào chỉ nhận 403. */}
+            {disputed && isAdmin && (
+              <Menu.Item
+                leftSection={<IconCheck size={14} />}
+                disabled={confirm.isPending}
+                onClick={() => confirm.mutate(purchase.id)}
+              >
+                Giữ nguyên bản ghi
+              </Menu.Item>
+            )}
+            {!disputed && (
+              <Menu.Item
+                leftSection={<IconQuestionMark size={14} />}
+                disabled={dispute.isPending}
+                onClick={() => dispute.mutate(purchase.id)}
+              >
+                Có gì đó không đúng
+              </Menu.Item>
+            )}
             <Menu.Item color="red" leftSection={<IconTrash size={14} />} onClick={onVoid}>
               Hủy bản ghi
             </Menu.Item>

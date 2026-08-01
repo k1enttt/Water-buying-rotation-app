@@ -38,6 +38,13 @@ func RegisterCron(app core.App) {
 			app.Logger().Warn("đẩy thông báo tới hạn hỏng", "err", err)
 		}
 	})
+
+	// Bản ghi chờ xác nhận không được treo vô hạn: quá hạn thì coi như đồng ý.
+	app.Cron().MustAdd("auto_confirm_purchases", "0 * * * *", func() {
+		if err := autoConfirmPurchases(app); err != nil {
+			app.Logger().Warn("tự xác nhận lần mua hỏng", "err", err)
+		}
+	})
 }
 
 type createRoomInput struct {

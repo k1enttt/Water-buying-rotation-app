@@ -151,6 +151,71 @@ func notifyPurchase(app core.App, purchase *core.Record) {
 	}
 }
 
+// notifyNeedsConfirm hỏi lại người được ghi công khi bản ghi do người khác tạo.
+//
+// Không có công tắc tắt loại này: nó không phải tin tức mà là một câu hỏi đang
+// chờ bạn trả lời, và im lặng 12 giờ thì hệ thống tự coi là đồng ý.
+func notifyNeedsConfirm(app core.App, purchase *core.Record) {
+	if purchase.GetString("status") != "pending" {
+		return
+	}
+	author, err := app.FindRecordById("memberships", purchase.GetString("created_by"))
+	if err != nil {
+		return
+	}
+	label := bottleLabel(app, purchase.GetString("room"))
+
+	for _, id := range purchase.GetStringSlice("credited_to") {
+		if id == author.Id {
+			continue
+		}
+		m, err := app.FindRecordById("memberships", id)
+		if err != nil || m.GetString("user") == "" {
+			continue
+		}
+		if _, err := createNotification(app, notificationInput{
+			RoomID:      purchase.GetString("room"),
+			RecipientID: id,
+			ActorID:     author.Id,
+			Type:        "needs_confirm",
+			Title: fmt.Sprintf("%s ghi nhận bạn đã mua %d %s",
+				author.GetString("display_name"), purchase.GetInt("quantity"), label),
+			Body: "Đúng không? Mở app để xác nhận. Không trả lời thì sau ít giờ hệ thống tự tính là đúng.",
+		}); err != nil {
+			app.Logger().Warn("ghi thư hỏi xác nhận hỏng", "err", err, "recipient", id)
+		}
+	}
+}
+
+// notifyDispute báo cho admin của phòng khi có bản ghi bị phản đối.
+func notifyDispute(app core.App, purchase *core.Record) {
+	roomID := purchase.GetString("room")
+	members, err := roomMemberships(app, roomID)
+	if err != nil {
+		app.Logger().Warn("không đọc được thành viên để báo phản đối", "err", err)
+		return
+	}
+	label := bottleLabel(app, roomID)
+	title := "Có bản ghi bị phản đối"
+	body := fmt.Sprintf("Một lần mua %d %s đang bị tranh chấp. Bạn xem giúp và quyết định nhé.",
+		purchase.GetInt("quantity"), label)
+
+	for _, m := range members {
+		if m.GetString("role") != "admin" || m.GetString("user") == "" {
+			continue
+		}
+		if _, err := createNotification(app, notificationInput{
+			RoomID:      roomID,
+			RecipientID: m.Id,
+			Type:        "dispute",
+			Title:       title,
+			Body:        body,
+		}); err != nil {
+			app.Logger().Warn("ghi thư báo phản đối hỏng", "err", err, "recipient", m.Id)
+		}
+	}
+}
+
 // wantsPurchaseAlerts đọc công tắc trong users.notification_prefs. Thiếu khóa =
 // bật: mặc định của một thông báo là được gửi, phải chủ động tắt.
 //

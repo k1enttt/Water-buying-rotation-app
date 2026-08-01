@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router'
 
 import { monthKey, monthLabel } from './format'
-import type { Purchase } from './pocketbase'
+import { useAuthUser, type Purchase } from './pocketbase'
 import { PurchaseRow, VoidModal, mergeJustVoided, useVoidFlow } from './purchases'
 import { useHistory, useMemberships, useRoom } from './queries'
 
@@ -15,10 +15,12 @@ export function HistoryPage() {
   const [who, setWho] = useState<string>(ALL)
   const voidFlow = useVoidFlow()
 
+  const user = useAuthUser()
   const { data: room } = useRoom(roomId)
   const { data: memberships } = useMemberships(roomId)
   const { data: purchases, isPending } = useHistory(roomId, withVoided)
   const bottleLabel = room?.settings?.bottleLabel || 'bình'
+  const myMembership = memberships?.find((m) => m.user === user?.id)
 
   if (isPending) return <Skeleton h={280} radius="md" />
 
@@ -66,6 +68,8 @@ export function HistoryPage() {
                   <PurchaseRow
                     purchase={p}
                     bottleLabel={bottleLabel}
+                    roomId={roomId}
+                    isAdmin={myMembership?.role === 'admin'}
                     onVoid={() => voidFlow.open(p)}
                   />
                 </Timeline.Item>

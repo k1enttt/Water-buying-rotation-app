@@ -25,6 +25,7 @@ export const keys = {
   next: (id: string) => ['room', id, 'next'] as const,
   purchases: (id: string) => ['room', id, 'purchases'] as const,
   history: (id: string, withVoided: boolean) => ['room', id, 'history', withVoided] as const,
+  awaiting: (id: string, me: string) => ['room', id, 'awaiting', me] as const,
   invite: (code: string) => ['invite', code] as const,
   notifications: ['notifications'] as const,
 }
@@ -138,6 +139,58 @@ export function useVoidPurchase(roomId: string) {
           { expand: 'credited_to,created_by' },
         ),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.room(roomId) }),
+  })
+}
+
+/**
+ * useConfirmPurchase và useDisputePurchase đổi trạng thái một lần mua (§5.3 E22).
+ *
+ * Không chép luật phân quyền sang đây — ai được xác nhận, ai được gỡ phản đối là
+ * do hook backend quyết. Client cứ gửi, server từ chối thì hiện lỗi của server.
+ * Hai bản sao của cùng một luật là hai bản sao sẽ lệch nhau.
+ */
+export function useConfirmPurchase(roomId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) =>
+      pb
+        .collection('purchases')
+        .update<Purchase>(id, { status: 'confirmed' }, { expand: 'credited_to,created_by' }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: keys.room(roomId) })
+      qc.invalidateQueries({ queryKey: keys.notifications })
+    },
+  })
+}
+
+export function useDisputePurchase(roomId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) =>
+      pb
+        .collection('purchases')
+        .update<Purchase>(id, { status: 'disputed' }, { expand: 'credited_to,created_by' }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: keys.room(roomId) })
+      qc.invalidateQueries({ queryKey: keys.notifications })
+    },
+  })
+}
+
+/** useAwaitingMe lấy những lần mua người khác ghi hộ mà đang chờ chính bạn trả lời. */
+export function useAwaitingMe(roomId: string, myMembershipId: string) {
+  return useQuery({
+    queryKey: keys.awaiting(roomId, myMembershipId),
+    enabled: !!myMembershipId,
+    queryFn: () =>
+      pb.collection('purchases').getFullList<Purchase>({
+        filter: pb.filter('room = {:room} && status = "pending" && credited_to ~ {:me}', {
+          room: roomId,
+          me: myMembershipId,
+        }),
+        sort: '-occurred_at',
+        expand: 'credited_to,created_by',
+      }),
   })
 }
 
