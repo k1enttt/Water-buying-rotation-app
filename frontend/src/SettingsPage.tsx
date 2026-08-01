@@ -18,6 +18,7 @@ import { useParams } from 'react-router'
 
 import { InvitePanel } from './InvitePanel'
 import { LeaveRoomSection } from './LeaveRoomSection'
+import { LogoutSection } from './LogoutSection'
 import { NotificationSection } from './NotificationSection'
 import { UpdateSection } from './UpdateSection'
 import { useAuthUser } from './pocketbase'
@@ -196,6 +197,8 @@ export function SettingsPage() {
       <Text size="xs" c="dimmed" mt="lg">
         Bắt đầu kỳ mới và xuất CSV sẽ xuất hiện ở đây khi phần backend tương ứng được làm.
       </Text>
+
+      <LogoutSection />
     </Stack>
   )
 }

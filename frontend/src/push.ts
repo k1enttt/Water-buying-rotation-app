@@ -31,6 +31,25 @@ export function canAskForPush(): boolean {
 }
 
 /**
+ * disablePush gỡ máy này khỏi tài khoản đang đăng nhập.
+ *
+ * Dùng getRegistration() chứ không phải `ready`: `ready` không bao giờ resolve
+ * khi chưa có service worker nào, và treo ở đây là treo luôn nút Đăng xuất.
+ *
+ * KHÔNG gọi subscription.unsubscribe(): giữ lại đăng ký phía trình duyệt thì
+ * lần đăng nhập sau syncPush() gắn ngay endpoint đó vào tài khoản mới, khỏi
+ * phải xin quyền lại.
+ */
+export async function disablePush() {
+  if (!pushSupported()) return
+  const registration = await navigator.serviceWorker.getRegistration()
+  const subscription = await registration?.pushManager.getSubscription()
+  if (subscription) {
+    await pb.send('/api/push/unsubscribe', { method: 'POST', body: subscription.toJSON() })
+  }
+}
+
+/**
  * syncPush đăng ký lại khi quyền đã có mà server chưa chắc biết máy này.
  *
  * Quyền và đăng ký là hai thứ khác nhau, và chỉ có nút bấm trong app mới tạo ra
