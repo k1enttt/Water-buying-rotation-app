@@ -1,0 +1,66 @@
+package api
+
+import (
+	"crypto/rand"
+	"fmt"
+
+	"github.com/pocketbase/dbx"
+	"github.com/pocketbase/pocketbase/core"
+)
+
+// Bảng chữ cái sinh mã phòng: bỏ 0/O/1/I/L để đọc qua điện thoại không nhầm.
+const codeAlphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
+
+const roomCodeLength = 6
+
+// newRoomCode sinh mã mời bằng crypto/rand (đặc tả §13: mã không được đoán ra).
+func newRoomCode() (string, error) {
+	buf := make([]byte, roomCodeLength)
+	if _, err := rand.Read(buf); err != nil {
+		return "", err
+	}
+	out := make([]byte, roomCodeLength)
+	for i, b := range buf {
+		out[i] = codeAlphabet[int(b)%len(codeAlphabet)]
+	}
+	return string(out), nil
+}
+
+// roomMemberships trả về mọi thành viên chưa rời phòng, theo thứ tự vòng.
+// Người `unavailable` vẫn nằm trong danh sách — ledger tự lọc bằng IsActive().
+func roomMemberships(app core.App, roomID string) ([]*core.Record, error) {
+	return app.FindRecordsByFilter(
+		"memberships",
+		"room = {:room} && status != 'left'",
+		"rotation_order",
+		0, 0,
+		dbx.Params{"room": roomID},
+	)
+}
+
+// membershipOf tìm membership của một tài khoản trong một phòng. Đây cũng là
+// phép kiểm tra quyền cho các route tự viết: API rule không tự áp cho chúng.
+func membershipOf(app core.App, roomID, userID string) (*core.Record, error) {
+	rec, err := app.FindFirstRecordByFilter(
+		"memberships",
+		"room = {:room} && user = {:user} && status != 'left'",
+		dbx.Params{"room": roomID, "user": userID},
+	)
+	if err != nil {
+		return nil, fmt.Errorf("tài khoản %s không thuộc phòng %s: %w", userID, roomID, err)
+	}
+	return rec, nil
+}
+
+func logActivity(app core.App, roomID, actorID, kind string, payload map[string]any) error {
+	col, err := app.FindCollectionByNameOrId("activity_log")
+	if err != nil {
+		return err
+	}
+	rec := core.NewRecord(col)
+	rec.Set("room", roomID)
+	rec.Set("actor", actorID)
+	rec.Set("type", kind)
+	rec.Set("payload", payload)
+	return app.Save(rec)
+}

@@ -12,6 +12,7 @@ import (
 	"github.com/pocketbase/pocketbase/plugins/migratecmd"
 	"github.com/pocketbase/pocketbase/tools/osutils"
 
+	"github.com/k1enttt/water-buying-rotation-app/backend/internal/api"
 	_ "github.com/k1enttt/water-buying-rotation-app/backend/migrations"
 )
 
@@ -23,11 +24,14 @@ func main() {
 		Automigrate: osutils.IsProbablyGoRun(),
 	})
 
+	api.RegisterHooks(app)
+
 	app.OnServe().BindFunc(func(se *core.ServeEvent) error {
 		// Chạy sau khi migration đã áp, nên collection users chắc chắn đã bật OAuth2.
 		if err := syncGoogleProvider(se.App); err != nil {
 			return err
 		}
+		api.RegisterRoutes(se)
 		// indexFallback = true: mọi đường dẫn không khớp file đều trả index.html
 		// để react-router xử lý phía client.
 		se.Router.GET("/{path...}", apis.Static(os.DirFS("./pb_public"), true))
