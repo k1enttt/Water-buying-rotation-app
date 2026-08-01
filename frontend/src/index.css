@@ -4,3 +4,16 @@ body,
 #root {
   height: 100%;
 }
+
+/* Safari trên iOS tự phóng to cả trang khi focus vào ô nhập có cỡ chữ dưới
+   16px, và không bao giờ thu lại. Đặt sàn 16px cho MỌI ô nhập chứ không riêng ô
+   mã phòng — ô tên phòng, ô thêm tên, ô ghi chú đều dính đúng bẫy đó.
+
+   Chỉ áp cho thiết bị cảm ứng và cửa sổ hẹp, để chuột trên desktop vẫn giữ
+   nguyên cỡ chữ đã thiết kế. Dùng 16px cứng chứ không dùng rem: iOS xét theo
+   pixel tính toán, không theo cỡ chữ gốc của trình duyệt. */
+@media (pointer: coarse), (max-width: 47.99em) {
+  .mantine-Input-input {
+    --input-fz: 16px;
+  }
+}
