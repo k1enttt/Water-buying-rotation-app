@@ -6,23 +6,32 @@ import {
   IconUsers,
   type Icon,
 } from '@tabler/icons-react'
-import type { ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { NavLink, Outlet, useLocation, useParams } from 'react-router'
+
+import { useRoom } from './queries'
 
 type NavItem = { to: string; label: string; icon: Icon }
 
-const NAV: NavItem[] = [
-  { to: '/', label: 'Trang chủ', icon: IconHome },
-  { to: '/history', label: 'Lịch sử', icon: IconHistory },
-  { to: '/members', label: 'Thành viên', icon: IconUsers },
-  { to: '/settings', label: 'Cài đặt', icon: IconSettings },
+// Phòng nằm trong đường dẫn nên mỗi mục điều hướng dựng theo roomId hiện tại.
+const NAV_ITEMS = [
+  { path: '', label: 'Trang chủ', icon: IconHome },
+  { path: 'history', label: 'Lịch sử', icon: IconHistory },
+  { path: 'members', label: 'Thành viên', icon: IconUsers },
+  { path: 'settings', label: 'Cài đặt', icon: IconSettings },
 ]
 
 // Cao hơn 44px một chút để vùng chạm đạt chuẩn (§10.3).
-const TOUCH_TARGET = 56
+export const TAB_BAR_HEIGHT = 56
 
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell() {
   const { pathname } = useLocation()
+  const { roomId = '' } = useParams()
+  const { data: room } = useRoom(roomId)
+
+  const nav: NavItem[] = NAV_ITEMS.map((item) => ({
+    ...item,
+    to: item.path ? `/r/${roomId}/${item.path}` : `/r/${roomId}`,
+  }))
 
   return (
     <AppShell
@@ -32,7 +41,7 @@ export function Shell({ children }: { children: ReactNode }) {
     >
       <AppShell.Header>
         <Group h="100%" px="md">
-          <Title order={4}>Tới Lượt</Title>
+          <Title order={4}>{room?.name ?? 'Tới Lượt'}</Title>
         </Group>
       </AppShell.Header>
 
@@ -41,13 +50,17 @@ export function Shell({ children }: { children: ReactNode }) {
           hình vẫn đọc thấy, thành ra menu bị đọc hai lần trên điện thoại. */}
       <AppShell.Navbar p="xs" visibleFrom="sm" aria-label="Điều hướng chính">
         <Stack gap={4}>
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <NavButton key={item.to} item={item} active={pathname === item.to} />
           ))}
         </Stack>
       </AppShell.Navbar>
 
-      <AppShell.Main pb={{ base: TOUCH_TARGET + 16, sm: 0 }}>{children}</AppShell.Main>
+      {/* Chừa chỗ cho thanh tab CỘNG nút nổi neo trên nó, nếu không nội dung
+          cuối trang bị nút che mất. */}
+      <AppShell.Main pb={{ base: TAB_BAR_HEIGHT + 76, sm: 0 }}>
+        <Outlet />
+      </AppShell.Main>
 
       {/* Mobile: thanh dưới cố định. Mantine chưa có sẵn nên dựng bằng Paper
           (§10.1). paddingBottom chừa chỗ cho thanh gesture của iPhone. */}
@@ -64,7 +77,7 @@ export function Shell({ children }: { children: ReactNode }) {
         right={0}
       >
         <Group grow gap={0}>
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <NavButton key={item.to} item={item} active={pathname === item.to} compact />
           ))}
         </Group>
@@ -90,7 +103,7 @@ function NavButton({
       to={item.to}
       c={color}
       p="xs"
-      h={compact ? TOUCH_TARGET : undefined}
+      h={compact ? TAB_BAR_HEIGHT : undefined}
       style={{ borderRadius: compact ? 0 : 'var(--mantine-radius-sm)' }}
     >
       {compact ? (

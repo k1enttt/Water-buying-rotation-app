@@ -1,0 +1,117 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+
+import {
+  pb,
+  type InvitePreview,
+  type Membership,
+  type NextResponse,
+  type Purchase,
+  type Room,
+} from './pocketbase'
+
+// File duy nhất chạm vào pb.collection. Giữ mọi truy vấn ở một chỗ để kiểu bản
+// ghi không rò ra khắp các màn.
+
+// roomId nằm ở vị trí thứ hai để một lần invalidate ['room', id] quét sạch cả
+// next, memberships lẫn purchases — đúng những thứ mà một lần mua làm đổi.
+export const keys = {
+  rooms: ['rooms'] as const,
+  room: (id: string) => ['room', id] as const,
+  memberships: (id: string) => ['room', id, 'memberships'] as const,
+  next: (id: string) => ['room', id, 'next'] as const,
+  purchases: (id: string) => ['room', id, 'purchases'] as const,
+  invite: (code: string) => ['invite', code] as const,
+}
+
+export function useRooms() {
+  return useQuery({
+    queryKey: keys.rooms,
+    queryFn: () => pb.collection('rooms').getFullList<Room>({ sort: '-updated' }),
+  })
+}
+
+export function useRoom(roomId: string) {
+  return useQuery({
+    queryKey: keys.room(roomId),
+    queryFn: () => pb.collection('rooms').getOne<Room>(roomId),
+  })
+}
+
+export function useMemberships(roomId: string) {
+  return useQuery({
+    queryKey: keys.memberships(roomId),
+    queryFn: () =>
+      pb.collection('memberships').getFullList<Membership>({
+        filter: pb.filter('room = {:room} && status != "left"', { room: roomId }),
+        sort: 'rotation_order',
+      }),
+  })
+}
+
+export function useNextBuyer(roomId: string) {
+  return useQuery({
+    queryKey: keys.next(roomId),
+    queryFn: () => pb.send<NextResponse>(`/api/rooms/${roomId}/next`, {}),
+  })
+}
+
+export function useRecentPurchases(roomId: string) {
+  return useQuery({
+    queryKey: keys.purchases(roomId),
+    queryFn: () =>
+      pb.collection('purchases').getList<Purchase>(1, 20, {
+        filter: pb.filter('room = {:room} && status != "void"', { room: roomId }),
+        sort: '-occurred_at',
+        expand: 'credited_to',
+      }),
+  })
+}
+
+export function useInvite(code: string) {
+  return useQuery({
+    queryKey: keys.invite(code),
+    queryFn: () => pb.send<InvitePreview>(`/api/invites/${code}`, {}),
+    retry: false, // mã sai là 404, thử lại chẳng ích gì
+  })
+}
+
+// --- mutation ---------------------------------------------------------------
+
+export function useCreateRoom() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { name: string; unitLabel: string; memberNames: string[] }) =>
+      pb.send<{ id: string; name: string; code: string }>('/api/rooms', {
+        method: 'POST',
+        body,
+      }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.rooms }),
+  })
+}
+
+export function useClaimMembership(code: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { membershipId?: string; displayName?: string }) =>
+      pb.send<{ roomId: string; membershipId: string }>(`/api/invites/${code}/claim`, {
+        method: 'POST',
+        body,
+      }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.rooms }),
+  })
+}
+
+export function useRecordPurchase(roomId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: {
+      credited_to: string[]
+      quantity: number
+      occurred_at: string
+      note?: string
+    }) => pb.collection('purchases').create<Purchase>({ room: roomId, ...body }),
+    // Một lần mua đổi cả điểm cân bằng, người tới lượt lẫn dòng thời gian, nên
+    // quét cả nhánh ['room', id] thay vì liệt kê từng khóa.
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.room(roomId) }),
+  })
+}

@@ -1,4 +1,5 @@
-import PocketBase from 'pocketbase'
+import PocketBase, { type RecordModel } from 'pocketbase'
+import { useSyncExternalStore } from 'react'
 
 // Cùng origin: khi chạy thật, một binary PocketBase phục vụ cả API lẫn web app.
 // Lúc dev, vite proxy /api sang cổng 8090 (xem vite.config.ts).
@@ -7,3 +8,87 @@ export const pb = new PocketBase(window.location.origin)
 // SDK mặc định hủy request cũ khi có request trùng key. Với TanStack Query chạy
 // nhiều truy vấn song song, cơ chế đó hủy nhầm request đang cần.
 pb.autoCancellation(false)
+
+/**
+ * useAuthUser đọc trạng thái đăng nhập từ pb.authStore.
+ *
+ * authStore đã tự lưu vào localStorage và tự đồng bộ giữa các tab, nên không
+ * nhân bản nó sang state hay context — chỉ cần đăng ký nghe thay đổi.
+ *
+ * Snapshot phải là `token` (một chuỗi). KHÔNG dùng `record`: nó là getter
+ * JSON.parse lại localStorage mỗi lần gọi nên trả về object mới mỗi lần,
+ * useSyncExternalStore coi đó là thay đổi và render lại vô hạn.
+ */
+export function useAuthUser(): User | null {
+  useSyncExternalStore(
+    (onChange) => pb.authStore.onChange(onChange),
+    () => pb.authStore.token,
+  )
+  return pb.authStore.isValid ? (pb.authStore.record as User | null) : null
+}
+
+// Chỉ khai báo những trường lát này thực sự đọc. Tên trường lấy từ migration.
+
+export interface User extends RecordModel {
+  name: string
+  avatar: string
+}
+
+export interface Room extends RecordModel {
+  name: string
+  code: string
+  owner: string
+  settings: { bottleLabel?: string }
+}
+
+export type MembershipStatus = 'active' | 'unavailable' | 'left'
+
+export interface Membership extends RecordModel {
+  room: string
+  user: string
+  display_name: string
+  role: 'admin' | 'member'
+  status: MembershipStatus
+  rotation_order: number
+  purchase_count: number
+  last_purchased_at: string
+}
+
+export interface Purchase extends RecordModel {
+  room: string
+  credited_to: string[]
+  quantity: number
+  occurred_at: string
+  note: string
+  status: 'pending' | 'confirmed' | 'disputed' | 'void'
+  created_by: string
+  expand?: { credited_to?: Membership[] }
+}
+
+// Kiểu trả về của các route tự viết.
+
+export interface QueueEntry {
+  membershipId: string
+  displayName: string
+  isYou: boolean
+}
+
+export interface NextResponse {
+  // null khi không ai đủ điều kiện mua (§5.4 E28).
+  next: (QueueEntry & { shortfallBottles: number }) | null
+  queue: QueueEntry[]
+}
+
+export interface InvitePreview {
+  roomId: string
+  roomName: string
+  invitedBy: string
+  alreadyIn: boolean
+  members: {
+    membershipId: string
+    displayName: string
+    purchaseCount: number
+    claimed: boolean
+    isYou: boolean
+  }[]
+}

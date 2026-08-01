@@ -1,5 +1,7 @@
 import { Stack, Text, Title } from '@mantine/core'
 
+// Ba màn của lát sau, để trống có chủ đích cho thanh điều hướng đủ bốn mục.
+
 function Stub({ title, note }: { title: string; note: string }) {
   return (
     <Stack gap="xs">
@@ -9,21 +11,14 @@ function Stub({ title, note }: { title: string; note: string }) {
   )
 }
 
-export const HomePage = () => (
-  <Stub
-    title="Trang chủ"
-    note="Mức nước ba mức, thẻ ai tới lượt, nút Tôi vừa mua nước — đặc tả §10.2 màn 1."
-  />
-)
-
 export const HistoryPage = () => (
-  <Stub title="Lịch sử" note="Timeline nhóm theo tháng, lọc theo người — §10.2 màn 3." />
+  <Stub title="Lịch sử" note="Timeline nhóm theo tháng, lọc theo người — mockup màn 10." />
 )
 
 export const MembersPage = () => (
-  <Stub title="Thành viên" note="Thanh cân bằng, kéo thả thứ tự vòng — §10.2 màn 4." />
+  <Stub title="Thành viên" note="Thanh cân bằng, đổi thứ tự vòng — mockup màn 11." />
 )
 
 export const SettingsPage = () => (
-  <Stub title="Cài đặt" note="Mã mời, giờ yên lặng, bắt đầu kỳ mới — §10.2 màn 7." />
+  <Stub title="Cài đặt" note="Mã mời, luật chơi, bắt đầu kỳ mới — mockup màn 12." />
 )

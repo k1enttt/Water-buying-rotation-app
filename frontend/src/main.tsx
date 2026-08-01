@@ -1,30 +1,80 @@
-import { MantineProvider } from '@mantine/core'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Center, Loader, MantineProvider } from '@mantine/core'
+import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
+import type { ClientResponseError } from 'pocketbase'
 
 import '@mantine/core/styles.css'
 import './index.css'
 
+import { HomePage } from './HomePage'
+import { LoginPage } from './LoginPage'
+import { ClaimPage, CreateRoomPage, StartPage } from './onboarding'
+import { HistoryPage, MembersPage, SettingsPage } from './pages'
+import { pb, useAuthUser } from './pocketbase'
+import { useRooms } from './queries'
 import { Shell } from './Shell'
-import { HistoryPage, HomePage, MembersPage, SettingsPage } from './pages'
 
-const queryClient = new QueryClient()
+const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    // Token hết hạn không có sự kiện riêng. Dọn authStore ngay khi server nói 401
+    // là đủ: authStore đổi → useAuthUser trả null → RequireAuth đưa về /login.
+    // Một cơ chế lo cả hết hạn, bị khoá tài khoản lẫn bị mời khỏi phòng.
+    onError: (error) => {
+      if ((error as ClientResponseError)?.status === 401) pb.authStore.clear()
+    },
+  }),
+  defaultOptions: { queries: { staleTime: 10_000, retry: 1 } },
+})
+
+function Loading() {
+  return (
+    <Center h="100dvh">
+      <Loader />
+    </Center>
+  )
+}
+
+function RequireAuth() {
+  const user = useAuthUser()
+  const location = useLocation()
+  // Giữ đường đang muốn tới để sau khi đăng nhập quay lại đúng chỗ — nhờ vậy
+  // link mời /j/K7M2QX hoạt động mà không cần xử lý riêng.
+  return user ? <Outlet /> : <Navigate to="/login" replace state={{ from: location.pathname }} />
+}
+
+// RoomResolver quyết định đi đâu sau khi đăng nhập: chưa có phòng nào thì vào
+// màn bắt đầu, có rồi thì mở phòng dùng gần nhất (danh sách đã sắp theo -updated).
+function RoomResolver() {
+  const { data: rooms, isPending } = useRooms()
+  if (isPending) return <Loading />
+  if (!rooms?.length) return <Navigate to="/start" replace />
+  return <Navigate to={`/r/${rooms[0].id}`} replace />
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MantineProvider defaultColorScheme="auto">
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
-          <Shell>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/history" element={<HistoryPage />} />
-              <Route path="/members" element={<MembersPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
-            </Routes>
-          </Shell>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route element={<RequireAuth />}>
+              {/* Đăng nhập và onboarding nằm ngoài Shell nên không có thanh tab. */}
+              <Route path="/" element={<RoomResolver />} />
+              <Route path="/start" element={<StartPage />} />
+              <Route path="/create" element={<CreateRoomPage />} />
+              <Route path="/j/:code" element={<ClaimPage />} />
+              <Route path="/r/:roomId" element={<Shell />}>
+                <Route index element={<HomePage />} />
+                <Route path="history" element={<HistoryPage />} />
+                <Route path="members" element={<MembersPage />} />
+                <Route path="settings" element={<SettingsPage />} />
+              </Route>
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
         </BrowserRouter>
       </QueryClientProvider>
     </MantineProvider>
