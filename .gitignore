@@ -12,3 +12,7 @@ frontend/dist/
 .DS_Store
 .idea/
 .vscode/
+
+# Bí mật cục bộ — không bao giờ vào git
+.env
+backend/.env

@@ -21,13 +21,33 @@ Frontend build đổ vào `backend/pb_public`, nên bản phát hành là **mộ
 
 Cả hai cài vào thư mục người dùng, không cần `sudo`. Nhớ thêm `~/.local/go/bin` và `~/.bun/bin` vào `PATH`.
 
+## Cấu hình đăng nhập Google
+
+Đăng nhập là cửa duy nhất vào app nên thiếu bước này là không ai vào được. Tạo OAuth client ở [Google Cloud Console](https://console.cloud.google.com) → Credentials → OAuth client ID → Web application, rồi thêm **đúng** hai redirect URI:
+
+```
+http://127.0.0.1:8090/api/oauth2-redirect
+https://<tên-miền-thật>/api/oauth2-redirect
+```
+
+Google so khớp chuỗi tuyệt đối: `localhost` và `127.0.0.1` là hai thứ khác nhau, thiếu hay thừa dấu `/` cuối cũng trượt. Sai một ký tự thì Google trả `redirect_uri_mismatch` ngay ở màn đăng nhập.
+
+Đặt khoá vào `backend/.env` (đã gitignore, không bao giờ vào git):
+
+```sh
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+```
+
+Backend đọc hai biến này lúc khởi động và ghi provider vào collection `users`. Xoay khoá chỉ cần sửa file rồi khởi động lại, không cần migration.
+
 ## Chạy lúc phát triển
 
 Hai tiến trình, hai cửa sổ terminal:
 
 ```sh
 # 1. Backend — migration tự chạy lúc khởi động
-cd backend && go run . serve
+cd backend && set -a && . ./.env && set +a && go run . serve
 
 # 2. Frontend — vite proxy /api sang cổng 8090
 cd frontend && bun install && bun dev
