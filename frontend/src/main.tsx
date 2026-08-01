@@ -28,7 +28,19 @@ const queryClient = new QueryClient({
       if ((error as ClientResponseError)?.status === 401) pb.authStore.clear()
     },
   }),
-  defaultOptions: { queries: { staleTime: 10_000, retry: 1 } },
+  defaultOptions: {
+    queries: {
+      staleTime: 10_000,
+      // Thử lại một lần cho lỗi mạng, nhưng không thử lại 4xx: server đã nói
+      // "không có" hoặc "không được phép" thì hỏi lại cũng thế, chỉ nhân đôi
+      // tiếng ồn trong console và làm chậm lúc chuyển hướng.
+      retry: (count, error) => {
+        const status = (error as ClientResponseError)?.status ?? 0
+        if (status >= 400 && status < 500) return false
+        return count < 1
+      },
+    },
+  },
 })
 
 function Loading() {

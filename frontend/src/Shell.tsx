@@ -6,7 +6,7 @@ import {
   IconUsers,
   type Icon,
 } from '@tabler/icons-react'
-import { NavLink, Outlet, useLocation, useParams } from 'react-router'
+import { NavLink, Navigate, Outlet, useLocation, useParams } from 'react-router'
 
 import { useRoom } from './queries'
 
@@ -26,12 +26,18 @@ export const TAB_BAR_HEIGHT = 56
 export function Shell() {
   const { pathname } = useLocation()
   const { roomId = '' } = useParams()
-  const { data: room } = useRoom(roomId)
+  const { data: room, isError } = useRoom(roomId)
 
   const nav: NavItem[] = NAV_ITEMS.map((item) => ({
     ...item,
     to: item.path ? `/r/${roomId}/${item.path}` : `/r/${roomId}`,
   }))
+
+  // Phòng không tồn tại, hoặc mình đã bị mời khỏi phòng: server trả 404/403.
+  // Đừng vẽ ra một phòng rỗng trông y như thật — người dùng sẽ đọc dòng "không
+  // ai đang rảnh để mua" và tưởng đó là tình trạng phòng của mình. Đẩy về bộ
+  // giải phòng để nó chọn phòng hợp lệ hoặc đưa tới màn bắt đầu.
+  if (isError) return <Navigate to="/" replace />
 
   return (
     <AppShell
