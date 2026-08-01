@@ -32,7 +32,7 @@ import {
 } from '@tabler/icons-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 
 import { pb, useAuthUser, type InvitePreview } from './pocketbase'
 import { keys, useClaimMembership, useCreateRoom, useInvite, useRooms } from './queries'
@@ -156,17 +156,22 @@ export function StartPage() {
         </Button>
       </Card>
 
-      <Divider label="hoặc" my="lg" />
-
-      <Card withBorder padding="md">
-        <Text fw={600}>Bạn là người đầu tiên?</Text>
-        <Text size="sm" c="dimmed" mb="sm">
-          Không cần ai cài app trước.
-        </Text>
-        <Button variant="light" fullWidth onClick={() => navigate('/create')}>
-          + Tạo phòng mới
-        </Button>
-      </Card>
+      {/* Mỗi người chỉ giữ một phòng, nên đã có phòng thì không mời tạo thêm —
+          màn này lúc đó chỉ còn việc vào phòng khác bằng mã. */}
+      {!hasRooms && (
+        <>
+          <Divider label="hoặc" my="lg" />
+          <Card withBorder padding="md">
+            <Text fw={600}>Bạn là người đầu tiên?</Text>
+            <Text size="sm" c="dimmed" mb="sm">
+              Không cần ai cài app trước.
+            </Text>
+            <Button variant="light" fullWidth onClick={() => navigate('/create')}>
+              + Tạo phòng mới
+            </Button>
+          </Card>
+        </>
+      )}
     </Screen>
   )
 }
@@ -181,6 +186,7 @@ export function CreateRoomPage() {
   const user = useAuthUser()
   const navigate = useNavigate()
   const createRoom = useCreateRoom()
+  const { data: rooms, isPending: roomsPending } = useRooms()
 
   const [step, setStep] = useState(0)
   const [name, setName] = useState('')
@@ -216,6 +222,18 @@ export function CreateRoomPage() {
   }
 
   const inviteLink = created ? `${window.location.origin}/j/${created.code}` : ''
+
+  if (roomsPending) {
+    return (
+      <Center h="100dvh">
+        <Loader />
+      </Center>
+    )
+  }
+  // Mỗi người chỉ giữ một phòng. Điều kiện `!created` là bắt buộc: tạo xong thì
+  // danh sách phòng được nạp lại và rooms.length thành 1, không chừa chỗ này ra
+  // thì người dùng bị đá đi ngay trước khi kịp copy mã mời ở bước 3.
+  if (rooms?.length && !created) return <Navigate to="/" replace />
 
   return (
     <Screen title="Tạo phòng" onBack={step === 0 ? () => navigate('/start') : () => setStep(step - 1)}>
