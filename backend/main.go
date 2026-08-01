@@ -24,6 +24,10 @@ func main() {
 	})
 
 	app.OnServe().BindFunc(func(se *core.ServeEvent) error {
+		// Chạy sau khi migration đã áp, nên collection users chắc chắn đã bật OAuth2.
+		if err := syncGoogleProvider(se.App); err != nil {
+			return err
+		}
 		// indexFallback = true: mọi đường dẫn không khớp file đều trả index.html
 		// để react-router xử lý phía client.
 		se.Router.GET("/{path...}", apis.Static(os.DirFS("./pb_public"), true))

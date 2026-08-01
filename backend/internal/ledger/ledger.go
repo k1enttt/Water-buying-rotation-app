@@ -70,6 +70,20 @@ func Sum(entries []Entry) int64 {
 	return total
 }
 
+// Shortfall đổi điểm cân bằng sang số bình, làm tròn để hiển thị cho người dùng.
+// Dương = đang thiếu bấy nhiêu bình, 0 = đúng phần, âm = đã mua dư.
+//
+// Đặc tả §4.6 cấm hiện số phân số như −0.67 ra giao diện, nên quy tắc làm tròn
+// nằm ở đây chứ không nằm ở frontend: chỉ có một chỗ quyết định "thiếu mấy bình".
+// Làm tròn nửa ra xa số 0, tính hoàn toàn bằng số nguyên để khỏi mượn số thực.
+func Shortfall(balance int64) int {
+	owed, sign := -balance, 1
+	if owed < 0 {
+		owed, sign = -owed, -1
+	}
+	return sign * int((owed*2+Unit)/(Unit*2))
+}
+
 // SplitExact chia total thành n phần nguyên có tổng đúng bằng total. Phần dư
 // (chỉ xuất hiện khi n > 16) được phát cho n phần tử đầu tiên, nên thứ tự của
 // slice đầu vào quyết định ai nhận thêm.

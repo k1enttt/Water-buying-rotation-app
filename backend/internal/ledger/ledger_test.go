@@ -303,6 +303,31 @@ func TestS9_FourMembersFortyBottlesNoDrift(t *testing.T) {
 
 // ---------------------------------------------------------------------------
 
+func TestShortfallDoiRaSoBinh(t *testing.T) {
+	// Các mốc lấy thẳng từ bảng §4.4 và màn "Vì sao?" của mockup: An đúng phần,
+	// Bình thiếu 1, Cường dư 1 — không bao giờ lộ số phân số ra giao diện.
+	cases := []struct {
+		name    string
+		balance int64
+		want    int
+	}{
+		{"đúng phần", 0, 0},
+		{"thiếu 1/3 bình vẫn coi là đúng phần", -Unit / 3, 0},
+		{"thiếu 2/3 bình làm tròn thành thiếu 1", -2 * Unit / 3, 1},
+		{"thiếu đúng nửa bình làm tròn ra xa số 0", -Unit / 2, 1},
+		{"thiếu 1 bình", -Unit, 1},
+		{"thiếu 2 bình", -2 * Unit, 2},
+		{"dư 2/3 bình làm tròn thành dư 1", 2 * Unit / 3, -1},
+		{"dư 1 bình", Unit, -1},
+		{"dư 1/3 bình vẫn coi là đúng phần", Unit / 3, 0},
+	}
+	for _, c := range cases {
+		if got := Shortfall(c.balance); got != c.want {
+			t.Errorf("%s: Shortfall(%s) = %d, muốn %d", c.name, turns(c.balance), got, c.want)
+		}
+	}
+}
+
 func TestSplitExactAlwaysMatchesTotal(t *testing.T) {
 	// Phòng > 16 người mới sinh số dư. Dù dương hay âm, tổng phải khớp tuyệt đối.
 	for _, total := range []int64{Unit, -Unit, 7 * Unit, -3 * Unit} {
