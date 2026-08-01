@@ -58,12 +58,22 @@ func previewInvite(e *core.RequestEvent) error {
 		invitedBy = owner.GetString("name")
 	}
 
+	// Mỗi người chỉ giữ một phòng, nên vào phòng này nghĩa là rời phòng đang ở.
+	// Client cần biết trước để hỏi lại, chứ không phải để họ bấm xong mới báo.
+	var currentRoom map[string]any
+	if others, err := otherMemberships(e.App, e.Auth.Id, room.Id); err == nil && len(others) > 0 {
+		if cur, err := e.App.FindRecordById("rooms", others[0].GetString("room")); err == nil {
+			currentRoom = map[string]any{"id": cur.Id, "name": cur.GetString("name")}
+		}
+	}
+
 	return e.JSON(http.StatusOK, map[string]any{
-		"roomId":    room.Id,
-		"roomName":  room.GetString("name"),
-		"invitedBy": invitedBy,
-		"alreadyIn": alreadyIn,
-		"members":   members,
+		"roomId":      room.Id,
+		"roomName":    room.GetString("name"),
+		"invitedBy":   invitedBy,
+		"alreadyIn":   alreadyIn,
+		"members":     members,
+		"currentRoom": currentRoom,
 	})
 }
 
@@ -71,6 +81,8 @@ type claimInput struct {
 	// Chọn một trong hai: nhận một thành viên ảo có sẵn, hoặc tự thêm tên mới.
 	MembershipID string `json:"membershipId"`
 	DisplayName  string `json:"displayName"`
+	// Xác nhận đã hiểu là vào phòng này thì rời phòng đang ở.
+	LeaveCurrent bool `json:"leaveCurrent"`
 }
 
 // claimMembership gắn tài khoản người gọi vào một thành viên ảo, giữ nguyên toàn
@@ -91,6 +103,27 @@ func claimMembership(e *core.RequestEvent) error {
 		if existing, err := membershipOf(txApp, room.Id, e.Auth.Id); err == nil {
 			claimed = existing // vào lại phòng đã ở, không tạo thêm gì
 			return nil
+		}
+
+		// Luật "mỗi người một phòng" phải gác ở đây chứ không chỉ ở giao diện:
+		// /create đã chặn phòng thứ hai, nhưng link mời là lối vào thứ hai và một
+		// tab để lâu vẫn gửi được request cũ. Rời phòng cũ nằm trong cùng
+		// transaction với vào phòng mới, nếu không thì đứt giữa chừng sẽ để người
+		// dùng vừa mất phòng cũ vừa chưa vào được phòng mới.
+		others, err := otherMemberships(txApp, e.Auth.Id, room.Id)
+		if err != nil {
+			return err
+		}
+		if len(others) > 0 {
+			if !in.LeaveCurrent {
+				return e.BadRequestError(
+					"Bạn đang ở một phòng khác. Vào phòng này thì phải rời phòng đó trước.", nil)
+			}
+			for _, m := range others {
+				if _, err := leaveRoomTx(txApp, m.GetString("room"), e.Auth.Id); err != nil {
+					return err
+				}
+			}
 		}
 
 		switch {

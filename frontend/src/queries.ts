@@ -113,12 +113,19 @@ export function useCreateRoom() {
 export function useClaimMembership(code: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (body: { membershipId?: string; displayName?: string }) =>
+    mutationFn: (body: {
+      membershipId?: string
+      displayName?: string
+      // Xác nhận đã hiểu là vào phòng này thì rời phòng đang ở. Server làm cả
+      // hai trong một transaction, client không tự gọi /leave rồi mới claim.
+      leaveCurrent?: boolean
+    }) =>
       pb.send<{ roomId: string; membershipId: string }>(`/api/invites/${code}/claim`, {
         method: 'POST',
         body,
       }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.rooms }),
+    // Đổi phòng đụng vào cả phòng cũ lẫn phòng mới nên quét sạch cache.
+    onSuccess: () => qc.invalidateQueries(),
   })
 }
 

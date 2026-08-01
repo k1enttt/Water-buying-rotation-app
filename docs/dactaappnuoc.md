@@ -215,7 +215,8 @@ Không bao giờ hiển thị con số `−0.67` cho người dùng thường. Q
 | E26 | **Mất mạng khi ghi nhận** | Hàng đợi offline: lưu thao tác vào IndexedDB, UI hiển thị lạc quan với nhãn "chờ đồng bộ", tự gửi lại khi có mạng |
 | E27 | **Lượt chuyển sang bạn lúc 2 giờ sáng** | **Giờ yên lặng** (đề xuất 22:00–07:00): thông báo bị hoãn tới sáng. Đặt theo tài khoản chứ không theo phòng — đây là giờ ngủ của bạn, không phải luật của phòng |
 | E28 | **Không ai đủ điều kiện mua** (tất cả đang vắng mặt) | Hiện cảnh báo cho cả phòng: *"Không ai đang rảnh để mua. Ai giúp được thì bấm Tôi mua bình này."* Người tình nguyện được ghi công bình thường |
-| E30 | **Một người ở nhiều phòng** (phòng trọ + phòng lab) | Chuyển phòng nhanh ở thanh trên cùng. Thông báo có gắn tên phòng.<br>⚠️ **Bản hiện tại chưa làm:** mỗi tài khoản chỉ giữ được một phòng, đã có phòng thì không tạo được phòng thứ hai. Quyết định thu hẹp có chủ đích để không phải làm bộ chuyển phòng khi chưa ai cần; gỡ ràng buộc này là điều kiện tiên quyết của E30 |
+| E30 | **Một người ở nhiều phòng** (phòng trọ + phòng lab) | Chuyển phòng nhanh ở thanh trên cùng. Thông báo có gắn tên phòng.<br>⚠️ **Bản hiện tại chưa làm:** mỗi tài khoản chỉ giữ một phòng. Luật này gác ở **cả hai lối vào** — không tạo được phòng thứ hai, và mở link mời sang phòng khác thì gặp màn hỏi lại (xem E34). Gỡ ràng buộc là điều kiện tiên quyết của E30 |
+| E34 | **Đang ở phòng này, được mời sang phòng khác** | Màn "Bạn đã có phòng rồi" nói rõ vào phòng mới nghĩa là rời phòng cũ, kèm đúng những gì mất đi, rồi cho hai lựa chọn: **Chuyển sang** hoặc **Từ chối, ở lại**. Chọn chuyển thì rời phòng cũ và vào phòng mới nằm trong **cùng một transaction** — đứt mạng giữa chừng không được để người dùng vừa mất phòng cũ vừa chưa vào phòng mới |
 | E33 | **Mở link phòng mình không thuộc** (bạn gửi nhầm, hoặc vừa bị cho ra khỏi phòng) | Đưa về màn Bắt đầu kèm một câu nói rõ vì sao. **Không được vẽ ra một phòng rỗng** — người dùng sẽ tưởng phòng bị mất dữ liệu. Câu cảnh báo chỉ hiện một lần, không dính lại sau khi tải lại trang |
 | E31 | **Đổi đại lý / đổi giá** | v1 chỉ lưu ghi chú tự do trên lần mua. Không tính tiền |
 | E32 | **Xóa phòng / xuất dữ liệu** | Admin xuất CSV toàn bộ trước khi xóa. Xóa mềm 30 ngày rồi mới xóa hẳn |
@@ -307,10 +308,17 @@ Ba dòng này chính là E1 / E2 / E3, đặt đúng nơi người dùng cần q
 2. "Tạo phòng" → nhập tên phòng.
 3. **Thêm thành viên chỉ bằng tên** — không cần email, không cần họ cài app. Nhập nhanh nhiều dòng.
 4. Kéo thả sắp thứ tự vòng.
-5. Nhận **mã phòng 6 ký tự** + link mời. Chia sẻ vào nhóm chat.
+5. Nhận **mã phòng 6 ký tự**. Ba cách mời, gom vào một chỗ vì chúng phục vụ ba tình huống khác nhau chứ không phải ba nút giống nhau:
+   - **Link** — dán vào nhóm chat. Đây là đường chính.
+   - **QR** — hai máy đặt cạnh nhau, không chung nhóm chat nào.
+   - **Mã 6 ký tự** — đọc bằng miệng khi hai đường trên đều không tiện.
 6. Người khác mở link → đăng nhập → chọn **"Tôi là ai trong danh sách này?"** → gắn tài khoản vào thành viên ảo.
 
+Cùng một khối mời đó xuất hiện ở cả bước cuối luồng tạo phòng lẫn màn Cài đặt — mời người thứ tư sau ba tháng cũng phải dễ như lúc mới lập phòng.
+
 Bước 6 là chi tiết quan trọng: nó giữ nguyên lịch sử đã ghi hộ, và làm cho app hữu ích **ngay từ ngày đầu** dù chỉ một người cài.
+
+Chưa đăng nhập mà mở link mời thì bị đưa qua màn đăng nhập rồi **quay lại đúng link đó**, không rơi về trang chủ — người được mời không phải đi tìm lại tin nhắn.
 
 ### 7.4 Xử lý phản đối
 
@@ -620,7 +628,7 @@ Màn này trộn hai thứ khác hẳn nhau — luật của phòng và cài đ�
 
 | Khối | Ai sửa được | Nội dung |
 |---|---|---|
-| **Phòng** | chỉ admin | Tên phòng · mã mời (chạm để sao chép) · gọi thứ phải mua là gì |
+| **Phòng** | chỉ admin | Tên phòng · mã mời (chạm để sao chép, kèm nút **Mời** mở khối QR + link ở §7.3) · gọi thứ phải mua là gì |
 | **Luật chơi** | chỉ admin | Sửa hoặc hủy được trong bao lâu · thời gian tự xác nhận |
 | **Thông báo của bạn** | chính bạn | Báo khi người khác mua nước · giờ yên lặng · trạng thái quyền thông báo trên máy này |
 | **Phiên bản** | ai cũng được | Kiểm tra xem có bản mới không |

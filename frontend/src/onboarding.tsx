@@ -3,14 +3,13 @@ import {
   Alert,
   Avatar,
   Badge,
-  Box,
   Button,
   Card,
   Center,
   Container,
-  CopyButton,
   Divider,
   Group,
+  List,
   Loader,
   PinInput,
   Radio,
@@ -25,17 +24,23 @@ import {
   IconCheck,
   IconChevronDown,
   IconChevronUp,
-  IconCopy,
   IconLock,
-  IconShare,
   IconX,
 } from '@tabler/icons-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 
+import { InvitePanel } from './InvitePanel'
 import { pb, useAuthUser, type InvitePreview } from './pocketbase'
-import { keys, useClaimMembership, useCreateRoom, useInvite, useRooms } from './queries'
+import {
+  keys,
+  useClaimMembership,
+  useCreateRoom,
+  useInvite,
+  useNextBuyer,
+  useRooms,
+} from './queries'
 
 const ROOM_CODE_LENGTH = 6
 
@@ -221,8 +226,6 @@ export function CreateRoomPage() {
     setStep(2)
   }
 
-  const inviteLink = created ? `${window.location.origin}/j/${created.code}` : ''
-
   if (roomsPending) {
     return (
       <Center h="100dvh">
@@ -371,47 +374,75 @@ export function CreateRoomPage() {
             Phòng {name} đã sẵn sàng 🎉
           </Text>
 
-          <Text size="xs" tt="uppercase" c="dimmed" fw={700} mt="md">
-            Mã phòng · chạm để sao chép
+          <Text size="xs" tt="uppercase" c="dimmed" fw={700} mt="md" ta="center">
+            Cho người cùng phòng quét, hoặc gửi link
           </Text>
-          {/* Mã tự nó là nút sao chép — bớt một nút mà không mất chức năng. */}
-          <CopyButton value={created.code} timeout={2000}>
-            {({ copied, copy }) => (
-              <Button
-                variant="default"
-                size="xl"
-                onClick={copy}
-                rightSection={copied ? <IconCheck size={18} /> : <IconCopy size={18} />}
-              >
-                <Text ff="monospace" fz={28} fw={700} lts={6}>
-                  {created.code}
-                </Text>
-              </Button>
-            )}
-          </CopyButton>
-          {/* aria-live để trình đọc màn hình cũng biết đã sao chép, không chỉ icon */}
-          <Box aria-live="polite" h={0} style={{ overflow: 'hidden' }}>
-            <CopyButton value={created.code}>{({ copied }) => <>{copied ? 'Đã sao chép' : ''}</>}</CopyButton>
-          </Box>
-
-          <Button
-            fullWidth
-            mt="md"
-            leftSection={<IconShare size={18} />}
-            onClick={() => {
-              const text = `Vào phòng nước "${name}" với mình nhé: ${inviteLink} (mã ${created.code})`
-              if (navigator.share) void navigator.share({ text })
-              else void navigator.clipboard.writeText(text)
-            }}
-          >
-            Chia sẻ link mời
-          </Button>
+          <InvitePanel roomName={name} code={created.code} />
 
           <Button variant="subtle" fullWidth onClick={() => navigate(`/r/${created.id}`)}>
             Để sau
           </Button>
         </Stack>
       )}
+    </Screen>
+  )
+}
+
+/**
+ * Cửa chặn trước màn nhận tên, khi người mở lời mời đang ở một phòng khác.
+ *
+ * Đây là màn hình duy nhất trong app nói cho người dùng biết họ sắp mất quyền
+ * xem một phòng. Nên nó liệt kê đúng những gì xảy ra, kể cả phần khó nghe — số
+ * bình còn thiếu ở phòng cũ — thay vì để họ phát hiện sau khi đã bấm.
+ */
+function SwitchRoomGate({
+  invite,
+  currentRoom,
+  onAccept,
+  onDecline,
+}: {
+  invite: InvitePreview
+  currentRoom: { id: string; name: string }
+  onAccept: () => void
+  onDecline: () => void
+}) {
+  const { data: next } = useNextBuyer(currentRoom.id)
+  const me = next?.standings.find((s) => s.isYou)
+  const shortfall = me?.shortfallBottles ?? 0
+
+  return (
+    <Screen title="Bạn đã có phòng rồi">
+      <Card withBorder padding="md" ta="center" mb="md">
+        <Text fw={600}>Bạn được {invite.invitedBy || 'bạn cùng phòng'} mời</Text>
+        <Text size="sm" c="dimmed">
+          vào phòng <b>{invite.roomName}</b>
+        </Text>
+      </Card>
+
+      <Text size="sm">
+        Bạn đang ở phòng <b>{currentRoom.name}</b>. Mỗi người chỉ giữ một phòng, nên vào{' '}
+        <b>{invite.roomName}</b> nghĩa là rời <b>{currentRoom.name}</b>.
+      </Text>
+
+      <Text size="xs" tt="uppercase" c="dimmed" fw={700} mt="md" mb="xs">
+        Rời {currentRoom.name} thì
+      </Text>
+      <List size="sm" spacing={6}>
+        <List.Item>Bạn không xem được phòng đó nữa, trừ khi được mời lại bằng mã.</List.Item>
+        <List.Item>Lịch sử mua của bạn ở lại phòng, không ai mất dữ liệu.</List.Item>
+        {shortfall > 0 && (
+          <List.Item>
+            Bạn đang thiếu <b>{shortfall} bình</b>. Phần thiếu vẫn ghi trong sổ cái sau khi bạn rời.
+          </List.Item>
+        )}
+      </List>
+
+      <Button fullWidth mt="lg" onClick={onAccept}>
+        Chuyển sang {invite.roomName}
+      </Button>
+      <Button variant="subtle" fullWidth mt="xs" onClick={onDecline}>
+        Từ chối, ở lại {currentRoom.name}
+      </Button>
     </Screen>
   )
 }
@@ -425,6 +456,8 @@ export function ClaimPage() {
   const claim = useClaimMembership(code)
   const [picked, setPicked] = useState<string>('')
   const [newName, setNewName] = useState('')
+  // Đã hiểu và chấp nhận đổi phòng. Chưa bấm thì màn chọn tên không hiện ra.
+  const [switching, setSwitching] = useState(false)
 
   if (isPending) {
     return (
@@ -447,12 +480,26 @@ export function ClaimPage() {
     return null
   }
 
+  // Mỗi người chỉ giữ một phòng: đang ở phòng khác thì phải hỏi lại trước, chứ
+  // không để họ chọn tên xong mới báo là sắp mất phòng cũ.
+  if (data.currentRoom && !switching) {
+    return (
+      <SwitchRoomGate
+        invite={data}
+        currentRoom={data.currentRoom}
+        onAccept={() => setSwitching(true)}
+        onDecline={() => navigate(`/r/${data.currentRoom!.id}`, { replace: true })}
+      />
+    )
+  }
+
   const isNew = picked === 'new'
 
   async function confirm() {
-    const result = await claim.mutateAsync(
-      isNew ? { displayName: newName.trim() } : { membershipId: picked },
-    )
+    const result = await claim.mutateAsync({
+      ...(isNew ? { displayName: newName.trim() } : { membershipId: picked }),
+      leaveCurrent: switching,
+    })
     navigate(`/r/${result.roomId}`, { replace: true })
   }
 

@@ -155,6 +155,9 @@ export interface InvitePreview {
   roomName: string
   invitedBy: string
   alreadyIn: boolean
+  // Phòng người xem đang ở, nếu khác phòng của lời mời. Mỗi người chỉ giữ một
+  // phòng nên vào phòng này nghĩa là rời phòng kia.
+  currentRoom: { id: string; name: string } | null
   members: {
     membershipId: string
     displayName: string

@@ -3,6 +3,7 @@ import {
   Button,
   CopyButton,
   Group,
+  Modal,
   NumberInput,
   Paper,
   Skeleton,
@@ -10,10 +11,12 @@ import {
   Text,
   TextInput,
 } from '@mantine/core'
-import { IconCheck, IconCopy } from '@tabler/icons-react'
+import { IconCheck, IconCopy, IconUserPlus } from '@tabler/icons-react'
+import { useDisclosure } from '@mantine/hooks'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 
+import { InvitePanel } from './InvitePanel'
 import { LeaveRoomSection } from './LeaveRoomSection'
 import { NotificationSection } from './NotificationSection'
 import { UpdateSection } from './UpdateSection'
@@ -41,6 +44,7 @@ export function SettingsPage() {
   const { data: memberships } = useMemberships(roomId)
   const { data: next } = useNextBuyer(roomId)
   const update = useUpdateRoom(roomId)
+  const [inviteOpen, inviteHandlers] = useDisclosure(false)
 
   const [name, setName] = useState('')
   const [bottleLabel, setBottleLabel] = useState('')
@@ -81,30 +85,46 @@ export function SettingsPage() {
         <Text size="sm" fw={500} mb={4}>
           Mã mời
         </Text>
-        <CopyButton value={room.code} timeout={2000}>
-          {({ copied, copy }) => (
-            <Paper
-              component="button"
-              type="button"
-              withBorder
-              p="sm"
-              w="100%"
-              onClick={copy}
-              style={{ cursor: 'pointer', textAlign: 'left' }}
-            >
-              <Group justify="space-between">
-                <Text ff="monospace" fz="xl" fw={700} lts={4}>
-                  {room.code}
-                </Text>
-                {copied ? <IconCheck size={18} /> : <IconCopy size={18} />}
-              </Group>
-            </Paper>
-          )}
-        </CopyButton>
+        {/* Nút mời nằm NGOÀI ô mã: ô mã tự nó đã là một <button> sao chép, lồng
+            nút trong nút là HTML không hợp lệ và chạm vào chỗ giao nhau thì
+            không đoán được cái nào ăn. */}
+        <Group gap="xs" wrap="nowrap" align="stretch">
+          <CopyButton value={room.code} timeout={2000}>
+            {({ copied, copy }) => (
+              <Paper
+                component="button"
+                type="button"
+                withBorder
+                p="sm"
+                flex={1}
+                onClick={copy}
+                style={{ cursor: 'pointer', textAlign: 'left' }}
+              >
+                <Group justify="space-between">
+                  <Text ff="monospace" fz="xl" fw={700} lts={4}>
+                    {room.code}
+                  </Text>
+                  {copied ? <IconCheck size={18} /> : <IconCopy size={18} />}
+                </Group>
+              </Paper>
+            )}
+          </CopyButton>
+          <Button
+            variant="light"
+            leftSection={<IconUserPlus size={18} />}
+            onClick={inviteHandlers.open}
+          >
+            Mời
+          </Button>
+        </Group>
         <Text size="xs" c="dimmed" mt={4}>
-          Chạm để sao chép, rồi dán vào nhóm chat.
+          Chạm mã để sao chép, hoặc bấm Mời để quét QR và gửi link.
         </Text>
       </div>
+
+      <Modal opened={inviteOpen} onClose={inviteHandlers.close} title={`Mời vào ${room.name}`} centered>
+        <InvitePanel roomName={room.name} code={room.code} />
+      </Modal>
 
       <TextInput
         label="Gọi thứ phải mua là gì"

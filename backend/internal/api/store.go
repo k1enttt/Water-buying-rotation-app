@@ -54,6 +54,21 @@ func membershipOf(app core.App, roomID, userID string) (*core.Record, error) {
 	return rec, nil
 }
 
+// otherMemberships trả về những phòng khác mà một tài khoản đang ở.
+//
+// Mỗi người chỉ giữ một phòng (xem E30), nên gần như luôn trả về 0 hoặc 1 bản
+// ghi. Trả về danh sách chứ không phải một bản ghi vì dữ liệu cũ có thể còn sót
+// người ở hai phòng từ trước khi có luật này.
+func otherMemberships(app core.App, userID, exceptRoomID string) ([]*core.Record, error) {
+	return app.FindRecordsByFilter(
+		"memberships",
+		"user = {:user} && status != 'left' && room != {:room}",
+		"joined_at",
+		0, 0,
+		dbx.Params{"user": userID, "room": exceptRoomID},
+	)
+}
+
 // memberOf đổi một bản ghi membership sang kiểu thuần của gói ledger.
 func memberOf(r *core.Record) ledger.Member {
 	return ledger.Member{

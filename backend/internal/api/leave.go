@@ -16,13 +16,35 @@ import (
 // không sinh bút toán nào.
 func leaveRoom(e *core.RequestEvent) error {
 	roomID := e.Request.PathValue("id")
-	me, err := membershipOf(e.App, roomID, e.Auth.Id)
-	if err != nil {
+	if _, err := membershipOf(e.App, roomID, e.Auth.Id); err != nil {
 		return e.ForbiddenError("Bạn không ở trong phòng này", nil)
 	}
 
 	var archived bool
-	err = e.App.RunInTransaction(func(txApp core.App) error {
+	err := e.App.RunInTransaction(func(txApp core.App) error {
+		var err error
+		archived, err = leaveRoomTx(txApp, roomID, e.Auth.Id)
+		return err
+	})
+	if err != nil {
+		return err
+	}
+
+	return e.JSON(http.StatusOK, map[string]any{"ok": true, "archived": archived})
+}
+
+// leaveRoomTx là phần ruột của việc rời phòng, tách ra để dùng lại trong cùng
+// một transaction với việc vào phòng mới — đổi phòng phải nguyên tử, nếu không
+// thì đứt mạng giữa chừng sẽ để người dùng vừa mất phòng cũ vừa chưa vào phòng
+// mới. Trả về true nếu phòng bị đóng vì hết người.
+func leaveRoomTx(txApp core.App, roomID, userID string) (bool, error) {
+	me, err := membershipOf(txApp, roomID, userID)
+	if err != nil {
+		return false, err
+	}
+	var archived bool
+
+	err = func() error {
 		me.Set("status", "left")
 		me.Set("left_at", time.Now().UTC())
 		me.Set("role", "member")
@@ -34,8 +56,8 @@ func leaveRoom(e *core.RequestEvent) error {
 		if err != nil {
 			return err
 		}
-		room.Set("member_users", withoutID(room.GetStringSlice("member_users"), e.Auth.Id))
-		room.Set("admin_users", withoutID(room.GetStringSlice("admin_users"), e.Auth.Id))
+		room.Set("member_users", withoutID(room.GetStringSlice("member_users"), userID))
+		room.Set("admin_users", withoutID(room.GetStringSlice("admin_users"), userID))
 
 		remaining, err := roomMemberships(txApp, roomID)
 		if err != nil {
@@ -78,12 +100,8 @@ func leaveRoom(e *core.RequestEvent) error {
 		return logActivity(txApp, roomID, me.Id, "member_left", map[string]any{
 			"displayName": me.GetString("display_name"),
 		})
-	})
-	if err != nil {
-		return err
-	}
-
-	return e.JSON(http.StatusOK, map[string]any{"ok": true, "archived": archived})
+	}()
+	return archived, err
 }
 
 func withoutID(ids []string, drop string) []string {
