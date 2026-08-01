@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import {
   pb,
+  type AppNotification,
   type InvitePreview,
   type Membership,
   type NextResponse,
@@ -22,6 +23,7 @@ export const keys = {
   purchases: (id: string) => ['room', id, 'purchases'] as const,
   history: (id: string, withVoided: boolean) => ['room', id, 'history', withVoided] as const,
   invite: (code: string) => ['invite', code] as const,
+  notifications: ['notifications'] as const,
 }
 
 export function useRooms() {
@@ -133,6 +135,38 @@ export function useVoidPurchase(roomId: string) {
           { expand: 'credited_to,created_by' },
         ),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.room(roomId) }),
+  })
+}
+
+export function useNotifications() {
+  return useQuery({
+    queryKey: keys.notifications,
+    queryFn: () =>
+      pb.collection('notifications').getFullList<AppNotification>({
+        sort: '-created',
+        expand: 'actor',
+      }),
+    // Hộp thư là thứ người dùng liếc để biết có gì mới, nên làm mới thường hơn.
+    refetchInterval: 60_000,
+  })
+}
+
+export function useMarkNotificationRead() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) =>
+      pb.collection('notifications').update(id, { read_at: new Date().toISOString() }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.notifications }),
+  })
+}
+
+export function useNudge(roomId: string) {
+  return useMutation({
+    mutationFn: (body: { membershipId?: string; note?: string }) =>
+      pb.send<{ delivered: boolean; recipient: string }>(`/api/rooms/${roomId}/nudge`, {
+        method: 'POST',
+        body,
+      }),
   })
 }
 

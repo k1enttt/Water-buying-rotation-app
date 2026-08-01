@@ -27,6 +27,7 @@ type Props = {
   bottleLabel: string
   memberships: Membership[]
   myMembershipId: string
+  onRecorded?: () => void
 }
 
 export function RecordPurchaseSheet(props: Props) {
@@ -59,6 +60,7 @@ function SheetBody({
   bottleLabel,
   memberships,
   myMembershipId,
+  onRecorded,
 }: Props) {
   const [credited, setCredited] = useState<string[]>([])
   const [quantity, quantityHandlers] = useCounter(1, { min: 1, max: 20 })
@@ -94,6 +96,7 @@ function SheetBody({
       note: note.trim() || undefined,
     })
     onClose()
+    onRecorded?.()
   }
 
   return (

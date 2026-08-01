@@ -116,6 +116,26 @@ export interface NextResponse {
   standings: Standing[]
 }
 
+export type NotificationType =
+  | 'nudge'
+  | 'turn_assigned'
+  | 'purchase_recorded'
+  | 'needs_confirm'
+  | 'overdue'
+  | 'dispute'
+
+export interface AppNotification extends RecordModel {
+  room: string
+  recipient: string
+  actor: string
+  type: NotificationType
+  title: string
+  body: string
+  // Rỗng = chưa đọc.
+  read_at: string
+  expand?: { actor?: Membership }
+}
+
 export interface InvitePreview {
   roomId: string
   roomName: string

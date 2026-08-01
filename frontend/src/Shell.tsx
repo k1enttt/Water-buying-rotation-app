@@ -8,6 +8,7 @@ import {
 } from '@tabler/icons-react'
 import { NavLink, Navigate, Outlet, useLocation, useParams } from 'react-router'
 
+import { InboxBell } from './Inbox'
 import { useRoom } from './queries'
 
 type NavItem = { to: string; label: string; icon: Icon }
@@ -46,8 +47,14 @@ export function Shell() {
       padding="md"
     >
       <AppShell.Header>
-        <Group h="100%" px="md">
-          <Title order={4}>{room?.name ?? 'Tới Lượt'}</Title>
+        <Group h="100%" px="md" justify="space-between" wrap="nowrap">
+          <Title
+            order={4}
+            style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+          >
+            {room?.name ?? 'Tới Lượt'}
+          </Title>
+          <InboxBell />
         </Group>
       </AppShell.Header>
 

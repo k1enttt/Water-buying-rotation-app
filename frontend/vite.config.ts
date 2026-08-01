@@ -6,6 +6,11 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      // injectManifest chứ không phải generateSW: cần tự viết handler cho sự kiện
+      // push, mà service worker do plugin sinh thì không chèn thêm được (§11.2).
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       // 'prompt' chứ không phải 'autoUpdate': tự tải lại giữa chừng có thể nuốt
       // mất thao tác đang dở. Hỏi một câu rồi để người dùng chọn (§12.1).
       registerType: 'prompt',
@@ -31,14 +36,13 @@ export default defineConfig({
           },
         ],
       },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png}'],
-        // Service worker CHỈ cache vỏ ứng dụng, không cache /api.
+      injectManifest: {
+        // CHỈ cache vỏ ứng dụng, không cache /api.
         //
         // Cache phản hồi API đã đăng nhập là chuốc lấy dữ liệu cũ và nguy cơ lộ
         // dữ liệu người này sang người kia trên máy dùng chung. Phần đọc offline
         // thuộc về TanStack Query persist (§12.2), một cơ chế khác hẳn.
-        navigateFallbackDenylist: [/^\/api/, /^\/_/],
+        globPatterns: ['**/*.{js,css,html,svg,png}'],
       },
     }),
   ],

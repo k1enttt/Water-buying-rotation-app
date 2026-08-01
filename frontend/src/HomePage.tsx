@@ -16,12 +16,15 @@ import { IconCheck, IconHandClick } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useParams } from 'react-router'
 
+import { NudgeModal } from './NudgeModal'
+import { PushPrompt } from './PushPrompt'
 import { RecordPurchaseSheet } from './RecordPurchaseSheet'
 import { TAB_BAR_HEIGHT } from './Shell'
 import { WhyModal } from './WhyModal'
 import { shortfallPhrase } from './format'
 import { useAuthUser } from './pocketbase'
 import { PurchaseRow, VoidModal, mergeJustVoided, useVoidFlow } from './purchases'
+import { canAskForPush } from './push'
 import { useMemberships, useNextBuyer, useRecentPurchases, useRoom } from './queries'
 
 export function HomePage() {
@@ -29,6 +32,11 @@ export function HomePage() {
   const user = useAuthUser()
   const [sheetOpen, setSheetOpen] = useState(false)
   const [whyOpen, setWhyOpen] = useState(false)
+  const [nudgeTarget, setNudgeTarget] = useState<{
+    membershipId: string
+    displayName: string
+  } | null>(null)
+  const [askPush, setAskPush] = useState(false)
   const voidFlow = useVoidFlow()
   const isDesktop = useMediaQuery('(min-width: 48em)')
 
@@ -53,6 +61,12 @@ export function HomePage() {
             shortfall={next.next.shortfallBottles}
             bottleLabel={bottleLabel}
             onWhy={() => setWhyOpen(true)}
+            onNudge={() =>
+              setNudgeTarget({
+                membershipId: next.next!.membershipId,
+                displayName: next.next!.displayName,
+              })
+            }
           />
         ) : (
           <Alert color="yellow">
@@ -138,7 +152,18 @@ export function HomePage() {
         bottleLabel={bottleLabel}
         memberships={memberships ?? []}
         myMembershipId={myMembership?.id ?? ''}
+        // Xin quyền thông báo SAU lần ghi nhận đầu tiên chứ không phải lúc mở
+        // app: lúc này người dùng đã hiểu app dùng để làm gì (§11.3).
+        onRecorded={() => setAskPush(canAskForPush())}
       />
+
+      <NudgeModal
+        roomId={roomId}
+        target={nudgeTarget}
+        onClose={() => setNudgeTarget(null)}
+      />
+
+      <PushPrompt opened={askPush} onClose={() => setAskPush(false)} />
 
       <WhyModal
         opened={whyOpen}
@@ -163,12 +188,14 @@ function TurnCard({
   shortfall,
   bottleLabel,
   onWhy,
+  onNudge,
 }: {
   displayName: string
   isYou: boolean
   shortfall: number
   bottleLabel: string
   onWhy: () => void
+  onNudge: () => void
 }) {
   // Giọng điệu không phán xét: "đang thiếu" chứ không phải "đang nợ" (§10.3).
   const detail = `${isYou ? 'Bạn' : displayName} đang ${shortfallPhrase(shortfall, bottleLabel)}`
@@ -191,19 +218,14 @@ function TurnCard({
         <Button variant="light" size="sm" radius="xl" onClick={onWhy}>
           Vì sao? →
         </Button>
-        {/* Huých chỉ hiện khi không phải lượt mình. Chưa có thông báo đẩy nên đẩy
-            thẳng một câu ra nhóm chat — đúng đường lui mà đặc tả §11.2 đã tính. */}
+        {/* Huých chỉ hiện khi không phải lượt mình. */}
         {!isYou && (
           <Button
             variant="subtle"
             size="sm"
             radius="xl"
             leftSection={<IconHandClick size={16} />}
-            onClick={() => {
-              const text = `Tới lượt ${displayName} mua nước rồi nha 💧`
-              if (navigator.share) void navigator.share({ text })
-              else void navigator.clipboard.writeText(text)
-            }}
+            onClick={onNudge}
           >
             Huých {displayName}
           </Button>
