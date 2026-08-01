@@ -35,7 +35,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 
 import { pb, useAuthUser, type InvitePreview } from './pocketbase'
-import { keys, useClaimMembership, useCreateRoom, useInvite } from './queries'
+import { keys, useClaimMembership, useCreateRoom, useInvite, useRooms } from './queries'
 
 const ROOM_CODE_LENGTH = 6
 
@@ -100,8 +100,17 @@ export function StartPage() {
     }
   }
 
+  // Người đã có phòng vẫn vào được màn này — mockup định dùng lại nó cho "vào
+  // phòng khác". Nhưng không có thanh tab ở đây, nên thiếu nút quay lại là ngõ
+  // cụt: vào rồi không có đường nào về phòng của mình.
+  const { data: rooms } = useRooms()
+  const hasRooms = !!rooms?.length
+
   return (
-    <Screen>
+    <Screen
+      title={hasRooms ? 'Vào phòng khác' : undefined}
+      onBack={hasRooms ? () => navigate('/') : undefined}
+    >
       <Text ta="center" fw={700} fz="lg" mb="lg">
         Chào {user?.name || 'bạn'} 👋
       </Text>
