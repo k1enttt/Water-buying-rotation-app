@@ -42,7 +42,11 @@ func main() {
 		api.RegisterRoutes(se)
 		// indexFallback = true: mọi đường dẫn không khớp file đều trả index.html
 		// để react-router xử lý phía client.
-		se.Router.GET("/{path...}", apis.Static(os.DirFS("./pb_public"), true))
+		static := se.Router.GET("/{path...}", apis.Static(os.DirFS("./pb_public"), true))
+		static.BindFunc(func(e *core.RequestEvent) error {
+			e.Response.Header().Set("Cache-Control", cacheControlFor(e.Request.URL.Path))
+			return e.Next()
+		})
 		return se.Next()
 	})
 
