@@ -227,6 +227,57 @@ func TestHuyBatBuocCoLyDo(t *testing.T) {
 	}
 }
 
+// Cửa sổ sửa lấy từ rooms.settings.editWindowMinutes — màn Cài đặt cho admin đổi
+// giá trị này, nên phải chắc nó thật sự được đọc chứ không chỉ nằm trong DB.
+func TestHuyQuaHanThiChiAdminLamDuoc(t *testing.T) {
+	app := newTestApp(t)
+	h := newTestServer(t, app)
+	owner := seedUser(t, app, "an@example.com")
+
+	_, created := do(t, h, "POST", "/api/rooms", tokenFor(t, owner),
+		`{"name":"305 B3","memberNames":["An","Bình"]}`)
+	roomID, code := created["id"].(string), created["code"].(string)
+
+	// Bình nhận tên mình, vào phòng với vai member.
+	binhUser := seedUser(t, app, "binh@example.com")
+	binhToken := tokenFor(t, binhUser)
+	members, _ := roomMemberships(app, roomID)
+	if w, _ := do(t, h, "POST", "/api/invites/"+code+"/claim", binhToken,
+		`{"membershipId":"`+members[1].Id+`"}`); w.Code != http.StatusOK {
+		t.Fatalf("nhận tên: HTTP %d", w.Code)
+	}
+
+	// Cửa sổ sửa = 0 phút, tức là ghi xong là hết hạn ngay.
+	room, _ := app.FindRecordById("rooms", roomID)
+	room.Set("settings", map[string]any{"editWindowMinutes": 0})
+	if err := app.Save(room); err != nil {
+		t.Fatal(err)
+	}
+
+	w, out := do(t, h, "POST", "/api/collections/purchases/records", binhToken,
+		`{"room":"`+roomID+`","credited_to":["`+members[1].Id+`"],"quantity":1,"occurred_at":"2026-08-01 10:00:00.000Z"}`)
+	if w.Code != http.StatusOK {
+		t.Fatalf("Bình ghi nhận mua: HTTP %d — %s", w.Code, w.Body.String())
+	}
+	purchaseID := out["id"].(string)
+	url := "/api/collections/purchases/records/" + purchaseID
+
+	// Bình là người tạo bản ghi nhưng đã quá cửa sổ và không phải admin.
+	w, _ = do(t, h, "PATCH", url, binhToken, `{"status":"void","void_reason":"đổi ý"}`)
+	if w.Code != http.StatusForbidden {
+		t.Errorf("Bình hủy quá hạn nhận HTTP %d, muốn 403", w.Code)
+	}
+
+	// An là admin nên hủy được bất kể cửa sổ.
+	w, _ = do(t, h, "PATCH", url, tokenFor(t, owner), `{"status":"void","void_reason":"admin dọn giúp"}`)
+	if w.Code != http.StatusOK {
+		t.Errorf("admin hủy nhận HTTP %d, muốn 200 — %s", w.Code, w.Body.String())
+	}
+	if got := ledgerSum(t, app, roomID); got != 0 {
+		t.Errorf("tổng sổ cái = %d, muốn 0", got)
+	}
+}
+
 func TestHuyNguoiNgoaiPhongBiChan(t *testing.T) {
 	app := newTestApp(t)
 	h := newTestServer(t, app)

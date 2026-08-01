@@ -38,7 +38,9 @@ export interface Room extends RecordModel {
   name: string
   code: string
   owner: string
-  settings: { bottleLabel?: string }
+  // Chỉ khai báo những khóa backend thật sự đọc. §8.3 của đặc tả liệt kê nhiều
+  // hơn, nhưng phần còn lại chưa có gì phía sau.
+  settings: { bottleLabel?: string; editWindowMinutes?: number }
 }
 
 export type MembershipStatus = 'active' | 'unavailable' | 'left'

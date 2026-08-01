@@ -1,0 +1,150 @@
+import {
+  Alert,
+  Button,
+  CopyButton,
+  Group,
+  NumberInput,
+  Paper,
+  Skeleton,
+  Stack,
+  Text,
+  TextInput,
+} from '@mantine/core'
+import { IconCheck, IconCopy } from '@tabler/icons-react'
+import { useEffect, useState } from 'react'
+import { useParams } from 'react-router'
+
+import { useAuthUser } from './pocketbase'
+import { useMemberships, useRoom, useUpdateRoom } from './queries'
+
+const DEFAULT_EDIT_WINDOW = 15
+
+/**
+ * Màn 12, rút gọn có chủ đích.
+ *
+ * Mockup còn có thông báo, bắt đầu kỳ mới, tạm dừng phòng, xuất CSV và xóa
+ * phòng — backend chưa có gì phía sau cả năm mục đó. Vẽ ra công tắc bấm không
+ * chạy còn tệ hơn không vẽ: người dùng bật rồi tin là đã bật.
+ *
+ * Ở đây chỉ có bốn thứ backend thật sự đọc.
+ */
+export function SettingsPage() {
+  const { roomId = '' } = useParams()
+  const user = useAuthUser()
+  const { data: room, isPending } = useRoom(roomId)
+  const { data: memberships } = useMemberships(roomId)
+  const update = useUpdateRoom(roomId)
+
+  const [name, setName] = useState('')
+  const [bottleLabel, setBottleLabel] = useState('')
+  const [editWindow, setEditWindow] = useState<number>(DEFAULT_EDIT_WINDOW)
+
+  useEffect(() => {
+    if (!room) return
+    setName(room.name)
+    setBottleLabel(room.settings?.bottleLabel ?? 'bình 20L')
+    setEditWindow(room.settings?.editWindowMinutes ?? DEFAULT_EDIT_WINDOW)
+  }, [room])
+
+  if (isPending || !room) return <Skeleton h={240} radius="md" />
+
+  const me = memberships?.find((m) => m.user === user?.id)
+  const canEdit = me?.role === 'admin' || room.owner === user?.id
+
+  const dirty =
+    name !== room.name ||
+    bottleLabel !== (room.settings?.bottleLabel ?? 'bình 20L') ||
+    editWindow !== (room.settings?.editWindowMinutes ?? DEFAULT_EDIT_WINDOW)
+
+  return (
+    <Stack gap="md">
+      <Text size="xs" tt="uppercase" c="dimmed" fw={700}>
+        Phòng
+      </Text>
+
+      <TextInput
+        label="Tên phòng"
+        value={name}
+        disabled={!canEdit}
+        onChange={(e) => setName(e.currentTarget.value)}
+      />
+
+      <div>
+        <Text size="sm" fw={500} mb={4}>
+          Mã mời
+        </Text>
+        <CopyButton value={room.code} timeout={2000}>
+          {({ copied, copy }) => (
+            <Paper
+              component="button"
+              type="button"
+              withBorder
+              p="sm"
+              w="100%"
+              onClick={copy}
+              style={{ cursor: 'pointer', textAlign: 'left' }}
+            >
+              <Group justify="space-between">
+                <Text ff="monospace" fz="xl" fw={700} lts={4}>
+                  {room.code}
+                </Text>
+                {copied ? <IconCheck size={18} /> : <IconCopy size={18} />}
+              </Group>
+            </Paper>
+          )}
+        </CopyButton>
+        <Text size="xs" c="dimmed" mt={4}>
+          Chạm để sao chép, rồi dán vào nhóm chat.
+        </Text>
+      </div>
+
+      <TextInput
+        label="Gọi thứ phải mua là gì"
+        description="Nhãn này xuất hiện khắp app."
+        value={bottleLabel}
+        disabled={!canEdit}
+        onChange={(e) => setBottleLabel(e.currentTarget.value)}
+      />
+
+      <Text size="xs" tt="uppercase" c="dimmed" fw={700} mt="xs">
+        Luật chơi
+      </Text>
+
+      <NumberInput
+        label="Sửa hoặc hủy được trong bao lâu"
+        description="Tính từ lúc ghi nhận. Quá hạn thì cần admin của phòng."
+        suffix=" phút"
+        min={1}
+        max={1440}
+        value={editWindow}
+        disabled={!canEdit}
+        onChange={(v) => setEditWindow(typeof v === 'number' ? v : DEFAULT_EDIT_WINDOW)}
+      />
+
+      {!canEdit && (
+        <Alert variant="light">Chỉ admin của phòng mới đổi được những mục này.</Alert>
+      )}
+      {update.isError && <Alert color="red">Lưu chưa được. Thử lại nhé.</Alert>}
+
+      {canEdit && (
+        <Button
+          disabled={!dirty}
+          loading={update.isPending}
+          onClick={() =>
+            update.mutate({
+              name: name.trim() || room.name,
+              settings: { ...room.settings, bottleLabel: bottleLabel.trim(), editWindowMinutes: editWindow },
+            })
+          }
+        >
+          Lưu
+        </Button>
+      )}
+
+      <Text size="xs" c="dimmed" mt="lg">
+        Thông báo, bắt đầu kỳ mới, xuất CSV và xóa phòng sẽ xuất hiện ở đây khi phần
+        backend tương ứng được làm.
+      </Text>
+    </Stack>
+  )
+}

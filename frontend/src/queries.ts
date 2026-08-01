@@ -136,6 +136,32 @@ export function useVoidPurchase(roomId: string) {
   })
 }
 
+export function useSwapRotation(roomId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    // Đổi chỗ hai người trong vòng = đổi rotation_order của đúng hai bản ghi.
+    // updateRule của memberships đã cho thành viên phòng sửa, khỏi cần route riêng.
+    mutationFn: async (pair: [{ id: string; order: number }, { id: string; order: number }]) => {
+      const [a, b] = pair
+      await pb.collection('memberships').update(a.id, { rotation_order: b.order })
+      await pb.collection('memberships').update(b.id, { rotation_order: a.order })
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.room(roomId) }),
+  })
+}
+
+export function useUpdateRoom(roomId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (patch: { name?: string; settings?: Room['settings'] }) =>
+      pb.collection('rooms').update<Room>(roomId, patch),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: keys.room(roomId) })
+      qc.invalidateQueries({ queryKey: keys.rooms })
+    },
+  })
+}
+
 export function useRecordPurchase(roomId: string) {
   const qc = useQueryClient()
   return useMutation({
