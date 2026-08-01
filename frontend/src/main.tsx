@@ -8,7 +8,7 @@ import '@mantine/core/styles.css'
 import './index.css'
 
 import { Shell } from './Shell'
-import { CaiDat, LichSu, ThanhVien, TrangChu } from './pages'
+import { HistoryPage, HomePage, MembersPage, SettingsPage } from './pages'
 
 const queryClient = new QueryClient()
 
@@ -19,10 +19,10 @@ createRoot(document.getElementById('root')!).render(
         <BrowserRouter>
           <Shell>
             <Routes>
-              <Route path="/" element={<TrangChu />} />
-              <Route path="/lich-su" element={<LichSu />} />
-              <Route path="/thanh-vien" element={<ThanhVien />} />
-              <Route path="/cai-dat" element={<CaiDat />} />
+              <Route path="/" element={<HomePage />} />
+              <Route path="/history" element={<HistoryPage />} />
+              <Route path="/members" element={<MembersPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
             </Routes>
           </Shell>
         </BrowserRouter>

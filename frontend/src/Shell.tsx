@@ -13,9 +13,9 @@ type NavItem = { to: string; label: string; icon: Icon }
 
 const NAV: NavItem[] = [
   { to: '/', label: 'Trang chủ', icon: IconHome },
-  { to: '/lich-su', label: 'Lịch sử', icon: IconHistory },
-  { to: '/thanh-vien', label: 'Thành viên', icon: IconUsers },
-  { to: '/cai-dat', label: 'Cài đặt', icon: IconSettings },
+  { to: '/history', label: 'Lịch sử', icon: IconHistory },
+  { to: '/members', label: 'Thành viên', icon: IconUsers },
+  { to: '/settings', label: 'Cài đặt', icon: IconSettings },
 ]
 
 // Cao hơn 44px một chút để vùng chạm đạt chuẩn (§10.3).

@@ -109,19 +109,19 @@ func (r *room) wantBalances(want map[string]int64) {
 	r.t.Helper()
 	for id, w := range want {
 		if got := r.balance(id); got != w {
-			r.t.Errorf("balance(%s) = %s, muốn %s", id, luot(got), luot(w))
+			r.t.Errorf("balance(%s) = %s, muốn %s", id, turns(got), turns(w))
 		}
 	}
 }
 
-// luot đổi đơn vị nội bộ ra chuỗi lượt đọc được, chỉ dùng trong thông báo lỗi.
-func luot(v int64) string {
+// turns đổi đơn vị nội bộ ra số lượt đọc được, chỉ dùng trong thông báo lỗi.
+func turns(v int64) string {
 	return strconv.FormatFloat(float64(v)/float64(Unit), 'f', 3, 64)
 }
 
 // ---------------------------------------------------------------------------
 
-func TestS1_VongCoBanBaNguoi(t *testing.T) {
+func TestS1_BasicRotationThreeMembers(t *testing.T) {
 	r := newRoom(t, "an", "binh", "cuong")
 	if got := r.next(); got != "an" {
 		t.Fatalf("lượt đầu tiên = %q, muốn an", got)
@@ -135,7 +135,7 @@ func TestS1_VongCoBanBaNguoi(t *testing.T) {
 	r.wantBalances(map[string]int64{"an": 0, "binh": 0, "cuong": 0})
 }
 
-func TestS2_MuaHoCoGhiNo(t *testing.T) {
+func TestS2_BuyOnBehalfWithDebt(t *testing.T) {
 	// Tái hiện đúng bảng §4.4 của đặc tả.
 	r := newRoom(t, "an", "binh", "cuong")
 
@@ -165,7 +165,7 @@ func TestS2_MuaHoCoGhiNo(t *testing.T) {
 	}
 }
 
-func TestS3_MuaHoLuotVanTinhChoNguoiNho(t *testing.T) {
+func TestS3_BuyOnBehalfCreditedToRequester(t *testing.T) {
 	// E2: Bình bận nhờ Cường khiêng, lượt vẫn tính cho Bình. Người đi khiêng
 	// không xuất hiện trong sổ cái — chỉ là ghi nhận xã giao.
 	r := newRoom(t, "an", "binh", "cuong")
@@ -178,7 +178,7 @@ func TestS3_MuaHoLuotVanTinhChoNguoiNho(t *testing.T) {
 	}
 }
 
-func TestS4_VangMatDaiNgayKhongTichNo(t *testing.T) {
+func TestS4_LongAbsenceAccruesNoDebt(t *testing.T) {
 	// E8: về quê, không uống nước ở phòng → không chịu nghĩa vụ, quay lại là hòa.
 	r := newRoom(t, "an", "binh", "cuong")
 	for i := 0; i < 3; i++ {
@@ -198,11 +198,11 @@ func TestS4_VangMatDaiNgayKhongTichNo(t *testing.T) {
 
 	r.setStatus("binh", Active)
 	if got := r.balance("binh"); got != 0 {
-		t.Errorf("balance(binh) = %s sau khi vắng 4 bình, muốn 0 — vắng mặt không tích nợ", luot(got))
+		t.Errorf("balance(binh) = %s sau khi vắng 4 bình, muốn 0 — vắng mặt không tích nợ", turns(got))
 	}
 }
 
-func TestS5_BanThiNhoKhiengGiumChuKhongDanhDauVangMat(t *testing.T) {
+func TestS5_BusyMemberAsksForHelpInsteadOfLeavingQueue(t *testing.T) {
 	// Thay cho E9 đã bỏ: người ốm cứ để active, dùng E2 nhờ người khác khiêng.
 	// Lượt vẫn tính cho họ nên họ không tích nợ, và cũng không uống nước chùa.
 	r := newRoom(t, "an", "binh", "cuong")
@@ -214,11 +214,11 @@ func TestS5_BanThiNhoKhiengGiumChuKhongDanhDauVangMat(t *testing.T) {
 	r.buy(1, "binh") // Cường khiêng giùm, lượt tính cho Bình
 	r.wantBalances(map[string]int64{"an": Unit / 3, "binh": Unit / 3, "cuong": -2 * Unit / 3})
 	if got := r.balance("binh"); got < 0 {
-		t.Errorf("balance(binh) = %s, không được âm khi đã được ghi công", luot(got))
+		t.Errorf("balance(binh) = %s, không được âm khi đã được ghi công", turns(got))
 	}
 }
 
-func TestS6_ThanhVienMoiVaoGiuaChung(t *testing.T) {
+func TestS6_NewMemberJoinsMidway(t *testing.T) {
 	// E11: khởi tạo balance = 0, chỉ chịu nghĩa vụ từ các bình mua sau khi vào.
 	r := newRoom(t, "an", "binh", "cuong")
 	for i := 0; i < 6; i++ {
@@ -228,7 +228,7 @@ func TestS6_ThanhVienMoiVaoGiuaChung(t *testing.T) {
 
 	r.join("dung")
 	if got := r.balance("dung"); got != 0 {
-		t.Fatalf("thành viên mới vào với balance %s, muốn 0", luot(got))
+		t.Fatalf("thành viên mới vào với balance %s, muốn 0", turns(got))
 	}
 
 	for i := 0; i < 4; i++ {
@@ -240,7 +240,7 @@ func TestS6_ThanhVienMoiVaoGiuaChung(t *testing.T) {
 	}
 }
 
-func TestS7_RoiPhongKhiDangNo(t *testing.T) {
+func TestS7_LeavingWhileInDebt(t *testing.T) {
 	// E12(a): xóa nợ, phần thiếu chia đều cho người ở lại.
 	r := newRoom(t, "an", "binh", "cuong")
 	r.buy(1, "an")
@@ -264,7 +264,7 @@ func TestS7_RoiPhongKhiDangNo(t *testing.T) {
 	}
 }
 
-func TestS8_MuaChungNhieuBinhVaHuy(t *testing.T) {
+func TestS8_SharedPurchaseMultipleBottlesAndVoid(t *testing.T) {
 	r := newRoom(t, "an", "binh", "cuong")
 
 	// E4: An và Bình cùng khiêng một bình → mỗi người nửa lượt.
@@ -285,7 +285,7 @@ func TestS8_MuaChungNhieuBinhVaHuy(t *testing.T) {
 	}
 }
 
-func TestS9_BonNguoiBonMuoiBinhKhongTroiSo(t *testing.T) {
+func TestS9_FourMembersFortyBottlesNoDrift(t *testing.T) {
 	r := newRoom(t, "n1", "n2", "n3", "n4")
 	for i := 0; i < 40; i++ {
 		r.buyNext()
@@ -303,7 +303,7 @@ func TestS9_BonNguoiBonMuoiBinhKhongTroiSo(t *testing.T) {
 
 // ---------------------------------------------------------------------------
 
-func TestSplitExactLuonDungTong(t *testing.T) {
+func TestSplitExactAlwaysMatchesTotal(t *testing.T) {
 	// Phòng > 16 người mới sinh số dư. Dù dương hay âm, tổng phải khớp tuyệt đối.
 	for _, total := range []int64{Unit, -Unit, 7 * Unit, -3 * Unit} {
 		for n := 1; n <= 40; n++ {
@@ -319,7 +319,7 @@ func TestSplitExactLuonDungTong(t *testing.T) {
 	}
 }
 
-func TestKhongAiDuDieuKienMua(t *testing.T) {
+func TestNoEligibleBuyer(t *testing.T) {
 	// E28: cả phòng vắng mặt → không có người tới lượt, hàng chờ rỗng.
 	r := newRoom(t, "an", "binh")
 	r.setStatus("an", Unavailable)
