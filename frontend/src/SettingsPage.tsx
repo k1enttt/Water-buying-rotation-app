@@ -12,7 +12,7 @@ import {
   TextInput,
 } from '@mantine/core'
 import { IconCheck, IconCopy, IconUserPlus } from '@tabler/icons-react'
-import { useDisclosure } from '@mantine/hooks'
+import { useDisclosure, useMediaQuery } from '@mantine/hooks'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 
@@ -45,6 +45,10 @@ export function SettingsPage() {
   const { data: next } = useNextBuyer(roomId)
   const update = useUpdateRoom(roomId)
   const [inviteOpen, inviteHandlers] = useDisclosure(false)
+  // getInitialValueInEffect: false để đọc ngay từ lần render đầu — mặc định của
+  // Mantine trả undefined một nhịp, và trên điện thoại nhịp đó là một lần nhấp
+  // nháy chữ "Mời" trước khi thu về icon.
+  const narrow = useMediaQuery('(max-width: 47.99em)', false, { getInitialValueInEffect: false })
 
   const [name, setName] = useState('')
   const [bottleLabel, setBottleLabel] = useState('')
@@ -109,16 +113,23 @@ export function SettingsPage() {
               </Paper>
             )}
           </CopyButton>
+          {/* h="auto" để bỏ chiều cao cố định của Button, nhường cho align="stretch"
+              của Group kéo nó cao bằng ô mã. Trên màn hẹp bỏ chữ, giữ lại nhãn cho
+              trình đọc màn hình — icon một mình không nói được gì. */}
           <Button
             variant="light"
-            leftSection={<IconUserPlus size={18} />}
+            h="auto"
+            px={narrow ? 'md' : undefined}
+            aria-label="Mời người vào phòng"
+            leftSection={narrow ? undefined : <IconUserPlus size={18} />}
             onClick={inviteHandlers.open}
           >
-            Mời
+            {narrow ? <IconUserPlus size={20} /> : 'Mời'}
           </Button>
         </Group>
         <Text size="xs" c="dimmed" mt={4}>
-          Chạm mã để sao chép, hoặc bấm Mời để quét QR và gửi link.
+          {/* Không nhắc tên nút: trên màn hẹp nút chỉ còn icon, chữ "Mời" biến mất. */}
+          Chạm mã để sao chép, hoặc dùng nút bên cạnh để quét QR và gửi link.
         </Text>
       </div>
 
