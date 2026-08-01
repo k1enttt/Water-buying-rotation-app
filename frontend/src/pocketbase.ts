@@ -61,8 +61,9 @@ export interface Purchase extends RecordModel {
   occurred_at: string
   note: string
   status: 'pending' | 'confirmed' | 'disputed' | 'void'
+  void_reason: string
   created_by: string
-  expand?: { credited_to?: Membership[] }
+  expand?: { credited_to?: Membership[]; created_by?: Membership }
 }
 
 // Kiểu trả về của các route tự viết.

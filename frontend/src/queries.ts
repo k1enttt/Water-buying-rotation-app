@@ -20,6 +20,7 @@ export const keys = {
   memberships: (id: string) => ['room', id, 'memberships'] as const,
   next: (id: string) => ['room', id, 'next'] as const,
   purchases: (id: string) => ['room', id, 'purchases'] as const,
+  history: (id: string, withVoided: boolean) => ['room', id, 'history', withVoided] as const,
   invite: (code: string) => ['invite', code] as const,
 }
 
@@ -67,6 +68,20 @@ export function useRecentPurchases(roomId: string) {
   })
 }
 
+export function useHistory(roomId: string, withVoided: boolean) {
+  return useQuery({
+    queryKey: keys.history(roomId, withVoided),
+    queryFn: () =>
+      pb.collection('purchases').getFullList<Purchase>({
+        filter: withVoided
+          ? pb.filter('room = {:room}', { room: roomId })
+          : pb.filter('room = {:room} && status != "void"', { room: roomId }),
+        sort: '-occurred_at',
+        expand: 'credited_to,created_by',
+      }),
+  })
+}
+
 export function useInvite(code: string) {
   return useQuery({
     queryKey: keys.invite(code),
@@ -98,6 +113,18 @@ export function useClaimMembership(code: string) {
         body,
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.rooms }),
+  })
+}
+
+export function useVoidPurchase(roomId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    // Không xoá bản ghi: đổi trạng thái, hook backend lo phần bút toán nghịch đảo.
+    // Quyền hủy do server quyết (người tạo trong cửa sổ sửa, hoặc admin) — không
+    // chép lại luật đó sang đây, cứ để server từ chối rồi hiện lỗi.
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      pb.collection('purchases').update<Purchase>(id, { status: 'void', void_reason: reason }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.room(roomId) }),
   })
 }
 

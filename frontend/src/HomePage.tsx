@@ -18,22 +18,9 @@ import { useParams } from 'react-router'
 
 import { RecordPurchaseSheet } from './RecordPurchaseSheet'
 import { TAB_BAR_HEIGHT } from './Shell'
+import { formatWhen } from './format'
 import { useAuthUser, type Purchase } from './pocketbase'
 import { useMemberships, useNextBuyer, useRecentPurchases, useRoom } from './queries'
-
-/** formatWhen đổi mốc thời gian sang cách nói của người Việt trong mockup. */
-function formatWhen(iso: string): string {
-  const at = new Date(iso.replace(' ', 'T'))
-  const clock = at.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-  const days = Math.floor((startOfDay(new Date()) - startOfDay(at)) / 86_400_000)
-  if (days === 0) return `hôm nay ${clock}`
-  if (days === 1) return `hôm qua ${clock}`
-  return at.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })
-}
-
-function startOfDay(d: Date): number {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
-}
 
 export function HomePage() {
   const { roomId = '' } = useParams()

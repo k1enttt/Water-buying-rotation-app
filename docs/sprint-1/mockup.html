@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tới Lượt — Wireframe P0</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --mid:#6b6b6b; --faint:#a3a3a3;
+    --line:#d4d4d4; --fill:#f0f0ef; --fill2:#e5e5e3;
+    --paper:#fff; --bg:#faf9f7;
+    --accent:#2f5fd8; --accent-soft:#e5ecfb;
+    --warn:#b8860b; --warn-soft:#fbf3e0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); padding:32px 20px 80px;
+  }
+  .wrap{max-width:1500px;margin:0 auto}
+  header.top{border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:8px}
+  header.top h1{font-size:24px;font-weight:700;letter-spacing:-.02em}
+  header.top p{color:var(--mid);margin-top:4px;font-size:13px}
+
+  .chip{display:inline-block;padding:1px 7px;border-radius:3px;font-size:11px;font-weight:600;white-space:nowrap}
+  .chip.p0{background:#e8f0e6;color:#3d6b33}
+  .chip.p1{background:#fbf3e0;color:#8a6410}
+  .chip.p2{background:var(--fill2);color:var(--mid)}
+  .chip.new{background:var(--accent);color:#fff}
+
+  /* ---- inventory table ---- */
+  .inv{margin:26px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .inv h3{font-size:13px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--fill)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);
+     padding:8px 16px;border-bottom:1px solid var(--line);font-weight:700}
+  td{padding:7px 16px;border-bottom:1px solid #efefed;vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  td.n{color:var(--faint);width:34px;font-variant-numeric:tabular-nums}
+  td.st{width:112px;white-space:nowrap}
+  td.pr{width:52px}
+  tr.grp td{background:var(--fill);font-size:10px;text-transform:uppercase;letter-spacing:.09em;
+    color:var(--mid);font-weight:700;padding:6px 16px}
+  .done{color:#3d6b33;font-weight:600}
+  .todo{color:var(--faint)}
+  .inv .note{padding:11px 16px;font-size:11.5px;color:var(--mid);background:var(--fill);border-top:1px solid var(--line)}
+
+  h2.sec{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--mid);
+    margin:44px 0 18px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;margin:16px 0 0;font-size:12px;color:var(--mid)}
+  .legend b{color:var(--ink);font-weight:600}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(292px,1fr));gap:34px 26px}
+  .screen > h3{font-size:14px;font-weight:700;margin-bottom:2px}
+  .screen > h3 .num{color:var(--faint);font-weight:500;margin-right:5px}
+  .screen > .sub{font-size:12px;color:var(--mid);margin-bottom:10px;min-height:32px}
+
+  .phone{
+    width:100%;max-width:292px;border:2px solid var(--ink);border-radius:16px;
+    background:var(--paper);overflow:hidden;display:flex;flex-direction:column;min-height:520px;
+    position:relative;
+  }
+  .fab{position:absolute;right:11px;bottom:50px;z-index:5;display:flex;align-items:center;gap:7px;
+    background:var(--accent);color:#fff;border-radius:26px;padding:13px 17px;
+    font-size:13px;font-weight:700;letter-spacing:-.01em;
+    box-shadow:0 5px 16px rgba(47,95,216,.34), 0 1px 3px rgba(0,0,0,.16)}
+  .fab .ic{font-size:15px;line-height:1}
+  .fadeout{position:absolute;left:0;right:0;bottom:40px;height:34px;z-index:4;pointer-events:none;
+    background:linear-gradient(rgba(255,255,255,0),#fff 78%)}
+  .copyfield{display:flex;align-items:center;justify-content:center;gap:9px;
+    border:1.5px dashed var(--line);border-radius:9px;padding:9px 12px;background:var(--fill)}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:9px 12px;border-bottom:1px solid var(--line);background:var(--fill);
+    font-size:12px;font-weight:600}
+  .bar .mut{font-weight:400;color:var(--faint);font-size:15px}
+  .body{padding:12px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .nav{display:flex;border-top:1px solid var(--line);background:var(--fill);
+    font-size:9.5px;color:var(--faint);text-align:center}
+  .nav div{flex:1;padding:8px 2px;border-right:1px solid var(--line)}
+  .nav div:last-child{border-right:0}
+  .nav div.on{color:var(--accent);font-weight:700;background:var(--paper)}
+  .nav i{display:block;font-style:normal;font-size:13px;margin-bottom:1px}
+
+  .box{border:1px solid var(--line);border-radius:7px;padding:9px 10px;background:var(--paper)}
+  .box.f{background:var(--fill)}
+  .box.dash{border-style:dashed}
+  .hero{border:2px solid var(--accent);background:var(--accent-soft);border-radius:9px;padding:11px}
+  .btn{border:1.5px solid var(--accent);background:var(--accent);color:#fff;border-radius:7px;
+    padding:11px;text-align:center;font-weight:700;font-size:13px}
+  .btn.ghost{background:var(--paper);color:var(--accent)}
+  .btn.sm{padding:7px;font-size:11.5px;font-weight:600}
+  .btn.grey{border-color:var(--line);background:var(--fill);color:var(--mid)}
+  .lbl{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:700}
+  .t{font-size:12px}
+  .t.s{font-size:10.5px;color:var(--mid)}
+  .t.xs{font-size:9.5px;color:var(--faint)}
+  .t.b{font-weight:700}
+  .row{display:flex;align-items:center;gap:7px}
+  .row.sb{justify-content:space-between}
+  .av{width:24px;height:24px;border-radius:50%;background:var(--fill2);border:1px solid var(--line);
+    display:grid;place-items:center;font-size:9.5px;font-weight:700;color:var(--mid);flex:none}
+  .av.big{width:34px;height:34px;font-size:12px}
+  .av.ac{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .bar-g{height:7px;border-radius:4px;background:var(--fill2);overflow:hidden;flex:1}
+  .bar-g > i{display:block;height:100%;background:var(--mid)}
+  .bar-g > i.ac{background:var(--accent)}
+  .pill{display:inline-block;font-size:9px;padding:1.5px 6px;border-radius:9px;border:1px solid var(--line);color:var(--mid);background:var(--paper)}
+  .pill.ac{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:700}
+  .pill.w{border-color:#e0c67a;color:var(--warn);background:var(--warn-soft)}
+  .alert{border:1px solid #e0c67a;background:var(--warn-soft);border-radius:7px;padding:8px 9px;font-size:10.5px;color:#7a5a0c}
+  .hr{height:1px;background:var(--line);margin:1px 0}
+  .radio{display:flex;gap:7px;align-items:flex-start;font-size:11px;line-height:1.35}
+  .radio .o{width:12px;height:12px;border:1.5px solid var(--faint);border-radius:50%;flex:none;margin-top:2px}
+  .radio.on .o{border-color:var(--accent);border-width:4px}
+  .radio.on{color:var(--ink);font-weight:600}
+  .sheet{border:2px solid var(--ink);border-top-width:3px;border-radius:14px 14px 0 0;
+    margin:auto -12px -12px;padding:12px;background:var(--paper);display:flex;flex-direction:column;gap:9px}
+  .grab{width:34px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 3px}
+  .modal{border:2px solid var(--ink);border-radius:12px;background:var(--paper);
+    padding:12px;display:flex;flex-direction:column;gap:9px;margin:auto 0}
+  .dim{background:repeating-linear-gradient(45deg,#eceae7,#eceae7 4px,#f6f4f1 4px,#f6f4f1 8px)}
+  .tl{display:flex;gap:8px}
+  .tl .dot{width:8px;height:8px;border-radius:50%;background:var(--fill2);border:1.5px solid var(--line);flex:none;margin-top:4px}
+  .tl .dot.ac{background:var(--accent);border-color:var(--accent)}
+  .stepper{display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--faint)}
+  .stepper .s{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:700}
+  .stepper .s.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .stepper .s.done{background:var(--fill2);color:var(--mid);border-color:var(--line)}
+  .stepper .ln{flex:1;height:1px;background:var(--line)}
+  .qr{width:96px;height:96px;margin:0 auto;border:1px solid var(--line);border-radius:6px;
+    background:repeating-conic-gradient(var(--ink) 0% 25%, var(--paper) 0% 50%) 0 0/16px 16px}
+  .otp{display:flex;gap:5px;justify-content:center}
+  .otp span{flex:1;max-width:36px;aspect-ratio:3/4;border:1.5px solid var(--line);border-radius:6px;
+    display:grid;place-items:center;font-size:16px;font-weight:700;background:var(--paper)}
+  .otp span.on{border-color:var(--accent)}
+  .otp span.cur{border-color:var(--accent);color:var(--faint);font-weight:400}
+  .list{border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .list .it{display:flex;align-items:center;gap:8px;padding:8px 9px;border-bottom:1px solid #ececea;background:var(--paper)}
+  .list .it:last-child{border-bottom:0}
+  .list .it.add{background:var(--fill);border-top:1px dashed var(--line)}
+  .gr{color:var(--faint);font-size:11px;flex:none;width:9px}
+  .no{width:14px;text-align:center;font-size:9.5px;font-weight:700;color:var(--faint);flex:none;font-variant-numeric:tabular-nums}
+  .nm{flex:1;font-size:12px;font-weight:600}
+  .del{color:var(--faint);font-size:13px;flex:none}
+  .caret{width:2px;height:12px;background:var(--accent);display:inline-block;vertical-align:-2px;margin-left:1px}
+
+  .notes{margin-top:11px;font-size:11.5px;color:var(--mid);line-height:1.6}
+  .notes li{margin-left:15px;margin-bottom:2px}
+  .notes b{color:var(--ink);font-weight:600}
+
+  .callout{margin-top:44px;border:1px solid var(--line);border-left:3px solid var(--ink);
+    background:var(--paper);padding:16px 18px;border-radius:0 8px 8px 0}
+  .callout h4{font-size:13px;margin-bottom:7px}
+  .callout ul{font-size:12.5px;color:var(--mid);line-height:1.7}
+  .callout li{margin-left:16px}
+  .callout b{color:var(--ink)}
+  code{font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--fill);padding:1px 4px;border-radius:3px}
+  @media print{body{background:#fff;padding:0} .grid{gap:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>Tới Lượt — wireframe P0</h1>
+  <p>App quản lý lượt mua nước · Mantine + PocketBase · PWA. <b>Rev 5</b> — đăng nhập chỉ Google · mã phòng chạm để copy · trang chủ dùng nút nổi (FAB).</p>
+</header>
+
+<!-- ================= DANH MỤC ================= -->
+<div class="inv">
+  <h3>Danh mục màn hình — 13 màn P0 đã vẽ · 9 màn để sau</h3>
+  <table>
+    <tr><th class="n">#</th><th>Màn hình</th><th class="pr">Ưu tiên</th><th class="st">Sketch</th></tr>
+
+    <tr class="grp"><td colspan="4">A · Vào app</td></tr>
+    <tr><td class="n">01</td><td>Đăng nhập — chỉ Google</td><td class="pr"><span class="chip p0">P0</span></td><td class="st done">✓ đã vẽ</td></tr>
+    <tr><td class="n">02</td><td>Bắt đầu — tham gia hay tạo phòng <span class="chip new">MỚI</span></td><td class="pr"><span class="chip p0">P0</span></td><td class="st done">✓ đã vẽ</td></tr>
+    <tr><td class="n">03</td><td>Tạo phòng · Bước 1 — Tên phòng</td><td class="pr"><span class="chip p0">P0</span></td><td class="st done">✓ đã vẽ</td></tr>
+    <tr><td class="n">04</td><td>Tạo phòng · Bước 2 — Thành viên &amp; thứ tự vòng</td><td class="pr"><span class="chip p0">P0</span></td><td class="st done">✓ đã vẽ</td></tr>
+    <tr><td class="n">05</td><td>Tạo phòng · Bước 3 — Mã mời</td><td class="pr"><span class="chip p0">P0</span></td><td class="st done">✓ đã vẽ</td></tr>
+    <tr><td class="n">06</td><td>Vào phòng · nhận tên mình</td><td class="pr"><span class="chip p0">P0</span></td><td class="st done">✓ đã vẽ</td></tr>
+    <tr><td class="n">—</td><td>Danh sách phòng · chuyển phòng (khi ở nhiều phòng)</td><td class="pr"><span class="chip p1">P1</span></td><td class="st todo">để sau</td></tr>
+    <tr><td class="n">—</td><td>Hướng dẫn cài PWA lên Màn hình chính (iPhone)</td><td class="pr"><span class="chip p1">P1</span></td><td class="st todo">để sau</td></tr>
+
+    <tr class="grp"><td colspan="4">B · Dùng hàng ngày</td></tr>
+    <tr><td class="n">07</td><td>Trang chủ</td><td class="pr"><span class="chip p0">P0</span></td><td class="st done">✓ đã vẽ</td></tr>
+    <tr><td class="n">08</td><td>Sheet ghi nhận mua · 2 trạng thái (a mặc định · b tính cho người khác)</td><td class="pr"><span class="chip p0">P0</span></td><td class="st done">✓ đã vẽ</td></tr>
+    <tr><td class="n">09</td><td>"Vì sao đến lượt X?"</td><td class="pr"><span class="chip p0">P0</span></td><td class="st done">✓ đã vẽ</td></tr>
+    <tr><td class="n">10</td><td>Lịch sử</td><td class="pr"><span class="chip p0">P0</span></td><td class="st done">✓ đã vẽ</td></tr>
+    <tr><td class="n">11</td><td>Thành viên</td><td class="pr"><span class="chip p0">P0</span></td><td class="st done">✓ đã vẽ</td></tr>
+    <tr><td class="n">—</td><td>Hộp thư thông báo</td><td class="pr"><span class="chip p1">P1</span></td><td class="st todo">để sau</td></tr>
+
+    <tr class="grp"><td colspan="4">C · Tình huống ngoài lề</td></tr>
+    <tr><td class="n">—</td><td>Chi tiết thành viên · đặt lịch vắng mặt</td><td class="pr"><span class="chip p1">P1</span></td><td class="st todo">để sau</td></tr>
+    <tr><td class="n">—</td><td>Sửa / huỷ / phản đối một bản ghi</td><td class="pr"><span class="chip p1">P1</span></td><td class="st todo">để sau</td></tr>
+    <tr><td class="n">—</td><td>Rời phòng khi đang nợ lượt</td><td class="pr"><span class="chip p1">P1</span></td><td class="st todo">để sau</td></tr>
+    <tr><td class="n">—</td><td>Điều chỉnh lượt thủ công (admin)</td><td class="pr"><span class="chip p1">P1</span></td><td class="st todo">để sau</td></tr>
+    <tr><td class="n">—</td><td>Đổi lượt cho nhau (2 bên xác nhận)</td><td class="pr"><span class="chip p2">P2</span></td><td class="st todo">để sau</td></tr>
+
+    <tr class="grp"><td colspan="4">D · Phụ</td></tr>
+    <tr><td class="n">12</td><td>Cài đặt phòng</td><td class="pr"><span class="chip p0">P0</span></td><td class="st done">✓ đã vẽ</td></tr>
+    <tr><td class="n">13</td><td>Bố cục desktop</td><td class="pr"><span class="chip p0">P0</span></td><td class="st done">✓ đã vẽ</td></tr>
+    <tr><td class="n">—</td><td>Tổng kết kỳ + chia sẻ ảnh bảng vàng</td><td class="pr"><span class="chip p2">P2</span></td><td class="st todo">để sau</td></tr>
+    <tr><td class="n">—</td><td>Hồ sơ cá nhân · đổi tên, avatar</td><td class="pr"><span class="chip p2">P2</span></td><td class="st todo">để sau</td></tr>
+  </table>
+  <div class="note"><b>Đã bỏ hẳn khỏi sản phẩm:</b> tình trạng bình nước · dự đoán ngày hết · kho bình dự trữ &amp; vỏ bình · trang Không ai mua được · trang Thống kê riêng · khối 3 lựa chọn "mua hộ thế nào" trong sheet ghi nhận (kéo theo bỏ luôn field <code>on_behalf_mode</code> trong CSDL).</div>
+</div>
+
+<div class="legend">
+  <span>Khối <b>viền xanh</b> = câu trả lời chính của màn hình</span>
+  <span>Khối <b>nền xanh đặc</b> = hành động chính</span>
+  <span>Khối <b>nét đứt</b> = trạng thái rỗng / tùy chọn</span>
+</div>
+
+<!-- ============ A. VÀO APP ============ -->
+<h2 class="sec">A · Vào app (chạy 1 lần)</h2>
+<div class="grid">
+
+  <!-- 01 -->
+  <div class="screen">
+    <h3><span class="num">01</span>Đăng nhập — chỉ Google</h3>
+    <div class="sub">Một nút duy nhất. Không email, không mật khẩu, không màn đăng ký riêng.</div>
+    <div class="phone">
+      <div class="body" style="justify-content:center;gap:16px;padding:26px 22px">
+        <div style="text-align:center">
+          <div class="av big ac" style="margin:0 auto 12px;width:52px;height:52px;font-size:21px">💧</div>
+          <div class="t b" style="font-size:19px">Tới Lượt</div>
+          <div class="t s" style="margin-top:2px">Hết cãi nhau chuyện mua nước</div>
+        </div>
+
+        <div style="height:26px"></div>
+
+        <div class="btn" style="display:flex;align-items:center;justify-content:center;gap:9px;padding:13px">
+          <span style="font-size:15px">G</span><span>Tiếp tục với Google</span>
+        </div>
+        <div style="flex:1"></div>
+        <div class="t xs" style="text-align:center">Tiếp tục là bạn đồng ý với<br><u>Điều khoản</u> và <u>Chính sách riêng tư</u>.</div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li>Bỏ email + mật khẩu cho MVP: <b>ít code, ít màn hình</b> (quên mật khẩu, đổi mật khẩu, xác minh email đều biến mất) và gần như 100% sinh viên đã có tài khoản Google.</li>
+      <li>Không có nút "Đăng ký" riêng — PocketBase tự tạo tài khoản ở lần OAuth đầu tiên.</li>
+      <li>Rủi ro cần theo dõi: ai không muốn dùng Google thì không vào được. Nếu có người phàn nàn thì thêm đăng nhập bằng email sau, không phá vỡ gì.</li>
+      <li>Sau đăng nhập, điều hướng theo số phòng đang có: <b>0 → màn 02</b> · 1 → thẳng Trang chủ · nhiều → danh sách phòng.</li>
+    </ul>
+  </div>
+
+  <!-- 02 — MỚI -->
+  <div class="screen">
+    <h3><span class="num">02</span>Bắt đầu — tham gia hay tạo phòng <span class="chip new">MỚI</span></h3>
+    <div class="sub">Ngã ba duy nhất của người dùng mới. Đa số đến đây vì được rủ, nên "Tham gia" là hành động chính.</div>
+    <div class="phone">
+      <div class="bar"><span>💧 Tới Lượt</span><span class="mut">A</span></div>
+      <div class="body">
+        <div style="text-align:center;padding:8px 0 2px">
+          <div class="t b" style="font-size:16px">Chào An 👋</div>
+        </div>
+
+        <div class="hero" style="margin-top:6px">
+          <div class="lbl" style="color:var(--accent);margin-bottom:9px">Được rủ vào phòng?</div>
+          <div class="otp">
+            <span class="on">K</span><span class="on">7</span><span class="on">M</span>
+            <span class="cur">|</span><span></span><span></span>
+          </div>
+          <div class="btn" style="margin-top:10px">Tham gia phòng</div>
+        </div>
+
+        <div class="row" style="gap:8px;margin:4px 0">
+          <div class="hr" style="flex:1"></div><div class="t xs">hoặc</div><div class="hr" style="flex:1"></div>
+        </div>
+
+        <div class="box">
+          <div class="t b">Bạn là người đầu tiên?</div>
+          <div class="t s" style="margin:3px 0 9px">Không cần ai cài app trước.</div>
+          <div class="btn ghost sm">+ Tạo phòng mới</div>
+        </div>
+
+        <div style="flex:1"></div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><b>Vì sao "Tham gia" là chính:</b> mỗi phòng chỉ có 1 người tạo nhưng 2–5 người tham gia. Đặt ô nhập mã ngay trên màn này giúp đa số bỏ được 1 lượt chạm.</li>
+      <li>Mã sai → hiện lỗi ngay dưới ô nhập, không chuyển màn.</li>
+      <li>Màn này <b>chỉ hiện khi user chưa có phòng nào</b>. Vào lại app lần sau sẽ nhảy thẳng Trang chủ.</li>
+      <li>Cũng dùng lại được ở nút "+ Vào phòng khác" trong menu chuyển phòng sau này.</li>
+    </ul>
+  </div>
+
+  <!-- 03 -->
+  <div class="screen">
+    <h3><span class="num">03</span>Tạo phòng · <b>Bước 1</b> — Tên phòng</h3>
+    <div class="sub">Một ô nhập duy nhất. Gợi ý sẵn để không phải nghĩ.</div>
+    <div class="phone">
+      <div class="bar"><span>← Tạo phòng</span></div>
+      <div class="body">
+        <div class="stepper">
+          <div class="s on">1</div><div class="ln"></div>
+          <div class="s">2</div><div class="ln"></div>
+          <div class="s">3</div>
+          <span style="margin-left:4px">Tên phòng</span>
+        </div>
+        <div class="hr"></div>
+        <div class="lbl">Gọi phòng này là gì?</div>
+        <div class="box" style="border-color:var(--accent);padding:12px"><div class="t b">305 B3</div></div>
+        <div class="row" style="gap:5px;flex-wrap:wrap">
+          <span class="pill">Phòng trọ</span><span class="pill">KTX</span>
+          <span class="pill">Nhà 12A</span><span class="pill">Lab</span>
+        </div>
+        <div class="hr" style="margin-top:5px"></div>
+        <div class="lbl">Gọi thứ phải mua là gì?</div>
+        <div class="box f"><div class="t">bình 20L</div></div>
+        <div style="flex:1"></div>
+        <div class="btn">Tiếp tục</div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li>Nhãn đơn vị đặt ở đây vì nó ảnh hưởng mọi chữ trong app — hỏi sớm, hỏi một lần.</li>
+      <li>Cùng khuôn mẫu này dùng lại cho v2 nếu mở rộng sang việc chung khác (đổ rác, giấy vệ sinh).</li>
+    </ul>
+  </div>
+
+  <!-- 04 -->
+  <div class="screen">
+    <h3><span class="num">04</span>Tạo phòng · <b>Bước 2</b> — Thành viên</h3>
+    <div class="sub">Bước quan trọng nhất của onboarding: thêm được cả người chưa cài app.</div>
+    <div class="phone">
+      <div class="bar"><span>← Tạo phòng</span></div>
+      <div class="body">
+        <div class="stepper">
+          <div class="s done">✓</div><div class="ln"></div>
+          <div class="s on">2</div><div class="ln"></div>
+          <div class="s">3</div>
+          <span style="margin-left:4px">Thành viên</span>
+        </div>
+        <div class="hr"></div>
+        <div class="lbl">Ai ở trong phòng?</div>
+        <div class="t s" style="margin-top:-4px">Chỉ cần tên — họ chưa cần cài app.</div>
+
+        <div class="list">
+          <div class="it"><span class="gr">⠿</span><span class="no">1</span><div class="av ac">A</div>
+            <span class="nm">An</span><span class="pill ac">bạn</span></div>
+          <div class="it"><span class="gr">⠿</span><span class="no">2</span><div class="av">B</div>
+            <span class="nm">Bình</span><span class="del">×</span></div>
+          <div class="it"><span class="gr">⠿</span><span class="no">3</span><div class="av">C</div>
+            <span class="nm">Cường</span><span class="del">×</span></div>
+          <div class="it add"><span class="gr"> </span><span class="no">4</span>
+            <div class="av" style="border-style:dashed">+</div>
+            <span class="nm" style="font-weight:400;color:var(--faint)">Thêm tên…<span class="caret"></span></span></div>
+        </div>
+
+        <div class="t xs">Người số 1 mua bình đầu tiên. Kéo ⠿ để đổi thứ tự.</div>
+        <div style="flex:1"></div>
+        <div class="row" style="gap:7px"><div class="btn sm grey" style="flex:1">Quay lại</div><div class="btn sm" style="flex:2">Tiếp tục</div></div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><b>Danh sách chính là ô nhập</b> — dòng cuối luôn là "Thêm tên…", gõ xong Enter thì nó thành dòng thật. Mỗi tên chỉ xuất hiện một lần.</li>
+      <li>Không còn nhãn "bắt đầu" riêng: vị trí số 1 đã nói lên điều đó.</li>
+      <li><b>Thành viên ảo</b> là điểm mấu chốt — phòng dùng được ngay khi chỉ 1 người cài app.</li>
+      <li>Tiết kiệm công cho MVP: tạm thay kéo-thả bằng hai nút ↑↓ mỗi dòng, bố cục không đổi.</li>
+    </ul>
+  </div>
+
+  <!-- 05 -->
+  <div class="screen">
+    <h3><span class="num">05</span>Tạo phòng · <b>Bước 3</b> — Mời</h3>
+    <div class="sub">Xong việc rồi. Bước này chỉ để đẩy mã ra nhóm chat càng nhanh càng tốt.</div>
+    <div class="phone">
+      <div class="bar"><span>← Tạo phòng</span></div>
+      <div class="body">
+        <div class="stepper">
+          <div class="s done">✓</div><div class="ln"></div>
+          <div class="s done">✓</div><div class="ln"></div>
+          <div class="s on">3</div>
+          <span style="margin-left:4px">Mời</span>
+        </div>
+        <div class="hr"></div>
+        <div style="text-align:center;padding:4px 0">
+          <div class="t b" style="font-size:15px">Phòng 305 B3 đã sẵn sàng 🎉</div>
+        </div>
+        <div class="qr"></div>
+        <div style="text-align:center"><div class="lbl">Mã phòng · chạm để sao chép</div></div>
+        <div class="copyfield">
+          <span class="t b" style="font-size:23px;letter-spacing:.15em">K7M2QX</span>
+          <span style="font-size:15px;color:var(--accent)">⧉</span>
+        </div>
+        <div class="btn">📤 Chia sẻ link mời</div>
+        <div style="flex:1"></div>
+        <div class="btn ghost">Để sau</div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><b>Mã phòng tự nó là nút sao chép</b> — chạm vào là copy, icon ⧉ bên cạnh chỉ để báo hiệu. Bớt được một nút mà không mất chức năng.</li>
+      <li>Chạm xong hiện toast "Đã sao chép K7M2QX" và icon đổi thành ✓ trong 2 giây.</li>
+      <li>Nút "Để sau" bắt buộc phải có — người tạo phòng thường muốn thử trước khi rủ bạn.</li>
+      <li>Nội dung tin nhắn soạn sẵn để giảm ma sát chia sẻ.</li>
+    </ul>
+  </div>
+
+  <!-- 06 -->
+  <div class="screen">
+    <h3><span class="num">06</span>Vào phòng · nhận tên</h3>
+    <div class="sub">Đến từ màn 02 (nhập mã) hoặc từ link mời. Câu hỏi duy nhất: bạn là ai trong danh sách này?</div>
+    <div class="phone">
+      <div class="bar"><span>Phòng 305 B3</span></div>
+      <div class="body">
+        <div class="box f" style="text-align:center;padding:14px">
+          <div class="t b">Bạn được An mời</div>
+          <div class="t s">vào phòng <b>305 B3</b></div>
+        </div>
+        <div class="lbl" style="margin-top:4px">Bạn là ai?</div>
+        <div class="box"><div class="row"><div class="av">B</div><div><div class="t b">Bình</div><div class="t xs">đã mua 2 bình</div></div></div></div>
+        <div class="box"><div class="row"><div class="av">C</div><div><div class="t b">Cường</div><div class="t xs">đã mua 1 bình</div></div></div></div>
+        <div class="box f" style="opacity:.5"><div class="row"><div class="av">A</div><div><div class="t b">An 🔒</div><div class="t xs">đã có người nhận</div></div></div></div>
+        <div class="box dash"><div class="row"><div class="av">+</div><div class="t s">Tôi là người mới, thêm tên tôi</div></div></div>
+        <div style="flex:1"></div>
+        <div class="alert">Chọn đúng tên để giữ lịch sử đã có.</div>
+        <div class="btn">Xong</div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li>Tên đã có người nhận bị khoá, không chọn được.</li>
+      <li>Nhận xong → gắn tài khoản vào thành viên ảo, <b>giữ nguyên toàn bộ lịch sử</b>.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ B. DÙNG HÀNG NGÀY ============ -->
+<h2 class="sec">B · Dùng hàng ngày (90% thời gian ở đây)</h2>
+<div class="grid">
+
+  <!-- 07 -->
+  <div class="screen">
+    <h3><span class="num">07</span>Trang chủ — quan trọng nhất</h3>
+    <div class="sub">Một câu trả lời (đến lượt ai) + một nút nổi luôn nằm trong tầm ngón cái.</div>
+    <div class="phone">
+      <div class="bar"><span>Phòng 305 B3 ▾</span><span class="mut">🔔</span></div>
+      <div class="body">
+        <div class="hero" style="margin-top:2px">
+          <div class="row"><div class="av big ac">B</div>
+            <div><div class="t b" style="font-size:16px">Tới lượt Bình</div>
+            <div class="t s">Bình đang thiếu 1 bình</div></div></div>
+          <div class="row sb" style="margin-top:10px">
+            <span class="pill ac">Vì sao? →</span>
+            <span class="pill">👋 Huých Bình</span>
+          </div>
+        </div>
+
+        <div class="row sb" style="margin-top:3px"><span class="t s">Tiếp theo</span>
+          <span class="row" style="gap:3px"><span class="av" style="width:19px;height:19px;font-size:8px">B</span><span class="t xs">→</span><span class="av" style="width:19px;height:19px;font-size:8px">C</span><span class="t xs">→</span><span class="av" style="width:19px;height:19px;font-size:8px">A</span></span></div>
+
+        <div class="hr"></div>
+        <div class="lbl">Gần đây</div>
+        <div class="tl"><div class="dot ac"></div><div style="flex:1">
+          <div class="t">Cường mua 1 bình</div><div class="t xs">hôm qua 19:32</div></div></div>
+        <div class="tl"><div class="dot"></div><div style="flex:1">
+          <div class="t">An mua 1 bình <span class="pill">mua giúp Bình</span></div><div class="t xs">26/07</div></div></div>
+        <div class="tl"><div class="dot"></div><div style="flex:1">
+          <div class="t">An + Bình mua 1 bình</div><div class="t xs">20/07</div></div></div>
+        <div class="tl"><div class="dot"></div><div style="flex:1">
+          <div class="t">Cường mua 2 bình</div><div class="t xs">14/07</div></div></div>
+        <div class="tl"><div class="dot"></div><div style="flex:1">
+          <div class="t">Dung mua 1 bình</div><div class="t xs">09/07</div></div></div>
+        <div style="height:26px"></div>
+      </div>
+      <div class="fadeout"></div>
+      <div class="fab"><span class="ic">✓</span><span>Tôi vừa mua</span></div>
+      <div class="nav">
+        <div class="on"><i>🏠</i>Trang chủ</div><div><i>🕐</i>Lịch sử</div>
+        <div><i>👥</i>Thành viên</div><div><i>⚙️</i>Cài đặt</div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><b>FAB nổi, neo trên thanh tab</b> — luôn trong tầm ngón cái dù cuộn tới đâu. Nội dung cuộn phía dưới nó, có dải mờ để không bị cắt cụt.</li>
+      <li><b>Dạng viên thuốc, không phải nút tròn.</b> Icon "✓" hay "+" một mình quá mơ hồ cho hành động quan trọng nhất app — phải có chữ.</li>
+      <li>Đặt bên phải để thuận ngón cái tay phải, đồng thời tránh che tab giữa. Cách mép dưới đủ xa để không đụng vạch home của iPhone.</li>
+      <li>Nếu <b>là lượt của mình</b>: khối "Đến lượt" đổi màu, chữ thành "Tới lượt bạn", nút "Huých" biến mất.</li>
+      <li><b>Phòng chưa có lần mua nào:</b> khối "Đến lượt" hiện "An mua bình đầu tiên · theo thứ tự vòng đã đặt".</li>
+    </ul>
+  </div>
+
+  <!-- 08a -->
+  <div class="screen">
+    <h3><span class="num">08a</span>Sheet ghi nhận mua — mặc định</h3>
+    <div class="sub">Luồng 2 chạm: mọi thứ điền sẵn, chỉ cần bấm Xong. Chỉ còn 3 khối.</div>
+    <div class="phone">
+      <div class="bar dim" style="color:var(--faint)"><span>Phòng 305 B3</span></div>
+      <div class="body dim" style="padding:0">
+        <div style="flex:1"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="t b" style="font-size:15px">Ghi nhận mua nước</div>
+
+          <div class="lbl">Ai được tính lượt?</div>
+          <div class="row" style="gap:11px">
+            <div style="text-align:center"><div class="av big ac">A</div><div class="t xs" style="color:var(--accent);font-weight:700">Bạn</div></div>
+            <div style="text-align:center"><div class="av big">B</div><div class="t xs">Bình</div></div>
+            <div style="text-align:center"><div class="av big">C</div><div class="t xs">Cường</div></div>
+            <div style="text-align:center"><div class="av big">D</div><div class="t xs">Dung</div></div>
+          </div>
+          <div class="row sb"><span class="lbl">Số bình</span>
+            <span class="row"><span class="btn sm grey" style="width:26px">−</span><span class="t b" style="width:20px;text-align:center">1</span><span class="btn sm grey" style="width:26px">+</span></span></div>
+
+          <div class="box dash"><div class="row sb"><span class="t s">Tùy chọn khác</span><span class="t xs">lùi ngày · ảnh · ghi chú ▾</span></div></div>
+          <div class="btn">Xong</div>
+        </div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li>Bỏ hẳn khối 3 lựa chọn "Ghi thế nào?" — <b>chọn avatar đã nói hết</b>.</li>
+      <li>Chạm nhiều avatar = mua chung, lượt chia đều. Không cần giải thích thêm, chạm thử là thấy.</li>
+      <li>Nếu đã có bản ghi trong 3 giờ → chèn cảnh báo trùng: <i>Mua chung / Bình khác / Huỷ</i>.</li>
+    </ul>
+  </div>
+
+  <!-- 08b -->
+  <div class="screen">
+    <h3><span class="num">08b</span>Sheet — khi tính lượt cho người khác</h3>
+    <div class="sub">Chỉ một dòng chú thích đổi theo lựa chọn. Đây là thứ thay thế cho 3 radio cũ.</div>
+    <div class="phone">
+      <div class="bar dim" style="color:var(--faint)"><span>Phòng 305 B3</span></div>
+      <div class="body dim" style="padding:0">
+        <div style="flex:1"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="t b" style="font-size:15px">Ghi nhận mua nước</div>
+
+          <div class="lbl">Ai được tính lượt?</div>
+          <div class="row" style="gap:11px">
+            <div style="text-align:center"><div class="av big">A</div><div class="t xs">Bạn</div></div>
+            <div style="text-align:center"><div class="av big ac">B</div><div class="t xs" style="color:var(--accent);font-weight:700">Bình</div></div>
+            <div style="text-align:center"><div class="av big">C</div><div class="t xs">Cường</div></div>
+            <div style="text-align:center"><div class="av big">D</div><div class="t xs">Dung</div></div>
+          </div>
+          <div class="box" style="border-color:var(--accent);background:var(--accent-soft);padding:7px 9px">
+            <div class="t xs" style="color:var(--accent)">Coi như <b>Bình</b> đã mua lượt này. Bình sẽ được hỏi xác nhận.</div>
+          </div>
+
+          <div class="row sb"><span class="lbl">Số bình</span>
+            <span class="row"><span class="btn sm grey" style="width:26px">−</span><span class="t b" style="width:20px;text-align:center">1</span><span class="btn sm grey" style="width:26px">+</span></span></div>
+
+          <div class="box dash"><div class="row sb"><span class="t s">Tùy chọn khác</span><span class="t xs">lùi ngày · ảnh · ghi chú ▾</span></div></div>
+          <div class="btn">Xong</div>
+        </div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li>Dòng chú thích <b>bắt buộc phải có</b>: chỉ nhìn avatar được chọn thì không rõ nghĩa là "Bình mua" hay "tôi mua cho Bình". Một câu là đủ, ba radio là thừa.</li>
+      <li>"Người đi mua giúp" suy ra được từ <code>created_by</code> — không cần hỏi thêm ô nào.</li>
+      <li>Dòng cuối trấn an rằng ghi hộ không phải chuyện lén lút: người kia sẽ được hỏi lại.</li>
+    </ul>
+  </div>
+
+  <!-- 09 -->
+  <div class="screen">
+    <h3><span class="num">09</span>"Vì sao đến lượt X?"</h3>
+    <div class="sub">Màn hình giữ niềm tin. Thuật toán bù trừ chỉ được chấp nhận nếu nó giải thích được.</div>
+    <div class="phone">
+      <div class="bar dim" style="color:var(--faint)"><span>Phòng 305 B3</span></div>
+      <div class="body dim">
+        <div class="modal">
+          <div class="row sb"><span class="t b">Vì sao đến lượt Bình?</span><span class="t xs">✕</span></div>
+          <div class="lbl">6 bình gần đây</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="row"><span class="t xs" style="width:36px">An</span><span class="bar-g"><i style="width:66%"></i></span><span class="t xs" style="width:56px">2 · đúng phần</span></div>
+            <div class="row"><span class="t xs" style="width:36px">Bình</span><span class="bar-g"><i class="ac" style="width:33%"></i></span><span class="t xs" style="width:56px">1 · thiếu 1</span></div>
+            <div class="row"><span class="t xs" style="width:36px">Cường</span><span class="bar-g"><i style="width:100%"></i></span><span class="t xs" style="width:56px">3 · dư 1</span></div>
+          </div>
+          <div class="hr"></div>
+          <div class="t s">• Bình nợ 1 lượt vì bình #2 do <u>Cường mua hộ hôm 12/07</u>.</div>
+          <div class="t s">• Lần cuối Bình mua: <u>28/06</u>, 33 ngày trước.</div>
+          <div class="hr"></div>
+          <div class="row" style="gap:7px">
+            <div class="btn sm ghost" style="flex:1">Xem lịch sử</div>
+            <div class="btn sm grey" style="flex:1">Báo sai</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><b>Không bao giờ hiện số phân số</b> (−0.67). Luôn quy đổi: "thiếu 1 bình" / "đúng phần" / "dư 1".</li>
+      <li>Mọi lý do đều bấm được để nhảy tới bản ghi gốc.</li>
+    </ul>
+  </div>
+
+  <!-- 10 -->
+  <div class="screen">
+    <h3><span class="num">10</span>Lịch sử</h3>
+    <div class="sub">Sổ cái cho cả phòng cùng soi. Là "trọng tài" khi có tranh cãi.</div>
+    <div class="phone">
+      <div class="bar"><span>Lịch sử</span><span class="mut">⚙</span></div>
+      <div class="body">
+        <div class="row" style="gap:5px">
+          <span class="pill ac">Tất cả</span><span class="pill">An</span><span class="pill">Bình</span><span class="pill">Cường</span>
+        </div>
+        <div class="lbl">Tháng 7 · 2026</div>
+        <div class="tl"><div class="dot ac"></div><div style="flex:1">
+          <div class="row sb"><span class="t b">Cường · 1 bình</span><span class="pill w">chờ xác nhận</span></div>
+          <div class="t xs">Hôm qua 19:32 · An ghi hộ</div></div></div>
+        <div class="tl"><div class="dot"></div><div style="flex:1">
+          <div class="row sb"><span class="t b">An · 1 bình</span></div>
+          <div class="t xs">26/07 · mua hộ Bình → Bình nợ 1 lượt</div></div></div>
+        <div class="tl"><div class="dot"></div><div style="flex:1">
+          <div class="row sb"><span class="t b" style="text-decoration:line-through;color:var(--faint)">Bình · 2 bình</span><span class="pill">đã huỷ</span></div>
+          <div class="t xs">24/07 · An huỷ, ghi nhầm</div></div></div>
+        <div class="tl"><div class="dot"></div><div style="flex:1">
+          <div class="row sb"><span class="t b">An + Bình · 1 bình</span><span class="pill">mua chung</span></div>
+          <div class="t xs">20/07 · mỗi người 0,5 lượt</div></div></div>
+        <div style="flex:1"></div>
+        <div class="box dash"><div class="t xs" style="text-align:center">☑ Hiện cả bản ghi đã huỷ</div></div>
+      </div>
+      <div class="nav">
+        <div><i>🏠</i>Trang chủ</div><div class="on"><i>🕐</i>Lịch sử</div>
+        <div><i>👥</i>Thành viên</div><div><i>⚙️</i>Cài đặt</div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li>Bản ghi <b>huỷ vẫn nằm nguyên</b>, chỉ gạch ngang — không xoá dòng nào bao giờ.</li>
+      <li>Trạng thái: chờ xác nhận (viền đứt) · đã huỷ (gạch) · bị phản đối (đỏ).</li>
+    </ul>
+  </div>
+
+  <!-- 11 -->
+  <div class="screen">
+    <h3><span class="num">11</span>Thành viên</h3>
+    <div class="sub">Bảng cân bằng trực quan. Nhìn phát là biết ai đang gánh, ai đang né.</div>
+    <div class="phone">
+      <div class="bar"><span>Thành viên · 4</span><span class="mut">+</span></div>
+      <div class="body">
+        <div class="box">
+          <div class="row sb"><div class="row"><div class="av">A</div><span class="t b">An</span></div><span class="t xs">4 bình</span></div>
+          <div class="row" style="margin-top:6px"><span class="bar-g"><i style="width:80%"></i></span><span class="t xs" style="width:52px">đúng phần</span></div>
+        </div>
+        <div class="box" style="border-color:var(--accent)">
+          <div class="row sb"><div class="row"><div class="av ac">B</div><span class="t b">Bình</span></div><span class="pill ac">tới lượt</span></div>
+          <div class="row" style="margin-top:6px"><span class="bar-g"><i class="ac" style="width:40%"></i></span><span class="t xs" style="width:52px">thiếu 1</span></div>
+        </div>
+        <div class="box">
+          <div class="row sb"><div class="row"><div class="av">C</div><span class="t b">Cường</span></div><span class="pill">🏖 về quê</span></div>
+          <div class="row" style="margin-top:6px"><span class="bar-g"><i style="width:100%"></i></span><span class="t xs" style="width:52px">dư 1</span></div>
+        </div>
+        <div class="box">
+          <div class="row sb"><div class="row"><div class="av">D</div><span class="t b">Dung</span></div><span class="pill">mới 12/07</span></div>
+          <div class="row" style="margin-top:6px"><span class="bar-g"><i style="width:20%"></i></span><span class="t xs" style="width:52px">đúng phần</span></div>
+        </div>
+        <div class="box dash"><div class="row"><div class="av">?</div><div class="t s">Khách · không xếp lượt</div></div></div>
+        <div class="hr"></div>
+        <div class="lbl">Tổng kết</div>
+        <div class="row sb"><span class="t s">Tháng này</span><span class="t b">12 bình</span></div>
+        <div class="row sb"><span class="t s">Chăm nhất</span><span class="t b">🏆 Cường · 5 bình</span></div>
+        <div style="flex:1"></div>
+        <div class="t xs">Kéo ⠿ để đổi thứ tự vòng</div>
+      </div>
+      <div class="nav">
+        <div><i>🏠</i>Trang chủ</div><div><i>🕐</i>Lịch sử</div>
+        <div class="on"><i>👥</i>Thành viên</div><div><i>⚙️</i>Cài đặt</div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li>Thanh ngang = số bình đã mua, không phải điểm cân bằng. Dễ hiểu hơn nhiều.</li>
+      <li>Không có trang Thống kê riêng — 2 dòng tổng kết ở cuối là đủ.</li>
+      <li>Giọng điệu không phán xét: "thiếu 1 bình" thay vì "nợ 1 bình".</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ C. PHỤ ============ -->
+<h2 class="sec">C · Màn hình phụ</h2>
+<div class="grid">
+
+  <!-- 12 -->
+  <div class="screen">
+    <h3><span class="num">12</span>Cài đặt phòng</h3>
+    <div class="sub">Chỗ để mỗi phòng chỉnh luật chơi theo thói quen của mình.</div>
+    <div class="phone">
+      <div class="bar"><span>Cài đặt</span></div>
+      <div class="body">
+        <div class="lbl">Phòng</div>
+        <div class="row sb box f"><span class="t s">Tên phòng</span><span class="t">305 B3</span></div>
+        <div class="row sb box f"><span class="t s">Mã mời</span><span class="t b">K7M2QX 📋 ⬛</span></div>
+        <div class="row sb box f"><span class="t s">Gọi đơn vị là</span><span class="t">bình 20L</span></div>
+        <div class="lbl" style="margin-top:4px">Luật chơi</div>
+        <div class="row sb box f"><span class="t s">Tự xác nhận sau</span><span class="t">12 giờ</span></div>
+        <div class="row sb box f"><span class="t s">Sửa được trong</span><span class="t">15 phút</span></div>
+        <div class="row sb box f"><span class="t s">Cho sửa bản ghi người khác</span><span class="t">Tắt</span></div>
+        <div class="lbl" style="margin-top:4px">Thông báo</div>
+        <div class="row sb box f"><span class="t s">Báo khi tới lượt tôi</span><span class="t">Bật</span></div>
+        <div class="row sb box f"><span class="t s">Báo khi có người mua</span><span class="t">Bật</span></div>
+        <div class="row sb box f"><span class="t s">Giờ yên lặng</span><span class="t">22:00 – 07:00</span></div>
+        <div class="lbl" style="margin-top:4px">Nâng cao</div>
+        <div class="box dash"><div class="t s">🔄 Bắt đầu kỳ mới · chốt sổ, đưa cân bằng về 0</div></div>
+        <div class="box dash"><div class="t s">⏸ Tạm dừng phòng · tắt mọi thông báo</div></div>
+        <div class="box dash"><div class="t s">📄 Xuất CSV</div></div>
+        <div class="box dash"><div class="t s" style="color:#a33">🗑 Xoá phòng</div></div>
+      </div>
+      <div class="nav">
+        <div><i>🏠</i>Trang chủ</div><div><i>🕐</i>Lịch sử</div>
+        <div><i>👥</i>Thành viên</div><div class="on"><i>⚙️</i>Cài đặt</div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li>Xuất CSV là van xả áp: ai nghi ngờ thì tự tải về soi.</li>
+    </ul>
+  </div>
+
+  <!-- 13 -->
+  <div class="screen">
+    <h3><span class="num">13</span>Bố cục desktop</h3>
+    <div class="sub">Cùng một codebase Mantine. Chỉ đổi vị trí điều hướng và cho 2 cột.</div>
+    <div class="phone" style="max-width:none;min-height:330px;border-radius:10px">
+      <div class="bar"><span>💧 Tới Lượt · Phòng 305 B3 ▾</span><span class="mut">🔔 &nbsp; A</span></div>
+      <div style="display:flex;flex:1">
+        <div style="width:96px;border-right:1px solid var(--line);background:var(--fill);padding:9px;display:flex;flex-direction:column;gap:5px">
+          <div class="t xs" style="color:var(--accent);font-weight:700">🏠 Trang chủ</div>
+          <div class="t xs">🕐 Lịch sử</div>
+          <div class="t xs">👥 Thành viên</div>
+          <div class="t xs">⚙️ Cài đặt</div>
+        </div>
+        <div style="flex:1;padding:11px;display:flex;gap:11px">
+          <div style="flex:1.15;display:flex;flex-direction:column;gap:8px">
+            <div class="hero">
+              <div class="row"><div class="av big ac">B</div><div><div class="t b">Tới lượt Bình</div><div class="t s">thiếu 1 bình · Vì sao?</div></div></div>
+            </div>
+            <div class="btn">✓ Tôi vừa mua nước</div>
+            <div class="box f"><div class="t xs">Tiếp theo: Bình → Cường → An</div></div>
+            <div class="lbl" style="margin-top:2px">Cân bằng</div>
+            <div class="row"><span class="t xs" style="width:32px">An</span><span class="bar-g"><i style="width:80%"></i></span></div>
+            <div class="row"><span class="t xs" style="width:32px">Bình</span><span class="bar-g"><i class="ac" style="width:40%"></i></span></div>
+            <div class="row"><span class="t xs" style="width:32px">Cường</span><span class="bar-g"><i style="width:100%"></i></span></div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+            <div class="lbl">Gần đây</div>
+            <div class="box"><div class="t xs">Cường · 1 bình · hôm qua</div></div>
+            <div class="box"><div class="t xs">An · 1 bình · 26/07 · mua hộ Bình</div></div>
+            <div class="box"><div class="t xs">An+Bình · 1 bình · 20/07</div></div>
+            <div class="box" style="opacity:.5"><div class="t xs" style="text-decoration:line-through">Bình · 2 bình · 24/07</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li>Mobile: thanh dưới 4 mục. Desktop: <code>AppShell.Navbar</code> trái + 2 cột.</li>
+      <li>Desktop có chỗ nên đẩy luôn bảng cân bằng lên trang chủ, mobile thì để trong tab Thành viên.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="callout">
+  <h4>Luồng điều hướng sau đăng nhập</h4>
+  <ul>
+    <li><b>0 phòng</b> → màn <b>02 Bắt đầu</b> → nhánh tạo (03 → 04 → 05) hoặc nhánh tham gia (nhập mã → 06 nhận tên) → Trang chủ.</li>
+    <li><b>1 phòng</b> → thẳng Trang chủ. Không hỏi gì thêm.</li>
+    <li><b>Nhiều phòng</b> → danh sách phòng <span class="chip p1">P1</span>. Trước khi có màn đó, mở phòng dùng gần nhất và cho đổi qua dropdown trên header.</li>
+    <li><b>Mở từ link mời</b> (<code>/j/K7M2QX</code>) → bỏ qua màn 02, vào thẳng <b>06 nhận tên</b> sau khi đăng nhập.</li>
+    <li><b>4 tab chính:</b> Trang chủ · Lịch sử · Thành viên · Cài đặt. Không hơn.</li>
+    <li><b>Ba màn quyết định app sống hay chết:</b> 07 (trang chủ) · 08 (sheet ghi nhận 2 chạm) · 09 (Vì sao đến lượt X).</li>
+  </ul>
+</div>
+
+</div>
+</body>
+</html>
