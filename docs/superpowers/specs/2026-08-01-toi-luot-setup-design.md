@@ -1,9 +1,9 @@
 # Thiết kế setup — Tới Lượt
 
 **Ngày:** 01/08/2026
-**Đặc tả sản phẩm:** [`docs/dactaappnuoc.md`](../../dactaappnuoc.md)
+**Đặc tả sản phẩm:** [`docs/spec.md`](../../spec.md)
 
-Tài liệu này chỉ ghi các quyết định **kỹ thuật** không nằm trong đặc tả sản phẩm. Mọi thứ về nghiệp vụ — thuật toán, edge case, màn hình, mô hình dữ liệu — đọc ở `dactaappnuoc.md`.
+Tài liệu này chỉ ghi các quyết định **kỹ thuật** không nằm trong đặc tả sản phẩm. Mọi thứ về nghiệp vụ — thuật toán, edge case, màn hình, mô hình dữ liệu — đọc ở `spec.md`.
 
 ## Công cụ
 
@@ -38,7 +38,7 @@ frontend/              Vite + React + TS + Mantine.
                        build.outDir trỏ sang ../backend/pb_public.
 
 docs/
-  dactaappnuoc.md      Đặc tả sản phẩm.
+  spec.md              Đặc tả sản phẩm.
   sim_rotation.py      Bản mô phỏng Python gốc — bản đối chiếu khi nghi test Go sai.
 ```
 

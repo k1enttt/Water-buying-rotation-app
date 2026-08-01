@@ -1,6 +1,6 @@
 # Tới Lượt
 
-App quản lý lượt mua nước cho nhóm ở chung. Đặc tả sản phẩm: `docs/dactaappnuoc.md` — đọc §4 trước khi động vào bất cứ thứ gì liên quan tới sổ cái.
+App quản lý lượt mua nước cho nhóm ở chung. Đặc tả sản phẩm: `docs/spec.md` — đọc §4 trước khi động vào bất cứ thứ gì liên quan tới sổ cái.
 
 Toàn bộ thuật toán chia lượt nằm trong `backend/internal/ledger`, thuần Go và không chạm database. Sửa logic lượt thì sửa ở đó và bổ sung test, đừng nhét vào hook.
 

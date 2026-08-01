@@ -18,6 +18,7 @@ import { ClaimPage, CreateRoomPage, StartPage } from './onboarding'
 import { pb, useAuthUser } from './pocketbase'
 import { useRooms } from './queries'
 import { Shell } from './Shell'
+import { rememberedRoom } from './lastRoom'
 
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
@@ -60,14 +61,22 @@ function RequireAuth() {
 }
 
 // RoomResolver quyết định đi đâu sau khi đăng nhập: chưa có phòng nào thì vào
-// màn bắt đầu, có rồi thì mở phòng dùng gần nhất (danh sách đã sắp theo -updated).
+// màn bắt đầu, có rồi thì mở lại phòng mình mở gần nhất.
+//
+// Trước đây lấy rooms[0] theo `-updated`, nhưng đó là lúc BẢN GHI PHÒNG bị sửa
+// lần cuối — ai đó đổi tên phòng là phòng đó nhảy lên đầu danh sách của mọi
+// thành viên, kể cả người cả tuần nay chỉ dùng phòng khác. Mốc đúng phải theo
+// từng máy, nên nó nằm ở localStorage chứ không ở server.
 function RoomResolver() {
   const { data: rooms, isPending } = useRooms()
   const location = useLocation()
   if (isPending) return <Loading />
   // Chuyển tiếp lý do bị đá về đây, để màn bắt đầu giải thích được.
   if (!rooms?.length) return <Navigate to="/start" replace state={location.state} />
-  return <Navigate to={`/r/${rooms[0].id}`} replace />
+  // Đối chiếu lại với danh sách: mốc đã nhớ có thể trỏ vào phòng mình đã rời.
+  const last = rememberedRoom()
+  const target = rooms.find((r) => r.id === last) ?? rooms[0]
+  return <Navigate to={`/r/${target.id}`} replace />
 }
 
 createRoot(document.getElementById('root')!).render(

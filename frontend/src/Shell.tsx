@@ -6,9 +6,11 @@ import {
   IconUsers,
   type Icon,
 } from '@tabler/icons-react'
+import { useEffect } from 'react'
 import { NavLink, Navigate, Outlet, useLocation, useParams } from 'react-router'
 
 import { InboxBell } from './Inbox'
+import { rememberRoom } from './lastRoom'
 import { useRoom } from './queries'
 
 type NavItem = { to: string; label: string; icon: Icon }
@@ -28,6 +30,14 @@ export function Shell() {
   const { pathname } = useLocation()
   const { roomId = '' } = useParams()
   const { data: room, isError } = useRoom(roomId)
+
+  // Ghi lại phòng đang mở, để lần sau vào "/" biết mở lại đúng phòng này.
+  //
+  // Chỉ ghi khi phòng đã nạp được: id sai hoặc phòng mình không có quyền vào thì
+  // nhớ lại là tự đặt bẫy cho lần mở app sau.
+  useEffect(() => {
+    if (room?.id) rememberRoom(room.id)
+  }, [room?.id])
 
   const nav: NavItem[] = NAV_ITEMS.map((item) => ({
     ...item,

@@ -4,7 +4,7 @@ App quản lý lượt mua nước cho nhóm ở chung. Trả lời hai câu h�
 
 Thay vì giữ một con trỏ "đang chỉ vào ai", app duy trì một sổ cái lượt chỉ ghi thêm. Mỗi lần mua sinh hai loại bút toán — người mua được cộng, những người đang uống bị trừ phần của mình — nên mua hộ, vắng mặt, thành viên mới hay ghi nhầm đều tự cân bằng lại mà không ai phải chỉnh tay.
 
-Đặc tả đầy đủ: [`docs/dactaappnuoc.md`](docs/dactaappnuoc.md).
+Đặc tả đầy đủ: [`docs/spec.md`](docs/spec.md).
 
 ## Tech stack
 

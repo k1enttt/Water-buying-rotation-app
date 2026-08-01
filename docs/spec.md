@@ -599,7 +599,27 @@ Component Mantine: `SegmentedControl`, `Card` + `ThemeIcon`, `Button size="xl"`,
 
 #### 3. Lịch sử
 
-`Timeline` nhóm theo tháng. Mỗi mục: avatar, tên, số bình, ngày, huy hiệu trạng thái (`pending` = viền nét đứt, `void` = gạch ngang mờ, `disputed` = màu đỏ). Vuốt sang trái → Sửa / Hủy / Phản đối. Có `Select` lọc theo người và `Switch` "hiện cả bản ghi đã hủy".
+`Timeline` nhóm theo tháng. Mỗi dòng: tên người được ghi công, số bình, thời điểm, và ai ghi hộ nếu người ghi khác người được tính lượt.
+
+Trạng thái nói bằng chữ chứ không bằng kiểu viền — viền nét đứt không ai đoán ra nghĩa:
+
+| Trạng thái | Dòng hiện thế nào |
+|---|---|
+| `pending` | Huy hiệu "chờ xác nhận" |
+| `disputed` | Huy hiệu đỏ "bị phản đối", kèm dòng "đang treo, chờ admin xem" |
+| `void` | Gạch ngang mờ, kèm lý do hủy |
+
+Hành động nằm trong menu **⋯** ở cuối dòng, không phải cử chỉ vuốt — vuốt là thao tác ẩn, người dùng không biết nó tồn tại thì cũng như không có:
+
+| Mục | Ai thấy |
+|---|---|
+| **Có gì đó không đúng** | Mọi thành viên, trên bản ghi chưa bị phản đối |
+| **Giữ nguyên bản ghi** | Chỉ admin, và chỉ trên bản ghi đang bị phản đối (§7.4) |
+| **Hủy bản ghi** | Mọi thành viên; server quyết cho phép hay không theo E19 |
+
+**Không có mục "Sửa"** — E19 đã chốt cơ chế là hủy bản ghi cũ rồi ghi bản mới, không sửa đè.
+
+Có `Chip.Group` lọc theo người và `Switch` "hiện cả bản ghi đã hủy". Cùng một dòng này dùng lại ở khối "Gần đây" của Trang chủ: ghi nhầm hay được phát hiện ngay lúc vừa bấm, lúc đó người dùng đang ở Trang chủ chứ không phải màn Lịch sử.
 
 #### 4. Thành viên
 

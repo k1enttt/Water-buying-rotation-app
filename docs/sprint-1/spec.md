@@ -1,6 +1,6 @@
 > **BẢN ĐÓNG BĂNG — SPRINT 1.** Chốt ngày 01/08/2026 từ commit `d00861e`.
 > Đây là ảnh chụp để đối chiếu scope. Đặc tả sống nằm ở
-> [`docs/dactaappnuoc.md`](../dactaappnuoc.md).
+> [`docs/spec.md`](../spec.md).
 >
 > **Đã sửa đổi có chủ đích — 01/08/2026:** kéo *hộp thư trong app* và *Web Push
 > cho `nudge`* từ v1.1 vào MVP, thêm collection `notifications`. Nút "Huých"
@@ -12,7 +12,12 @@
 > hết nước, kho bình dự trữ và bộ đếm vỏ bình. Cả năm thứ đó **đã bỏ khỏi sản
 > phẩm** — xem dòng "Đã bỏ hẳn khỏi sản phẩm" trong `mockup.html` cùng thư mục.
 > Không xóa khỏi bản đóng băng vì xóa là làm hỏng ảnh chụp; tra schema thì đọc
-> `docs/dactaappnuoc.md`.
+> `docs/spec.md`.
+>
+> **Sửa link — 01/08/2026:** đặc tả sống đổi tên từ `dactaappnuoc.md` sang
+> `spec.md` cho đúng quy tắc đặt tên của repo (tên file phải tiếng Anh). Chỉ hai
+> đường dẫn trong khối này đổi theo; phần thân không đụng tới. Link chết thì bản
+> đóng băng mất luôn tác dụng tra cứu.
 >
 > Ghi lại ở đây thay vì sửa lặng lẽ, vì mục đích của bản đóng băng là để scope
 > không trôi mà không ai biết. Mọi sửa đổi sau này cũng phải để lại một dòng như
