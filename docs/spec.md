@@ -339,7 +339,6 @@ Vì sao không treo bằng bút toán đảo: khi admin quyết **Hủy**, luồ
 users (auth)
   └─< memberships >─ rooms
                        ├─< purchases ─< turn_ledger
-                       ├─< invites
                        ├─< notifications
                        └─< activity_log
 ```
@@ -382,7 +381,6 @@ users (auth)
 | `purchase_count` | number | Cache số lần mua, dùng cho màn hình "Vì sao?" |
 | `last_purchased_at` | date | Cache, dùng cho tiêu chí phá hòa thứ 2 |
 | `joined_at` / `left_at` | date | |
-| `claim_token` | text | Token dùng một lần để nhận thành viên ảo |
 
 > Ba trường `balance_units`, `purchase_count`, `last_purchased_at` là **bản sao để đọc nhanh**. Nguồn sự thật luôn là `turn_ledger`. Có một job kiểm tra định kỳ đối chiếu cache với sổ cái (§9.3).
 
@@ -416,15 +414,6 @@ users (auth)
 | `occurred_at` | date | |
 
 **Bất biến kiểm tra được:** `SUM(delta_units) GROUP BY room` phải luôn = 0.
-
-#### `invites`
-
-| Field | Type |
-|---|---|
-| `room` | relation → rooms |
-| `code` | text, unique |
-| `expires_at` | date |
-| `max_uses` / `used_count` | number |
 
 #### `notifications`
 

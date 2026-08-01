@@ -35,6 +35,11 @@
 > Kéo theo: bỏ collection `absences`, trường `purchases.photo`, khóa
 > `duplicateWindowHours`, và trạng thái phòng `paused`.
 >
+> Bỏ cùng lượt hai thứ chưa từng được dùng: collection `invites` (mã mời đọc
+> thẳng từ `rooms.code`) và `memberships.claim_token` (nhận thành viên ảo đi bằng
+> id). `invites` đáng bỏ hơn cả vì nó đang mở quyền ghi cho mọi thành viên phòng
+> vào một bảng không ai đọc.
+>
 > **Vẫn thuộc sprint 1, còn dở:** kéo thả sắp thứ tự vòng (E17) — hiện là hai
 > nút ↑↓.
 >
