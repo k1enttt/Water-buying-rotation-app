@@ -1,0 +1,14 @@
+# Backend
+backend/pb_data/
+backend/pb_public/
+backend/toiluot
+
+# Frontend
+node_modules/
+frontend/dist/
+*.log
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
