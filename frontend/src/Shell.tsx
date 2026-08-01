@@ -11,6 +11,7 @@ import { NavLink, Navigate, Outlet, useLocation, useParams } from 'react-router'
 
 import { InboxBell } from './Inbox'
 import { rememberRoom } from './lastRoom'
+import { syncPush } from './push'
 import { useRoom } from './queries'
 
 type NavItem = { to: string; label: string; icon: Icon }
@@ -38,6 +39,12 @@ export function Shell() {
   useEffect(() => {
     if (room?.id) rememberRoom(room.id)
   }, [room?.id])
+
+  // Đối chiếu đăng ký push với quyền hiện có. Đặt ở Shell vì đây là nơi đầu tiên
+  // chắc chắn đã đăng nhập — /api/push/subscribe cần token.
+  useEffect(() => {
+    void syncPush()
+  }, [])
 
   const nav: NavItem[] = NAV_ITEMS.map((item) => ({
     ...item,

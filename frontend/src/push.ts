@@ -30,6 +30,23 @@ export function canAskForPush(): boolean {
   return pushSupported() && !alreadyAsked() && Notification.permission === 'default'
 }
 
+/**
+ * syncPush đăng ký lại khi quyền đã có mà server chưa chắc biết máy này.
+ *
+ * Quyền và đăng ký là hai thứ khác nhau, và chỉ có nút bấm trong app mới tạo ra
+ * đăng ký. Cấp quyền từ Cài đặt điện thoại, hoặc để trình duyệt xoay vòng
+ * subscription, hoặc bị server dọn vì endpoint trả 410 — cả ba đều để lại máy ở
+ * trạng thái `granted` mà server rỗng, và không còn nút nào để bấm vì màn Cài
+ * đặt thấy `granted` là ẩn nút đi.
+ *
+ * Gọi mỗi lần mở app cho gọn: đã cấp quyền thì requestPermission() trả về ngay
+ * không hiện hộp thoại, getSubscription() trả lại cái sẵn có, và server dedupe
+ * theo endpoint. Chạy thừa không hại gì.
+ */
+export async function syncPush() {
+  if (pushSupported() && Notification.permission === 'granted') await enablePush()
+}
+
 /** enablePush xin quyền rồi đăng ký thiết bị này với server. */
 export async function enablePush(): Promise<boolean> {
   markAsked()
