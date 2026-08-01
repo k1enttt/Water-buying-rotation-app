@@ -234,6 +234,7 @@ Không bao giờ hiển thị con số `−0.67` cho người dùng thường. Q
 - Là **người mua hộ**, tôi ghi rõ mình mua thay ai và lượt được tính cho ai.
 - Là **thành viên**, tôi xem lịch sử để biết ai đã mua bình nào, ngày nào.
 - Là **thành viên**, tôi bấm "Vì sao đến lượt tôi?" và hiểu được lời giải thích.
+- Là **thành viên**, tôi "huých nhẹ" người tới lượt và **họ nhận được thông báo thật** — trong app và trên điện thoại — chứ không phải tôi tự đi dán tin nhắn vào nhóm chat.
 
 ### P1 — cần cho trải nghiệm tốt
 
@@ -242,7 +243,6 @@ Không bao giờ hiển thị con số `−0.67` cho người dùng thường. Q
 - Là **thành viên**, tôi sửa hoặc hủy bản ghi sai.
 - Là **admin**, tôi điều chỉnh lượt thủ công khi có tình huống ngoài dự kiến.
 - Là **thành viên**, tôi thấy thống kê ai mua bao nhiêu bình trong tháng.
-- Là **thành viên**, tôi "huých nhẹ" người tới lượt một cách vui vẻ thay vì nhắn tin gắt.
 
 ### P2 — làm sau
 
@@ -332,9 +332,9 @@ Bước 6 là chi tiết quan trọng: nó giữ nguyên lịch sử đã ghi h�
 users (auth)
   └─< memberships >─ rooms
                        ├─< purchases ─< turn_ledger
-                       ├─< water_state (1-1)
                        ├─< absences
                        ├─< invites
+                       ├─< notifications
                        └─< activity_log
 ```
 
@@ -440,6 +440,22 @@ users (auth)
 | `code` | text, unique |
 | `expires_at` | date |
 | `max_uses` / `used_count` | number |
+
+#### `notifications`
+
+Hộp thư trong app. Mọi thông báo đều vào đây trước, push chỉ là cách đánh thức người dùng ở ngoài app (§11.2).
+
+| Field | Type | Ghi chú |
+|---|---|---|
+| `room` | relation → rooms, cascade delete | |
+| `recipient` | relation → memberships | Người nhận |
+| `actor` | relation → memberships, nullable | Người gây ra, để hiện "An huých bạn" |
+| `type` | select | Các loại ở §11.1 |
+| `title` / `body` | text | Nội dung đã dựng sẵn ở backend, client chỉ hiển thị |
+| `read_at` | date, nullable | Rỗng = chưa đọc |
+| `deliver_after` | date, nullable | Khác rỗng = đang bị hoãn vì giờ yên lặng |
+
+Client **không được tự tạo** thông báo — `createRule = null`, chỉ hook và route backend ghi. Người nhận chỉ được cập nhật `read_at` của chính mình.
 
 #### `activity_log`
 
@@ -654,14 +670,18 @@ Tên phòng, mã mời (`CopyButton` + QR), nhãn đơn vị ("bình 20L"), th�
 | `needs_confirm` | Người được tính lượt (nếu người khác ghi hộ) | "An ghi nhận bạn đã mua 1 bình. Đúng không?" |
 | `overdue` | Người tới lượt | "Phòng hết nước từ hôm qua rồi 😅" |
 | `predicted` | Người tới lượt | "Bình nước sắp hết, tầm mai. Chuẩn bị nhé." |
-| `nudge` | Người tới lượt | "An huých bạn một cái 👋" |
+| `nudge` | Người tới lượt | "An huých bạn một cái 👋" — vào hộp thư và đẩy push, **không** phải mở khay chia sẻ để người gửi tự dán vào nhóm chat |
 | `dispute` | Admin | "Có bản ghi bị phản đối, cần bạn xem." |
 
 ### 11.2 Kênh gửi
 
 1. **Web Push** (VAPID) — kênh chính. Backend dùng `webpush-go` trong hook.
 2. **Hộp thư trong app** — luôn có, kể cả khi người dùng từ chối quyền push.
-3. **Sao chép ra nhóm chat** — nút tạo sẵn đoạn văn bản gọn để dán vào Zalo/Messenger. Đây là đường lui quan trọng cho các thành viên chưa cài app.
+3. **Sao chép ra nhóm chat** — nút tạo sẵn đoạn văn bản gọn để dán vào Zalo/Messenger.
+
+Kênh 1 và 2 đi cùng nhau: mọi thông báo **luôn** vào hộp thư, còn push chỉ là cách đánh thức người dùng khi họ không mở app. Từ chối quyền push thì vẫn thấy đủ trong hộp thư, không mất thông tin nào.
+
+Kênh 3 **không phải** cách gửi thông báo — nó là đường lui cho những người chưa cài app, và chỉ dùng khi người nhận không có tài khoản trong hệ thống.
 
 ### 11.3 Lưu ý về nền tảng
 
@@ -725,13 +745,13 @@ Tên phòng, mã mời (`CopyButton` + QR), nhãn đơn vị ("bình 20L"), th�
 - Xác thực bằng Google, tạo phòng, mã mời, thành viên ảo + claim
 - Sổ cái lượt + thuật toán bù trừ + hàng chờ + màn hình "Vì sao?"
 - Trang chủ, ghi nhận mua (gồm E1/E2/E3), lịch sử, danh sách thành viên
-- Trạng thái nước 3 mức
 - PWA cài được, hoạt động offline ở mức đọc
-- Chưa có: push, thống kê, kho dự trữ
+- **Hộp thư trong app + Web Push cho `nudge`**, kèm giờ yên lặng
+- Chưa có: thống kê, kho dự trữ
 
 ### v1.1 — thêm 2 tuần
 
-- Web Push đầy đủ + giờ yên lặng + huých nhẹ
+- Các loại thông báo còn lại (`turn_assigned`, `purchase_recorded`, `needs_confirm`, `overdue`, `dispute`)
 - Đặt lịch vắng mặt (E8/E10)
 - Sửa / hủy / phản đối (E19/E20/E22)
 - Hàng đợi ghi offline
