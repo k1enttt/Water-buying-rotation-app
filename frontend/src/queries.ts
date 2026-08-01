@@ -63,7 +63,7 @@ export function useRecentPurchases(roomId: string) {
       pb.collection('purchases').getList<Purchase>(1, 20, {
         filter: pb.filter('room = {:room} && status != "void"', { room: roomId }),
         sort: '-occurred_at',
-        expand: 'credited_to',
+        expand: 'credited_to,created_by',
       }),
   })
 }
@@ -122,8 +122,16 @@ export function useVoidPurchase(roomId: string) {
     // Không xoá bản ghi: đổi trạng thái, hook backend lo phần bút toán nghịch đảo.
     // Quyền hủy do server quyết (người tạo trong cửa sổ sửa, hoặc admin) — không
     // chép lại luật đó sang đây, cứ để server từ chối rồi hiện lỗi.
+    // Xin expand ngay trong lời gọi: bản ghi trả về được hiển thị lại một nhịp
+    // với dấu gạch ngang, không có expand thì mất tên người mua thành "Ai đó".
     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
-      pb.collection('purchases').update<Purchase>(id, { status: 'void', void_reason: reason }),
+      pb
+        .collection('purchases')
+        .update<Purchase>(
+          id,
+          { status: 'void', void_reason: reason },
+          { expand: 'credited_to,created_by' },
+        ),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.room(roomId) }),
   })
 }

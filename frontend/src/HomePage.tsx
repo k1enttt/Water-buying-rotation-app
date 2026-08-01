@@ -19,8 +19,9 @@ import { useParams } from 'react-router'
 import { RecordPurchaseSheet } from './RecordPurchaseSheet'
 import { TAB_BAR_HEIGHT } from './Shell'
 import { WhyModal } from './WhyModal'
-import { formatWhen, shortfallPhrase } from './format'
-import { useAuthUser, type Purchase } from './pocketbase'
+import { shortfallPhrase } from './format'
+import { useAuthUser } from './pocketbase'
+import { PurchaseRow, VoidModal, mergeJustVoided, useVoidFlow } from './purchases'
 import { useMemberships, useNextBuyer, useRecentPurchases, useRoom } from './queries'
 
 export function HomePage() {
@@ -28,6 +29,7 @@ export function HomePage() {
   const user = useAuthUser()
   const [sheetOpen, setSheetOpen] = useState(false)
   const [whyOpen, setWhyOpen] = useState(false)
+  const voidFlow = useVoidFlow()
   const isDesktop = useMediaQuery('(min-width: 48em)')
 
   const { data: room } = useRoom(roomId)
@@ -37,7 +39,7 @@ export function HomePage() {
 
   const bottleLabel = room?.settings?.bottleLabel || 'bình'
   const myMembership = memberships?.find((m) => m.user === user?.id)
-  const nameOf = new Map(memberships?.map((m) => [m.id, m.display_name]))
+  const recent = mergeJustVoided(purchases?.items ?? [], voidFlow.justVoided)
 
   return (
     <>
@@ -80,15 +82,17 @@ export function HomePage() {
         <Text size="xs" tt="uppercase" c="dimmed" fw={700} mt="xs">
           Gần đây
         </Text>
-        {purchases?.items.length ? (
+        {recent.length ? (
           <Timeline bulletSize={10} lineWidth={1}>
-            {purchases.items.map((p) => (
+            {recent.map((p) => (
               <Timeline.Item key={p.id}>
-                <Text size="sm">{describePurchase(p, nameOf, bottleLabel)}</Text>
-                <Text size="xs" c="dimmed">
-                  {formatWhen(p.occurred_at)}
-                  {p.status === 'pending' && ' · chờ xác nhận'}
-                </Text>
+                {/* Cùng một dòng với màn Lịch sử, kèm menu hủy: ghi nhầm hay được
+                    phát hiện ngay tại đây chứ không phải sau khi đổi tab. */}
+                <PurchaseRow
+                  purchase={p}
+                  bottleLabel={bottleLabel}
+                  onVoid={() => voidFlow.open(p)}
+                />
               </Timeline.Item>
             ))}
           </Timeline>
@@ -141,6 +145,13 @@ export function HomePage() {
         onClose={() => setWhyOpen(false)}
         data={next}
         bottleLabel={bottleLabel}
+      />
+
+      <VoidModal
+        roomId={roomId}
+        purchase={voidFlow.target}
+        onClose={voidFlow.close}
+        onVoided={voidFlow.onVoided}
       />
     </>
   )
@@ -200,10 +211,4 @@ function TurnCard({
       </Group>
     </Card>
   )
-}
-
-function describePurchase(p: Purchase, nameOf: Map<string, string>, bottleLabel: string): string {
-  const names = (p.expand?.credited_to ?? []).map((m) => m.display_name)
-  const who = names.length ? names.join(' + ') : (nameOf.get(p.credited_to[0]) ?? 'Ai đó')
-  return `${who} mua ${p.quantity} ${bottleLabel}`
 }
