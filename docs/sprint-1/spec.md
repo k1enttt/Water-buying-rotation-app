@@ -7,6 +7,13 @@
 > trước đây chỉ mở khay chia sẻ để người gửi tự dán tin nhắn vào nhóm chat; nay
 > phải gửi thông báo thật tới người bị huých.
 >
+> **Đã lạc hậu, cố ý không sửa — 01/08/2026:** phần thân dưới đây vẫn mô tả
+> `water_state`, `purchases.is_stock`, `purchases.on_behalf_mode`, dự đoán ngày
+> hết nước, kho bình dự trữ và bộ đếm vỏ bình. Cả năm thứ đó **đã bỏ khỏi sản
+> phẩm** — xem dòng "Đã bỏ hẳn khỏi sản phẩm" trong `mockup.html` cùng thư mục.
+> Không xóa khỏi bản đóng băng vì xóa là làm hỏng ảnh chụp; tra schema thì đọc
+> `docs/dactaappnuoc.md`.
+>
 > Ghi lại ở đây thay vì sửa lặng lẽ, vì mục đích của bản đóng băng là để scope
 > không trôi mà không ai biết. Mọi sửa đổi sau này cũng phải để lại một dòng như
 > dòng này.

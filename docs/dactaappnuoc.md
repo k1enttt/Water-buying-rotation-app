@@ -26,7 +26,7 @@ Nhóm sinh viên ở chung dùng chung bình nước 20L. Việc mua nước đ�
 | M1 | Trả lời trong 1 giây câu hỏi "đến lượt ai?" | Thời gian mở app → thấy câu trả lời < 2s |
 | M2 | Ghi nhận 1 lần mua trong ≤ 2 chạm | Số chạm từ màn hình chính |
 | M3 | Không ai phải tranh cãi về tính công bằng | Chênh lệch số bình đã mua giữa các thành viên ≤ 1 |
-| M4 | Không bao giờ hết nước quá 12 giờ | Thời gian trung bình từ lúc báo "hết" đến lúc có bình mới |
+| M4 | Người tới lượt biết mình tới lượt | Thời gian từ lúc lượt chuyển sang một người đến lúc họ mở app |
 | M5 | Dùng được ngay cả khi chỉ 1 người trong phòng cài app | Phòng hoạt động với ≥ 1 tài khoản thật |
 
 ### 1.3 Ngoài phạm vi v1
@@ -177,7 +177,7 @@ Không bao giờ hiển thị con số `−0.67` cho người dùng thường. Q
 | E3 | **Mua hộ kiểu tặng** — Cường mua và tuyên bố "khỏi trả" | Ghi như E1, rồi Cường bấm **"Tặng lượt cho Bình"** → sinh bút toán điều chỉnh `Cường −1, Bình +1`, có ghi lý do trong lịch sử |
 | E4 | **Mua chung 2+ người** | `credited_to` là danh sách → mỗi người nhận `qty/số người` lượt |
 | E5 | **Mua nhiều bình một lần** | `quantity = n`. Đóng góp và nghĩa vụ đều nhân n |
-| E6 | **Mua dự trữ** (bình chưa hết đã mua sẵn) | Lượt được ghi nhận **ngay lúc mua**. Bình vào kho `stock`, khi bình đang dùng hết thì tự lấy từ kho, không sinh lượt mới |
+| E6 | **Mua sớm** (bình chưa hết đã mua sẵn) | Lượt ghi nhận **ngay lúc mua**, không cần chờ bình cũ hết. App không đếm bình trong nhà nên không phân biệt "mua để dùng ngay" với "mua để dành" |
 | E7 | **Nhiều loại nước** (bình 20L + thùng lavie nhỏ) | v1: chỉ 1 loại. v2: mỗi loại có `weight` riêng (bình 20L = 1.0 lượt, thùng nhỏ = 0.3 lượt) |
 
 ### 5.2 Nhóm: vắng mặt & thành viên
@@ -188,11 +188,11 @@ Không bao giờ hiển thị con số `−0.67` cho người dùng thường. Q
 | E9 | **Có mặt nhưng không đi mua được** (ốm, thi cử, gãy chân) | *Không có trạng thái riêng.* Người đó cứ để `active`, hệ thống vẫn xếp lượt, và họ dùng E2 để nhờ người khác khiêng giùm — lượt vẫn tính cho họ. Đánh dấu `unavailable` trong trường hợp này sẽ cho họ uống nước không phải đóng góp |
 | E10 | **Đặt lịch vắng trước** | Bản ghi `absence` có `from`/`to`. Hệ thống tự chuyển trạng thái theo ngày, không cần nhớ bật/tắt |
 | E11 | **Thành viên mới vào giữa chừng** | Điểm cân bằng khởi tạo = 0, chỉ chịu nghĩa vụ từ các bình mua **sau khi** vào. Chèn cuối `rotation_order` |
-| E12 | **Thành viên rời phòng khi đang nợ lượt** | Admin chọn 1 trong 3: (a) **Xóa nợ** — phần thiếu chia đều cho người ở lại; (b) **Giữ nguyên** — nếu bạn ấy hứa mua bù trước khi đi; (c) **Chuyển nợ cho người thay thế**. Mọi lựa chọn đều sinh bút toán điều chỉnh có ghi lý do |
+| E12 | **Thành viên rời phòng khi đang nợ lượt** | Rời phòng **không đụng vào sổ cái**: phần thiếu ở nguyên đó, lịch sử ở nguyên đó, không ai mất dữ liệu. Hộp thoại xác nhận phải nói thẳng ba điều — sẽ không xem được phòng nữa trừ khi được mời lại; lịch sử ở lại phòng; và nếu đang thiếu thì nói rõ thiếu bao nhiêu. Người cuối cùng rời thì phòng được đóng lại.<br>Ba lựa chọn xử lý nợ (xóa / giữ / chuyển cho người thay) là việc của admin **sau đó**, bằng điều chỉnh lượt thủ công — không nhét vào luồng rời phòng, vì người đang muốn đi không nên bị chặn lại chờ admin quyết |
 | E13 | **Thành viên chưa cài app** (thành viên ảo) | Admin tạo chỉ với tên. Sau này người đó cài app, quét mã mời và **"Nhận là tôi"** → gắn `user` vào `membership`, giữ nguyên toàn bộ lịch sử |
 | E14 | **Khách ở nhờ** | *Không xử lý trong hệ thống.* Khách không được tạo thành viên; thành viên nào đón khách thì tự thu xếp với khách bên ngoài app |
 | E15 | **Cả phòng đi vắng** (nghỉ hè) | Chế độ **"Tạm dừng phòng"**: tắt mọi thông báo, đóng băng hàng chờ. Mở lại tiếp tục nguyên trạng |
-| E16 | **Admin rời phòng** | Bắt buộc chuyển quyền trước khi rời. Nếu phòng mất admin (tài khoản bị xóa) → thành viên lâu năm nhất tự động được nâng quyền |
+| E16 | **Admin rời phòng** | **Không chặn.** Admin cuối cùng rời đi thì người vào phòng sớm nhất trong số còn lại được nâng quyền tự động — và phải là người **đã có tài khoản**, nâng quyền cho một thành viên ảo là để phòng không còn ai quản trị được. Bắt chuyển quyền trước khi rời nghe có vẻ chặt chẽ, nhưng nó biến "tôi chuyển nhà" thành một thủ tục có thể bế tắc nếu không ai chịu nhận |
 | E17 | **Đổi thứ tự vòng** | Kéo thả để sắp lại `rotation_order`. Không ảnh hưởng điểm cân bằng, chỉ đổi tiêu chí phá hòa thứ 3 |
 
 ### 5.3 Nhóm: sai sót & tranh chấp
@@ -213,10 +213,10 @@ Không bao giờ hiển thị con số `−0.67` cho người dùng thường. Q
 | # | Tình huống | Cách xử lý |
 |---|---|---|
 | E26 | **Mất mạng khi ghi nhận** | Hàng đợi offline: lưu thao tác vào IndexedDB, UI hiển thị lạc quan với nhãn "chờ đồng bộ", tự gửi lại khi có mạng |
-| E27 | **Bình hết lúc 2 giờ sáng** | **Giờ yên lặng** (mặc định 22:00–07:00): thông báo bị hoãn tới sáng, trừ khi người dùng tắt |
+| E27 | **Lượt chuyển sang bạn lúc 2 giờ sáng** | **Giờ yên lặng** (đề xuất 22:00–07:00): thông báo bị hoãn tới sáng. Đặt theo tài khoản chứ không theo phòng — đây là giờ ngủ của bạn, không phải luật của phòng |
 | E28 | **Không ai đủ điều kiện mua** (tất cả đang vắng mặt) | Hiện cảnh báo cho cả phòng: *"Không ai đang rảnh để mua. Ai giúp được thì bấm Tôi mua bình này."* Người tình nguyện được ghi công bình thường |
-| E29 | **Vỏ bình cần trả lại đại lý** | Bộ đếm đơn giản `empty_bottles`. Tự tăng khi bình hết, giảm khi bấm "đã trả vỏ" |
-| E30 | **Một người ở nhiều phòng** (phòng trọ + phòng lab) | Chuyển phòng nhanh ở thanh trên cùng. Thông báo có gắn tên phòng |
+| E30 | **Một người ở nhiều phòng** (phòng trọ + phòng lab) | Chuyển phòng nhanh ở thanh trên cùng. Thông báo có gắn tên phòng.<br>⚠️ **Bản hiện tại chưa làm:** mỗi tài khoản chỉ giữ được một phòng, đã có phòng thì không tạo được phòng thứ hai. Quyết định thu hẹp có chủ đích để không phải làm bộ chuyển phòng khi chưa ai cần; gỡ ràng buộc này là điều kiện tiên quyết của E30 |
+| E33 | **Mở link phòng mình không thuộc** (bạn gửi nhầm, hoặc vừa bị cho ra khỏi phòng) | Đưa về màn Bắt đầu kèm một câu nói rõ vì sao. **Không được vẽ ra một phòng rỗng** — người dùng sẽ tưởng phòng bị mất dữ liệu. Câu cảnh báo chỉ hiện một lần, không dính lại sau khi tải lại trang |
 | E31 | **Đổi đại lý / đổi giá** | v1 chỉ lưu ghi chú tự do trên lần mua. Không tính tiền |
 | E32 | **Xóa phòng / xuất dữ liệu** | Admin xuất CSV toàn bộ trước khi xóa. Xóa mềm 30 ngày rồi mới xóa hẳn |
 
@@ -246,9 +246,7 @@ Không bao giờ hiển thị con số `−0.67` cho người dùng thường. Q
 
 ### P2 — làm sau
 
-- Dự đoán ngày hết nước dựa trên tốc độ tiêu thụ, nhắc trước 1 ngày.
 - Đổi lượt cho nhau có xác nhận hai chiều.
-- Kho bình dự trữ và bộ đếm vỏ bình.
 - Tổng kết kỳ, chia sẻ ảnh "bảng vàng" ra nhóm chat.
 - Ghi chú giá tham khảo, đổi đại lý.
 
@@ -256,32 +254,31 @@ Không bao giờ hiển thị con số `−0.67` cho người dùng thường. Q
 
 ## 7. Luồng nghiệp vụ chính
 
-### 7.1 Vòng đời một bình nước
+### 7.1 Vòng đời một lần mua
+
+App **không theo dõi trong bình còn bao nhiêu nước**. Ai thấy hết thì đi mua, rồi ghi nhận — hệ thống chỉ lo phần chia lượt cho công bằng. Bỏ hẳn việc quản lý mực nước, kho bình dự trữ và vỏ bình: đó là thứ phải có người cập nhật thủ công, mà không ai chịu cập nhật thì số liệu sai còn tệ hơn không có.
 
 ```
-        ┌──────────────────────────────────────────────────┐
-        │                                                  │
-        ▼                                                  │
-    ĐANG DÙNG ──(ai đó báo)──▶ SẮP HẾT ──(ai đó báo)──▶ HẾT
-        │                          │                     │
-        │                          └──── mua sớm ────┐   │
-        │                                            ▼   ▼
-        └────────────── lấy từ kho dự trữ ────── GHI NHẬN LẦN MUA
-                                                     │
-                                              (pending 12h)
-                                                     │
-                                    ┌────────────────┼───────────────┐
-                                    ▼                ▼               ▼
-                              tự xác nhận     người khác xác nhận  bị phản đối
-                                    │                │               │
-                                    └────────┬───────┘               ▼
+                              GHI NHẬN LẦN MUA
+                                     │
+                     ┌───────────────┴───────────────┐
+                     ▼                               ▼
+              tính cho chính mình            tính cho người khác
+                     │                               │
+                     │                        (chờ người đó xác nhận)
+                     │                               │
+                     │              ┌────────────────┼───────────────┐
+                     │              ▼                ▼               ▼
+                     │         họ xác nhận    quá hạn, tự xác nhận  bị phản đối
+                     │              │                │               │
+                     └──────────────┴────────┬───────┘               ▼
                                              ▼                  admin xử lý
                                     BÚT TOÁN VÀO SỔ CÁI          (sửa/hủy)
                                              │
                                              ▼
                                     HÀNG CHỜ CẬP NHẬT
                                              │
-                                    push cho người tới lượt
+                                    báo cho cả phòng
 ```
 
 ### 7.2 Ghi nhận một lần mua (luồng chính, 2 chạm)
@@ -389,7 +386,6 @@ users (auth)
 | `fulfilled_by` | relation → memberships, nullable | Người thực tế đi mua nếu khác |
 | `quantity` | number, min 1 | Số bình |
 | `occurred_at` | date | Cho phép lùi ngày |
-| `is_stock` | bool | Mua để dự trữ, chưa mở |
 | `note` | text | |
 | `photo` | file, nullable | Ảnh bình / hóa đơn |
 | `status` | select | `pending` / `confirmed` / `disputed` / `void` |
@@ -412,18 +408,6 @@ users (auth)
 | `occurred_at` | date | |
 
 **Bất biến kiểm tra được:** `SUM(delta_units) GROUP BY room` phải luôn = 0.
-
-#### `water_state` (một dòng cho mỗi phòng)
-
-| Field | Type | Ghi chú |
-|---|---|---|
-| `room` | relation → rooms, unique | |
-| `level` | select | `full` / `low` / `empty` |
-| `level_updated_at` | date | |
-| `level_updated_by` | relation → memberships | |
-| `current_cycle_started_at` | date | Để tính tốc độ tiêu thụ |
-| `stock_count` | number | Số bình dự trữ chưa mở |
-| `empty_bottles` | number | Số vỏ cần trả |
 
 #### `absences`
 
@@ -472,10 +456,7 @@ Client **không được tự tạo** thông báo — `createRule = null`, chỉ
   "autoConfirmHours": 12,
   "editWindowMinutes": 15,
   "duplicateWindowHours": 3,
-  "reminderOnEmpty": true,
   "reminderOverdueHours": 24,
-  "predictiveReminder": true,
-  "quietHours": { "from": "22:00", "to": "07:00" },
   "allowMemberEditOthers": false,
   "bottleLabel": "bình 20L"
 }
@@ -496,7 +477,7 @@ updateRule: owner.id = @request.auth.id
                && @collection.memberships.role ?= "admin"
 deleteRule: owner.id = @request.auth.id
 
-// memberships, purchases, absences, water_state, activity_log
+// memberships, purchases, absences, activity_log
 listRule:   @request.auth.id != "" && room.member_users.id ?= @request.auth.id
 viewRule:   @request.auth.id != "" && room.member_users.id ?= @request.auth.id
 createRule: @request.auth.id != "" && room.member_users.id ?= @request.auth.id
@@ -523,12 +504,12 @@ Chạy PocketBase như một **Go framework** (`main.go` gọi `pocketbase.New()
 
 | Hook | Việc làm |
 |---|---|
-| `OnRecordAfterCreateSuccess("purchases")` | Sinh bút toán đóng góp + nghĩa vụ; cập nhật cache trên `memberships`; đặt `water_state.level = full`; đẩy thông báo; ghi `activity_log` |
+| `OnRecordCreateExecute("purchases")` | Sinh bút toán đóng góp + nghĩa vụ; cập nhật cache trên `memberships`; ghi `activity_log`. Phải là `*Execute` chứ không phải `*AfterCreateSuccess`: hook "after success" chạy sau khi transaction đã commit, ghi sổ cái hỏng là bất biến vỡ mà không có đường lùi |
+| `OnRecordAfterCreateSuccess("purchases")` | Báo cho cả phòng biết vừa có người mua. Đặt ở đây chứ không trong transaction: gửi thông báo hỏng không được phép kéo theo lần mua |
 | `OnRecordUpdateRequest("purchases")` | Chặn sửa ngoài `editWindowMinutes` nếu không phải admin. Khi chuyển sang `void` → sinh bút toán nghịch đảo |
 | `OnRecordAfterCreateSuccess("memberships")` | Đồng bộ `rooms.member_users`; đặt `rotation_order` cuối danh sách |
 | `OnRecordAfterUpdateSuccess("memberships")` | Khi `status` đổi → tính lại hàng chờ, gửi thông báo nếu người tới lượt thay đổi |
-| `OnRecordAfterUpdateSuccess("water_state")` | Khi `level` → `empty`: gửi push cho người tới lượt (tôn trọng giờ yên lặng) |
-| Custom route `POST /api/rooms/:id/next` | Trả về hàng chờ đã tính + phần giải thích cho màn hình "Vì sao?" |
+| Custom route `GET /api/rooms/:id/next` | Trả về hàng chờ đã tính + phần giải thích cho màn hình "Vì sao?" |
 | Custom route `POST /api/rooms/:id/recalc` | Dựng lại toàn bộ cache từ sổ cái. Dùng khi nghi ngờ lệch dữ liệu |
 | Custom route `POST /api/invites/:code/claim` | Nhận một thành viên ảo về tài khoản của mình |
 
@@ -538,21 +519,9 @@ Chạy PocketBase như một **Go framework** (`main.go` gọi `pocketbase.New()
 |---|---|
 | Mỗi giờ | Tự xác nhận các `purchase` ở `pending` quá `autoConfirmHours` |
 | Mỗi giờ | Áp dụng `absences` tới hạn (đổi `memberships.status`) |
-| 08:00 hằng ngày | Nhắc lại nếu bình đã `empty` quá `reminderOverdueHours` |
-| 09:00 hằng ngày | Nhắc dự đoán: nếu số ngày kể từ lần mở bình gần nhất ≥ *trung vị 5 chu kỳ gần nhất* − 1 → nhắc nhẹ người tới lượt |
+| 08:00 hằng ngày | Nhắc người tới lượt nếu đã tới lượt quá `reminderOverdueHours` mà chưa ai mua |
+| Mỗi 5 phút | Đẩy những thông báo bị hoãn qua giờ yên lặng và nay đã tới hạn |
 | 03:00 Chủ nhật | Kiểm tra bất biến `SUM(delta_units) = 0` mỗi phòng; đối chiếu cache vs sổ cái; ghi cảnh báo nếu lệch |
-
-### 9.3 Công thức dự đoán ngày hết nước
-
-```
-Lấy 5 chu kỳ gần nhất, mỗi chu kỳ = số ngày từ lúc mở bình đến lúc báo hết.
-chu_kỳ_dự_kiến = TRUNG VỊ (median) các giá trị đó       // trung vị, không phải trung bình
-                                                        // để 1 lần bất thường không làm lệch
-ngày_hết_dự_kiến = ngày_mở_bình_hiện_tại + chu_kỳ_dự_kiến
-
-Chỉ hiển thị khi đã có ≥ 3 chu kỳ. Trước đó hiện "chưa đủ dữ liệu".
-Khi có thành viên vắng mặt / mới vào → giảm độ tin cậy, hiện dạng "khoảng X ngày nữa".
-```
 
 ---
 
@@ -595,8 +564,6 @@ Người dùng phải trả lời được câu hỏi của mình mà **không c
 │   [ 👋 Huých Bình ]                │  ← chỉ hiện khi không phải lượt mình
 │                                    │
 │   Tiếp theo:  Cường → An → Bình    │  ← Avatar.Group + mũi tên
-│   Dự kiến hết: khoảng 3 ngày nữa   │
-│   Kho: 1 bình dự trữ · 2 vỏ chưa trả│
 │                                    │
 │   ─── Gần đây ───                  │
 │   Cường mua 1 bình · hôm qua       │
@@ -613,7 +580,7 @@ Component Mantine: `SegmentedControl`, `Card` + `ThemeIcon`, `Button size="xl"`,
 - `Avatar.Group` chọn người được tính lượt (mặc định = tôi, chạm để đổi, chạm nhiều người = mua chung)
 - `NumberInput` số lượng, mặc định 1
 - Khối radio E1/E2/E3 — **chỉ hiện khi người ghi ≠ người tới lượt**
-- `Spoiler` "Tùy chọn khác": `DateTimePicker` lùi ngày, `Switch` "mua dự trữ", `FileInput` ảnh, `Textarea` ghi chú
+- `Spoiler` "Tùy chọn khác": `DateTimePicker` lùi ngày, `FileInput` ảnh, `Textarea` ghi chú
 - Cảnh báo trùng (E18) hiện dưới dạng `Alert color="yellow"` ngay trong sheet
 
 #### 3. Lịch sử
@@ -641,9 +608,36 @@ Kéo thả (`@dnd-kit`) để đổi thứ tự vòng. Menu mỗi người: Đ�
 
 `BarChart` (Mantine Charts) số bình theo người và theo tháng. Các huy hiệu vui: *Người chăm nhất tháng*, *Chuỗi không quên dài nhất*, *Người hay mua hộ nhất*. Nút **Chia sẻ ảnh** → render canvas → chia sẻ vào nhóm chat.
 
-#### 7. Cài đặt phòng
+#### 7. Cài đặt
 
-Tên phòng, mã mời (`CopyButton` + QR), nhãn đơn vị ("bình 20L"), thời gian tự xác nhận, giờ yên lặng, bật/tắt nhắc dự đoán, "Bắt đầu kỳ mới", xuất CSV, xóa phòng.
+Màn này trộn hai thứ khác hẳn nhau — luật của phòng và cài đặt của riêng bạn — nên phải tách khối và **gọi tên rõ ràng**, không thì admin sẽ tưởng mình đang đặt giờ ngủ cho cả nhà.
+
+| Khối | Ai sửa được | Nội dung |
+|---|---|---|
+| **Phòng** | chỉ admin | Tên phòng · mã mời (chạm để sao chép) · gọi thứ phải mua là gì |
+| **Luật chơi** | chỉ admin | Sửa hoặc hủy được trong bao lâu · thời gian tự xác nhận |
+| **Thông báo của bạn** | chính bạn | Báo khi người khác mua nước · giờ yên lặng · trạng thái quyền thông báo trên máy này |
+| **Phiên bản** | ai cũng được | Kiểm tra xem có bản mới không |
+| **Rời phòng** | chính bạn | Rời khỏi phòng này |
+
+Khối Phòng và Luật chơi có nút **Lưu**; hai khối cá nhân **lưu ngay khi gạt**, vì đó là lựa chọn của riêng người dùng, không ai phải duyệt.
+
+**Thông báo của bạn.** Hai công tắc này theo *tài khoản*, không theo phòng — đổi ở đây là đổi cho mọi phòng bạn tham gia. Không hiện công tắc cho loại thông báo mà hệ thống chưa thật sự gửi: một công tắc bấm không chạy còn tệ hơn không có, vì người dùng bật xong rồi tin là đã bật.
+
+Kèm một dòng nói thẳng máy này có đang nhận được thông báo đẩy không, và mỗi trạng thái chỉ đưa ra thứ thật sự làm được ở trạng thái đó:
+
+| Tình trạng | App làm gì |
+|---|---|
+| Chưa từng hỏi, hoặc đã bấm "Để sau" | Nút **Bật thông báo trên máy này** |
+| Đang bật | Một dòng xác nhận, không có nút nào |
+| Người dùng đã bấm Chặn trên hộp thoại trình duyệt | Chỉ đường vào cài đặt trình duyệt — app **không mở lại được** hộp thoại đó, nên không vẽ nút giả vờ mở được |
+| Trình duyệt không hỗ trợ | Nói rõ; trên iPhone kèm hướng dẫn Thêm vào Màn hình chính |
+
+Ở cả bốn tình trạng, hai công tắc trên vẫn có tác dụng — chúng điều khiển hộp thư trong app, không chỉ điều khiển push.
+
+**Phiên bản.** App tự dò bản mới **mỗi lần nạp lại trang**, không dò theo giờ. Người mở app suốt cả tuần không đóng sẽ không bao giờ thấy dải "Có phiên bản mới". Nút **Kiểm tra** lấp đúng chỗ đó: nó là cách chủ động duy nhất, dùng khi ai đó đang gặp lỗi và được bảo "cập nhật đi". Nút chỉ đánh thức việc dò, không tự nạp lại — quyết định nạp lại vẫn là của người dùng.
+
+**Rời phòng.** Xem E12 và E16.
 
 #### 8. Onboarding
 
@@ -666,11 +660,9 @@ Tên phòng, mã mời (`CopyButton` + QR), nhãn đơn vị ("bình 20L"), th�
 | Loại | Gửi cho | Nội dung mẫu |
 |---|---|---|
 | `turn_assigned` | Người tới lượt | "Tới lượt bạn mua nước rồi 💧" |
-| `water_empty` | Người tới lượt + cả phòng | "Bình nước hết rồi. Tới lượt Bình mua." |
 | `purchase_recorded` | Cả phòng trừ người ghi | "Cường vừa mua 1 bình 20L" / "Cảm ơn Cường 💧". Ghi công theo `credited_to`, không theo `created_by`. Tắt được ở Cài đặt bằng `notification_prefs.purchaseRecorded` |
 | `needs_confirm` | Người được tính lượt (nếu người khác ghi hộ) | "An ghi nhận bạn đã mua 1 bình. Đúng không?" |
-| `overdue` | Người tới lượt | "Phòng hết nước từ hôm qua rồi 😅" |
-| `predicted` | Người tới lượt | "Bình nước sắp hết, tầm mai. Chuẩn bị nhé." |
+| `overdue` | Người tới lượt | "Tới lượt bạn từ hôm qua rồi 😅" |
 | `nudge` | Người tới lượt | "An huých bạn một cái 👋" — vào hộp thư và đẩy push, **không** phải mở khay chia sẻ để người gửi tự dán vào nhóm chat. Người huých **sửa được câu nhắn kèm** trước khi gửi; để trống thì dùng câu mặc định |
 | `dispute` | Admin | "Có bản ghi bị phản đối, cần bạn xem." |
 
@@ -698,14 +690,14 @@ Kênh 3 **không phải** cách gửi thông báo — nó là đường lui cho 
 
 ### 12.1 Cấu hình
 
-- `vite-plugin-pwa` với `registerType: 'prompt'` → hiện `Notification` của Mantine khi có bản mới: *"Có phiên bản mới, tải lại?"*
+- `vite-plugin-pwa` với `registerType: 'prompt'` → hiện dải *"Có phiên bản mới, tải lại?"*. Dải chỉ xuất hiện khi **nạp lại trang** hoặc khi người dùng bấm Kiểm tra ở Cài đặt — không có bộ đếm giờ nào tự dò. Chuyển tab trong app không tính là nạp lại trang.
 - Manifest: `display: standalone`, icon maskable 192/512, `theme_color` theo màu chủ đạo, shortcut "Ghi nhận mua nước" vào thẳng sheet.
 - Service worker: cache vỏ ứng dụng (app shell) theo chiến lược `CacheFirst`, gọi API theo `NetworkFirst` với dự phòng là cache.
 
 ### 12.2 Chiến lược dữ liệu
 
 - **TanStack Query** + `persistQueryClient` lưu vào IndexedDB → mở app offline vẫn thấy trạng thái lần cuối.
-- **PocketBase Realtime (SSE)** cho `purchases`, `water_state`, `memberships` → mọi người trong phòng thấy cập nhật tức thì.
+- **PocketBase Realtime (SSE)** cho `purchases` và `memberships` → mọi người trong phòng thấy cập nhật tức thì.
 - **Hàng đợi thao tác offline:** thao tác ghi được đưa vào hàng đợi trong IndexedDB, UI cập nhật lạc quan với nhãn *"chờ đồng bộ"*. Khi có mạng, gửi lại **theo đúng thứ tự**. Nếu server từ chối (ví dụ trùng bản ghi), hiện thông báo cho người dùng quyết định thay vì âm thầm bỏ qua.
 - Mỗi thao tác ghi mang một `client_op_id` (UUID sinh ở client) → backend chống ghi trùng khi mạng chập chờn gửi lại nhiều lần.
 
@@ -748,21 +740,22 @@ Kênh 3 **không phải** cách gửi thông báo — nó là đường lui cho 
 - Sổ cái lượt + thuật toán bù trừ + hàng chờ + màn hình "Vì sao?"
 - Trang chủ, ghi nhận mua (gồm E1/E2/E3), lịch sử, danh sách thành viên
 - PWA cài được, hoạt động offline ở mức đọc
-- **Hộp thư trong app + Web Push cho `nudge`**, kèm giờ yên lặng
-- Chưa có: thống kê, kho dự trữ
+- **Hộp thư trong app + Web Push** cho `nudge` và `purchase_recorded`, kèm giờ yên lặng và công tắc tắt từng loại
+- Hủy bản ghi ghi nhầm (E20), rời phòng (E12/E16)
+- Cài đặt: luật phòng, thông báo cá nhân, kiểm tra bản cập nhật
+- Chưa có: thống kê
 
 ### v1.1 — thêm 2 tuần
 
-- Các loại thông báo còn lại (`turn_assigned`, `purchase_recorded`, `needs_confirm`, `overdue`, `dispute`)
+- Các loại thông báo còn lại (`turn_assigned`, `needs_confirm`, `overdue`, `dispute`)
 - Đặt lịch vắng mặt (E8/E10)
-- Sửa / hủy / phản đối (E19/E20/E22)
+- Sửa bản ghi và phản đối (E19/E22)
+- Một tài khoản giữ nhiều phòng + bộ chuyển phòng (E30)
 - Hàng đợi ghi offline
 - Thống kê cơ bản
 
 ### v1.2
 
-- Kho bình dự trữ, bộ đếm vỏ (E6/E29)
-- Nhắc dự đoán ngày hết
 - Đổi lượt có xác nhận (E23)
 - Tổng kết kỳ + chia sẻ ảnh bảng vàng
 - Xuất CSV
