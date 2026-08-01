@@ -1,0 +1,3 @@
+- mobile widgets
+    - người mua nước tiếp theo
+    - nút bấm nhanh đã mua nước
