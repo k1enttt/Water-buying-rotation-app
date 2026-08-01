@@ -306,7 +306,7 @@ Ba dòng này chính là E1 / E2 / E3, đặt đúng nơi người dùng cần q
 
 ### 7.3 Tạo phòng & mời
 
-1. Đăng nhập (email + mật khẩu, hoặc Google).
+1. Đăng nhập bằng Google. Không có mật khẩu — kéo theo không cần SMTP, không có luồng quên mật khẩu, không có email xác thực. Đổi lại, người không có tài khoản Google phải nhờ bạn cùng phòng ghi hộ (vẫn dùng được app qua thành viên ảo, xem E13).
 2. "Tạo phòng" → nhập tên phòng.
 3. **Thêm thành viên chỉ bằng tên** — không cần email, không cần họ cài app. Nhập nhanh nhiều dòng.
 4. Kéo thả sắp thứ tự vòng.
@@ -722,7 +722,7 @@ Tên phòng, mã mời (`CopyButton` + QR), nhãn đơn vị ("bình 20L"), th�
 
 Đủ để một phòng thật dùng được và thấy giá trị.
 
-- Xác thực (email + Google), tạo phòng, mã mời, thành viên ảo + claim
+- Xác thực bằng Google, tạo phòng, mã mời, thành viên ảo + claim
 - Sổ cái lượt + thuật toán bù trừ + hàng chờ + màn hình "Vì sao?"
 - Trang chủ, ghi nhận mua (gồm E1/E2/E3), lịch sử, danh sách thành viên
 - Trạng thái nước 3 mức

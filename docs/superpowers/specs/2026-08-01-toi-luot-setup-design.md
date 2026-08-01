@@ -78,6 +78,28 @@ Ba field `Balance`, `LastPurchased`, `RotationOrder` tương ứng đúng ba ti�
 
 Trong `PostPurchase`, **vế đóng góp không lọc theo status** — người đang `unavailable` tạt về phòng mua một bình vẫn được ghi công đầy đủ. Chỉ vế nghĩa vụ mới lọc `IsActive()`.
 
+## Xác thực
+
+**Google OAuth2, không có mật khẩu.** Dùng auth có sẵn của PocketBase — collection `users` đã tồn tại và mọi API rule đều dựa vào `@request.auth.id`, nên cắm IdP ngoài chỉ tạo thêm việc đồng bộ ngược.
+
+Bỏ mật khẩu cắt luôn SMTP, luồng quên mật khẩu và email xác thực. Đổi lại phải có OAuth client trên Google Cloud trước khi đăng nhập được dòng nào, và người không có tài khoản Google chỉ tham gia được dưới dạng thành viên ảo (E13).
+
+Cấu hình chia hai chỗ vì lý do bảo mật:
+
+| Nằm ở đâu | Gì |
+|---|---|
+| Migration (trong git) | `PasswordAuth.Enabled = false`, `OAuth2.Enabled = true`, ánh xạ `name`/`avatar` từ hồ sơ Google |
+| Biến môi trường | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+
+`OAuth2ProviderConfig.Validate()` bắt buộc client id và secret khác rỗng, nên provider không đăng ký được từ migration. Nạp từ biến môi trường lúc khởi động: xoay secret chỉ cần đổi env rồi khởi động lại, không cần migration mới, và secret không bao giờ vào git.
+
+Redirect URI cần đăng ký với Google:
+
+```
+http://127.0.0.1:8090/api/oauth2-redirect     # dev
+https://<tên-miền>/api/oauth2-redirect        # thật
+```
+
 ## Ngoài phạm vi phiên setup
 
 PWA / service worker · `@dnd-kit` · Mantine Charts · hook backend · custom route · cron · CI.
