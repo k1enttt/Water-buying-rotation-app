@@ -14,7 +14,7 @@ export default defineConfig({
       // 'prompt' chứ không phải 'autoUpdate': tự tải lại giữa chừng có thể nuốt
       // mất thao tác đang dở. Hỏi một câu rồi để người dùng chọn (§12.1).
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'icon.svg'],
+      includeAssets: ['icon.svg'],
       manifest: {
         name: 'Tới Lượt',
         short_name: 'Tới Lượt',
@@ -22,7 +22,7 @@ export default defineConfig({
         lang: 'vi',
         display: 'standalone',
         start_url: '/',
-        theme_color: '#228be6',
+        theme_color: '#00555a',
         background_color: '#ffffff',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },

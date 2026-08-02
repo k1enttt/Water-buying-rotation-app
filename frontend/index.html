@@ -2,11 +2,13 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <!-- viewport-fit=cover là điều kiện để env(safe-area-inset-*) có giá trị
          thật trên iPhone, thanh điều hướng dưới cần nó. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#228be6" />
+    <!-- petrol[9], khớp docs/design-tokens.md. Dùng chung cho cả hai chế độ: nó
+         đủ tối để làm thanh trình duyệt ở nền sáng lẫn nền tối. -->
+    <meta name="theme-color" content="#00555a" />
     <!-- iOS không lấy icon từ manifest, phải chỉ riêng ở đây. Đúng đường này mới
          thêm được vào Màn hình chính, và đó lại là điều kiện bắt buộc để Web Push
          chạy trên iPhone (Safari 16.4+). -->
