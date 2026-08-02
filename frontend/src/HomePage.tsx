@@ -107,8 +107,12 @@ export function HomePage() {
               Tiếp theo
             </Text>
             <Avatar.Group spacing="xs">
-              {next.queue.map((q) => (
-                <Avatar key={q.membershipId} name={q.displayName} color="initials" size="sm" />
+              {/* key theo vị trí chứ không theo membershipId: ledger.Queue mô phỏng
+                  từng lượt một, nên người đang thiếu nhiều có thể được chọn hai lần
+                  trong ba lượt tới. Lặp là đúng nghiệp vụ — đây là hàng dự đoán có
+                  thứ tự, vị trí mới là danh tính. */}
+              {next.queue.map((q, i) => (
+                <Avatar key={i} name={q.displayName} color="initials" size="sm" />
               ))}
             </Avatar.Group>
           </Group>

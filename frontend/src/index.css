@@ -30,12 +30,35 @@ body,
   stroke-width: 2.2;
 }
 
+/* Nội dung vừa thay trong một thẻ đang mở. Dùng cho thẻ "Bạn có mua …?": trả lời
+   xong một bản ghi thì câu hỏi kế tiếp hiện ra, và nếu nó nhảy vào tức thì thì
+   người dùng dễ tưởng mình bấm hụt. Chỉ có lượt vào, không có lượt ra — phần cũ
+   đã bị React thay mất rồi. */
+@keyframes app-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.app-fade-in {
+  animation: app-fade-in 220ms ease-out both;
+}
+
 /* Ai đã tắt hiệu ứng chuyển động ở cấp hệ điều hành thì tôn trọng lựa chọn đó. */
 @media (prefers-reduced-motion: reduce) {
   .app-tab-pill,
   .app-tab-item,
   .app-tab-icon {
     transition: none;
+  }
+
+  .app-fade-in {
+    animation: none;
   }
 }
 
