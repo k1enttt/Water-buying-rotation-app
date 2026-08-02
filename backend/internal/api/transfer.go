@@ -49,13 +49,13 @@ func transferAdmin(e *core.RequestEvent) error {
 		return e.BadRequestError("Người này chưa nhận tài khoản, chưa giữ quyền được", nil)
 	}
 
+	// Hạ và nâng phải chung một transaction: tách ra thì đứt ở giữa là phòng mất
+	// trưởng phòng vĩnh viễn, vì rooms lúc đó không còn ai sửa được.
 	err = e.App.RunInTransaction(func(txApp core.App) error {
 		members, err := roomMemberships(txApp, roomID)
 		if err != nil {
 			return err
 		}
-		// Đứt giữa transaction là phòng mất trưởng phòng vĩnh viễn: rooms lúc
-		// đó không còn ai sửa được.
 		for _, m := range members {
 			if m.Id != target.Id && m.GetString("role") == "admin" {
 				m.Set("role", "member")

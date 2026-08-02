@@ -62,10 +62,25 @@ Chép lại là tạo bản sao thứ hai, và nó sẽ lệch khi quy ước đ
 **Con số đo được, kèm đơn vị.** `// #ffc94b với chữ trắng chỉ đạt 1.5:1, dưới
 chuẩn AA` đáng giá hơn `// màu này khó đọc`.
 
-**Hệ quả nếu làm sai.** `// Đứt giữa transaction là phòng mất trưởng phòng vĩnh viễn.`
+**Hệ quả nếu làm sai.** `// Tách ra hai transaction thì đứt ở giữa là phòng mất
+trưởng phòng vĩnh viễn.`
 
 **Ràng buộc từ bên ngoài** — trình duyệt, thư viện, đặc tả, phần cứng:
 `// iOS xét theo pixel tính toán, không theo cỡ chữ gốc của trình duyệt.`
+
+## Súc tích không được đánh đổi bằng đúng
+
+Rút gọn hay cắt nhầm mệnh đề mang logic, biến lời biện minh thành khẳng định sai:
+
+| Sai | Vì sao |
+|---|---|
+| `// Đứt giữa transaction là phòng mất trưởng phòng vĩnh viễn.` đặt **trong** `RunInTransaction` | Transaction đứt thì rollback. Câu này khẳng định ngược điều mã bảo đảm |
+| `// Tách ra hai transaction thì đứt ở giữa là phòng mất trưởng phòng vĩnh viễn.` | Giữ mệnh đề điều kiện nên vẫn đúng |
+
+Comment giải thích *vì sao chọn cách này* thì đặt **trên** đoạn mã đó, không đặt
+bên trong. Nằm trong thì nó đọc thành mô tả hành vi hiện có.
+
+Viết xong đọc lại một lượt, tự hỏi: câu này có còn đúng ở đúng chỗ nó đứng không?
 
 ## Hình thức
 
