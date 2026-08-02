@@ -281,10 +281,9 @@ export function useSwapRotation(roomId: string) {
 /**
  * useTransferAdmin trao quyền trưởng phòng cho người khác.
  *
- * Phải đi qua route riêng chứ không PATCH thẳng `memberships.role`: vai trưởng
- * phòng nằm ở ba chỗ (`memberships.role`, `rooms.admin_users`, `rooms.owner`) và
- * cả ba phải đổi cùng lúc. Từ migration 1785672000, client cũng không còn ghi
- * được vào memberships của người khác nữa.
+ * Đi qua route riêng chứ không PATCH thẳng `memberships.role`: vai trưởng phòng
+ * nằm ở ba chỗ và cả ba phải đổi cùng lúc. Client cũng không có quyền ghi vào
+ * memberships của người khác.
  */
 export function useTransferAdmin(roomId: string) {
   const qc = useQueryClient()

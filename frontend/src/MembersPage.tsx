@@ -77,10 +77,9 @@ export function MembersPage() {
                 {s.isYou ? `${s.displayName} (bạn)` : s.displayName}
               </Text>
               {s.membershipId === next?.next?.membershipId && <Badge size="xs">tới lượt</Badge>}
-              {/* Đây là chỗ DUY NHẤT trong app trả lời "ai là trưởng phòng".
-                  Dùng variant="light" chứ không tô đặc: tô đặc trong app này
-                  nghĩa là "việc của bạn ngay bây giờ", còn đây là thông tin nền.
-                  Nhờ vậy nó cũng không tranh chỗ với badge "tới lượt" ngay cạnh. */}
+              {/* Tô nhạt chứ không tô đặc: tô đặc nghĩa là "việc của bạn ngay
+                  bây giờ", còn đây là thông tin nền — và nhờ vậy nó không tranh
+                  chỗ với badge "tới lượt" ngay cạnh. */}
               {roleOf(s.membershipId) === 'admin' && (
                 <Badge size="xs" variant="light">
                   ★ trưởng phòng
@@ -92,9 +91,9 @@ export function MembersPage() {
                 </Badge>
               )}
             </Group>
-            {/* Ẩn HẲN với thành viên thường, không phải làm mờ. Nút xám vẫn nói
-                "bạn làm được, chỉ là chưa" — sai thông điệp, vì họ sẽ không bao
-                giờ bấm được. Server cũng đã chặn từ migration 1785672000. */}
+            {/* Ẩn hẳn với thành viên thường chứ không làm mờ: nút xám nói "bạn
+                làm được, chỉ là chưa", mà họ thì không bao giờ bấm được. Server
+                chặn ở rule, đây chỉ là không vẽ ra. */}
             <Group gap={2} wrap="nowrap" display={iAmAdmin ? undefined : 'none'}>
               <ActionIcon
                 variant="subtle"

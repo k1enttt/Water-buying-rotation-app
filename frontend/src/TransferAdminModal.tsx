@@ -7,9 +7,8 @@ import { useTransferAdmin } from './queries'
 /**
  * Trao quyền trưởng phòng cho người khác (mockup 12a).
  *
- * Nói rõ hậu quả trên chính cái nút chứ không giấu ở dòng chú thích: sau khi
- * bấm, người đang thao tác mất quyền — và không tự lấy lại được, vì lúc đó họ
- * đã là thành viên thường.
+ * Hậu quả nằm trên chính cái nút: bấm xong là mất quyền, và không tự lấy lại
+ * được vì lúc đó đã là thành viên thường.
  */
 export function TransferAdminModal({
   opened,
@@ -27,8 +26,8 @@ export function TransferAdminModal({
   const [picked, setPicked] = useState<string | null>(null)
   const transfer = useTransferAdmin(roomId)
 
-  // Thành viên ảo chưa gắn tài khoản nên không đăng nhập được — trao quyền cho
-  // họ là trao vào chỗ trống. Backend cũng chặn, đây chỉ là không vẽ ra.
+  // Thành viên ảo không đăng nhập được nên không giữ quyền được. Backend cũng
+  // chặn; đây chỉ là không bày ra lựa chọn sẽ bị từ chối.
   const candidates = memberships.filter(
     (m) => m.id !== myMembershipId && m.status !== 'left' && m.user,
   )

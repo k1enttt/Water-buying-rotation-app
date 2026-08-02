@@ -13,20 +13,18 @@ import (
 const roomAdminRule = `@request.auth.id != "" && ` +
 	`(room.owner.id = @request.auth.id || room.admin_users.id ?= @request.auth.id)`
 
-// Siết quyền ghi memberships.
+// Chỉ trưởng phòng ghi được vào memberships.
 //
-// applyRoomRules đặt UpdateRule = roomMemberRule, tức BẤT KỲ thành viên nào của
-// phòng cũng PATCH được BẤT KỲ bản ghi membership nào trong phòng đó — kể cả tự
-// đặt role="admin" cho mình, đổi display_name của người khác, hay ghi đè
-// purchase_count. Ẩn nút trên giao diện không vá được lỗ này.
+// roomMemberRule cho mọi thành viên PATCH mọi bản ghi trong phòng — đủ để tự đặt
+// role="admin", đổi display_name người khác, hay ghi đè purchase_count. Giao diện
+// không vá được lỗ này, phải chặn ở rule.
 //
-// Chỉ đổi UpdateRule. List/View giữ nguyên vì mọi thành viên vẫn phải đọc được
-// danh sách phòng; Create giữ nguyên vì claimMembership cần nó.
+// List/View giữ nguyên để ai cũng đọc được danh sách phòng; Create giữ nguyên vì
+// claimMembership cần. Hook Go ghi bằng app.Save nên các bút toán cache không đi
+// qua rule này.
 //
-// Kéo theo đúng một chỗ, và đúng theo ý muốn: useSwapRotation ghi thẳng
-// rotation_order từ client nên đổi thứ tự vòng giờ thành việc của trưởng phòng,
-// khớp mockup Rev 7. Các bút toán cache do hook Go ghi bằng app.Save nên không
-// đi qua API rule, không ảnh hưởng.
+// Kéo theo: đổi thứ tự vòng thành việc của trưởng phòng, vì useSwapRotation ghi
+// rotation_order thẳng từ client.
 func init() {
 	m.Register(func(app core.App) error {
 		memberships, err := app.FindCollectionByNameOrId("memberships")

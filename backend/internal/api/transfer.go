@@ -8,14 +8,14 @@ import (
 
 // transferAdmin trao quyền trưởng phòng cho một thành viên khác.
 //
-// Vai trưởng phòng nằm ở BA chỗ: memberships.role, rooms.admin_users và
-// rooms.owner. Phải ghi cả ba. Bỏ sót rooms.owner là chuyển quyền giả — người
-// vừa giao vẫn thỏa DeleteRule của rooms và vẫn qua được cờ canEdit ở màn Cài
-// đặt, tức vẫn sửa được luật chơi.
+// Vai trưởng phòng nằm ở ba chỗ, mỗi chỗ một tập người đọc, nên phải ghi cả ba:
 //
-// Sau khi chuyển, phòng có ĐÚNG MỘT trưởng phòng: hạ toàn bộ admin hiện tại rồi
-// nâng đúng người được chọn. Schema cho phép nhiều admin nhưng nhiều trưởng
-// phòng thì không trả lời được câu "cả phòng muốn đổi luật thì nhắn ai".
+//	memberships.role    giao diện, và quyền gỡ phản đối / hủy quá hạn
+//	rooms.admin_users   quyền sửa rooms và memberships
+//	rooms.owner         quyền xoá phòng
+//
+// Phòng luôn có đúng một trưởng phòng: hạ hết admin cũ rồi nâng một người. Nhiều
+// trưởng phòng thì không trả lời được câu "muốn đổi luật thì nhắn ai".
 func transferAdmin(e *core.RequestEvent) error {
 	roomID := e.Request.PathValue("id")
 
@@ -41,8 +41,8 @@ func transferAdmin(e *core.RequestEvent) error {
 	if target.GetString("status") == "left" {
 		return e.BadRequestError("Người này đã rời phòng", nil)
 	}
-	// Thành viên ảo chưa gắn tài khoản nào nên không đăng nhập được — trao quyền
-	// cho họ là trao vào chỗ trống, và phòng mất trưởng phòng vĩnh viễn.
+	// Thành viên ảo không có tài khoản để đăng nhập, trao quyền cho họ là phòng
+	// mất trưởng phòng vĩnh viễn.
 	newOwner := target.GetString("user")
 	if newOwner == "" {
 		return e.BadRequestError("Người này chưa nhận tài khoản, chưa giữ quyền được", nil)
@@ -53,9 +53,8 @@ func transferAdmin(e *core.RequestEvent) error {
 		if err != nil {
 			return err
 		}
-		// Hạ trước, nâng sau, cả hai trong một transaction. Đứt giữa chừng mà
-		// không nguyên tử thì phòng không còn trưởng phòng nào, và lúc đó cũng
-		// không ai sửa được rooms nữa để tự cứu.
+		// Hạ và nâng phải cùng một transaction: đứt ở giữa là phòng không còn
+		// trưởng phòng nào, mà lúc đó cũng không ai sửa được rooms để tự cứu.
 		for _, m := range members {
 			if m.Id != target.Id && m.GetString("role") == "admin" {
 				m.Set("role", "member")

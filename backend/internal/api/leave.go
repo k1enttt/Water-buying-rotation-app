@@ -94,14 +94,13 @@ func leaveRoomTx(txApp core.App, roomID, userID string) (bool, error) {
 			}
 		}
 
-		// Người đã rời thì không giữ owner được nữa.
+		// Chủ phòng rời đi thì owner phải theo trưởng phòng mới, vì DeleteRule
+		// của rooms chỉ xét owner — để nguyên là người đã rời vẫn xoá được phòng
+		// còn người đang điều hành thì không.
 		//
-		// DeleteRule của rooms chỉ xét owner, nên bỏ sót chỗ này là đảo ngược
-		// quyền xoá phòng: người vừa đi vẫn xoá được, còn người đang điều hành
-		// thì không. Phải chạy SAU nhánh nâng người ở trên để admin_users đã
-		// chốt, và phải bám vào "người rời có phải owner không" chứ không phải
-		// "có nâng ai không" — chủ phòng rời đi trong khi phòng vẫn còn admin
-		// khác thì nhánh kia không chạy nhưng owner vẫn cần chuyển.
+		// Chạy sau nhánh trên để admin_users đã chốt. Điều kiện xét owner chứ
+		// không xét việc vừa nâng ai: chủ phòng rời khi phòng còn admin khác thì
+		// nhánh trên không chạy nhưng owner vẫn phải chuyển.
 		if room.GetString("owner") == userID {
 			if admins := room.GetStringSlice("admin_users"); len(admins) > 0 {
 				room.Set("owner", admins[0])

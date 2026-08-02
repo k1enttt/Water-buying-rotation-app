@@ -69,8 +69,8 @@ export function SettingsPage() {
   const me = memberships?.find((m) => m.user === user?.id)
   const canEdit = me?.role === 'admin' || room.owner === user?.id
 
-  // Sau route chuyển quyền thì phòng luôn có đúng một trưởng phòng, nhưng dữ
-  // liệu cũ có thể còn nhiều — nối tên bằng dấu phẩy thay vì chọn bừa một người.
+  // Phòng luôn có đúng một trưởng phòng, nhưng dữ liệu cũ có thể còn nhiều —
+  // nối tên thay vì chọn bừa một người.
   const admins = (memberships ?? []).filter((m) => m.role === 'admin')
   const adminNames = admins.map((m) => m.display_name).join(', ') || 'chưa có ai'
   const myStanding = next?.standings.find((s) => s.membershipId === me?.id)
@@ -93,9 +93,8 @@ export function SettingsPage() {
         onChange={(e) => setName(e.currentTarget.value)}
       />
 
-      {/* Dòng này là chỗ DUY NHẤT ở màn Cài đặt trả lời "ai là trưởng phòng", và
-          cả hai vai đều thấy. Thiếu nó thì thành viên bị chặn ở dưới đọc xong
-          dòng "chỉ trưởng phòng đổi được" là hết đường — không biết nhắn ai. */}
+      {/* Cả hai vai đều thấy. Thiếu dòng này thì thành viên đọc câu "chỉ trưởng
+          phòng đổi được" ở dưới xong là hết đường, không biết nhắn ai. */}
       <div>
         <Text size="sm" fw={500} mb={4}>
           Trưởng phòng
@@ -202,8 +201,8 @@ export function SettingsPage() {
         onChange={(v) => setEditWindow(typeof v === 'number' ? v : DEFAULT_EDIT_WINDOW)}
       />
 
-      {/* Nói đích danh ai mở được, thay vì chỉ nói "bạn không được". Câu cũ là
-          một ngõ cụt; câu này biến nó thành bước tiếp theo. */}
+      {/* Gọi đích danh người mở được, để câu chặn này là một bước tiếp theo chứ
+          không phải một ngõ cụt. */}
       {!canEdit && (
         <Alert variant="light" icon={<IconLock size={18} />}>
           Chỉ trưởng phòng đổi được. Nhắn <b>{adminNames}</b> nếu cả phòng muốn đổi.
