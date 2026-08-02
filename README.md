@@ -6,7 +6,7 @@
     <img src="https://img.shields.io/badge/Go-1.25-00ADD8?logo=go&logoColor=white" alt="Go 1.25">
     <img src="https://img.shields.io/badge/PocketBase-0.39-B8DBE4?logo=pocketbase&logoColor=black" alt="PocketBase 0.39">
     <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19">
-    <img src="https://img.shields.io/badge/PWA-c%C3%A0i%20%C4%91%C6%B0%E1%BB%A3c-5A0FC8?logo=pwa&logoColor=white" alt="PWA cài được">
+    <img src="https://img.shields.io/badge/PWA-5A0FC8?logo=pwa&logoColor=white" alt="PWA">
   </p>
 </div>
 
