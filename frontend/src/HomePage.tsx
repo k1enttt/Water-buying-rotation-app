@@ -66,7 +66,12 @@ export function HomePage() {
       <Stack gap="md">
         {/* Trên cùng: có câu hỏi đang chờ bạn thì nó quan trọng hơn cả việc tới
             lượt ai, vì im lặng ở đây cũng là một câu trả lời. */}
-        <ConfirmCard roomId={roomId} purchases={awaiting ?? []} bottleLabel={bottleLabel} />
+        <ConfirmCard
+          roomId={roomId}
+          purchases={awaiting ?? []}
+          bottleLabel={bottleLabel}
+          autoConfirmHours={room?.settings?.autoConfirmHours}
+        />
 
         {/* Chỉ admin thấy: người khác có nhìn cũng không làm gì được, hiện ra chỉ
             là một cảnh báo đỏ không có lối thoát. */}
@@ -129,6 +134,7 @@ export function HomePage() {
                   bottleLabel={bottleLabel}
                   roomId={roomId}
                   isAdmin={myMembership?.role === 'admin'}
+                  myMembershipId={myMembership?.id ?? ''}
                   onVoid={() => voidFlow.open(p)}
                 />
               </Timeline.Item>
@@ -283,7 +289,7 @@ function TurnCard({
             fullWidth
             onClick={onWhy}
           >
-            Vì sao? →
+            Vì sao?
           </Button>
         </Stack>
       </Box>

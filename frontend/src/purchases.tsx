@@ -49,12 +49,14 @@ export function PurchaseRow({
   bottleLabel,
   roomId,
   isAdmin,
+  myMembershipId,
   onVoid,
 }: {
   purchase: Purchase
   bottleLabel: string
   roomId: string
   isAdmin: boolean
+  myMembershipId: string
   onVoid: () => void
 }) {
   const dispute = useDisputePurchase(roomId)
@@ -116,6 +118,18 @@ export function PurchaseRow({
             </ActionIcon>
           </Menu.Target>
           <Menu.Dropdown>
+            {/* Bản ghi đang chờ chính mình trả lời. Thẻ ở Trang chủ chỉ hỏi MỘT
+                bản ghi rồi dẫn sang đây; không có mục này thì đường dẫn đó thành
+                ngõ cụt — thấy danh sách mà không xác nhận được cái nào. */}
+            {purchase.status === 'pending' && purchase.credited_to.includes(myMembershipId) && (
+              <Menu.Item
+                leftSection={<IconCheck size={14} />}
+                disabled={confirm.isPending}
+                onClick={() => confirm.mutate(purchase.id)}
+              >
+                Đúng rồi, tôi đã mua
+              </Menu.Item>
+            )}
             {/* Gỡ một phản đối là việc phân xử, §7.4 giao cho admin. Không vẽ mục
                 này cho người thường: bấm vào chỉ nhận 403. */}
             {disputed && isAdmin && (
