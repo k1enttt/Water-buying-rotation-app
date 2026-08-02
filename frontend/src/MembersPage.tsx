@@ -77,9 +77,9 @@ export function MembersPage() {
                 {s.isYou ? `${s.displayName} (bạn)` : s.displayName}
               </Text>
               {s.membershipId === next?.next?.membershipId && <Badge size="xs">tới lượt</Badge>}
-              {/* Tô nhạt chứ không tô đặc: tô đặc nghĩa là "việc của bạn ngay
-                  bây giờ", còn đây là thông tin nền — và nhờ vậy nó không tranh
-                  chỗ với badge "tới lượt" ngay cạnh. */}
+              {/* Tô nhạt theo quy ước ở docs/design-tokens.md — tô đặc dành cho
+                  việc đang chờ người dùng làm. Nhãn này chỉ là thông tin, và tô
+                  nhạt thì nó cũng không lẫn với badge tới lượt bên cạnh. */}
               {roleOf(s.membershipId) === 'admin' && (
                 <Badge size="xs" variant="light">
                   ★ trưởng phòng
@@ -91,9 +91,9 @@ export function MembersPage() {
                 </Badge>
               )}
             </Group>
-            {/* Ẩn hẳn với thành viên thường chứ không làm mờ: nút xám nói "bạn
-                làm được, chỉ là chưa", mà họ thì không bao giờ bấm được. Server
-                chặn ở rule, đây chỉ là không vẽ ra. */}
+            {/* Ẩn hẳn với thành viên thường chứ không làm mờ: nút mờ ngụ ý thao
+                tác sẽ mở ra trong điều kiện nào đó, mà thành viên thường thì
+                không. Rule ở server mới là chỗ chặn thật. */}
             <Group gap={2} wrap="nowrap" display={iAmAdmin ? undefined : 'none'}>
               <ActionIcon
                 variant="subtle"

@@ -93,8 +93,8 @@ export function SettingsPage() {
         onChange={(e) => setName(e.currentTarget.value)}
       />
 
-      {/* Cả hai vai đều thấy. Thiếu dòng này thì thành viên đọc câu "chỉ trưởng
-          phòng đổi được" ở dưới xong là hết đường, không biết nhắn ai. */}
+      {/* Cả hai vai đều thấy. Đây là nơi duy nhất trong màn này cho biết tên
+          người có quyền sửa, mà câu chặn ở dưới cần tới. */}
       <div>
         <Text size="sm" fw={500} mb={4}>
           Trưởng phòng
@@ -201,8 +201,8 @@ export function SettingsPage() {
         onChange={(v) => setEditWindow(typeof v === 'number' ? v : DEFAULT_EDIT_WINDOW)}
       />
 
-      {/* Gọi đích danh người mở được, để câu chặn này là một bước tiếp theo chứ
-          không phải một ngõ cụt. */}
+      {/* Nêu tên người có quyền sửa, để thành viên biết liên hệ ai thay vì chỉ
+          biết mình không sửa được. */}
       {!canEdit && (
         <Alert variant="light" icon={<IconLock size={18} />}>
           Chỉ trưởng phòng đổi được. Nhắn <b>{adminNames}</b> nếu cả phòng muốn đổi.

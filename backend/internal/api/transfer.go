@@ -14,8 +14,9 @@ import (
 //	rooms.admin_users   quyền sửa rooms và memberships
 //	rooms.owner         quyền xoá phòng
 //
-// Phòng luôn có đúng một trưởng phòng: hạ hết admin cũ rồi nâng một người. Nhiều
-// trưởng phòng thì không trả lời được câu "muốn đổi luật thì nhắn ai".
+// Phòng luôn có đúng một trưởng phòng: hạ hết admin cũ rồi nâng một người.
+// Giao diện hiển thị một tên duy nhất ở dòng Trưởng phòng và trong câu chỉ chỗ
+// liên hệ cho thành viên, nên nhiều admin là hiển thị sai.
 func transferAdmin(e *core.RequestEvent) error {
 	roomID := e.Request.PathValue("id")
 
