@@ -10,12 +10,9 @@ import { useConfirmPurchase } from './queries'
 /**
  * Nhắc admin còn bản ghi đang treo (§7.4).
  *
- * Đặt ở Trang chủ chứ không phải hộp thư: admin nhận đúng một thông báo lúc bản
- * ghi bị phản đối, đọc xong là hết — mà treo thì kéo dài tới khi có người quyết.
- * Trang chủ là chỗ admin đằng nào cũng mở, chuông thì có thể không.
- *
- * Hỏi một bản ghi và quyết được tại chỗ, dư mới dẫn sang Lịch sử — cùng lối với
- * ConfirmCard.
+ * Khác `pending`, `disputed` không có cron tự chốt — bản ghi nằm đó tới khi có
+ * người quyết, và trong lúc đó cả phòng xếp lượt trên một bảng số thiếu. Vì vậy
+ * lời nhắc phải bám ở Trang chủ chứ không chỉ bắn một thông báo rồi thôi.
  */
 export function DisputedBanner({
   roomId,
@@ -54,9 +51,6 @@ export function DisputedBanner({
             </Text>
           </div>
 
-          {/* Nền đỏ là màu trạng thái, khớp badge "bị phản đối" ở danh sách và
-              chip đỏ ở Lịch sử. Nút mang nghĩa riêng: giữ nguyên là kết cục
-              thường nên tô brand, đỏ dành cho nút phá huỷ. */}
           <Group gap="xs" grow>
             <Button
               size="sm"

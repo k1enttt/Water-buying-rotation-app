@@ -214,11 +214,14 @@ export function HomePage() {
 }
 
 /**
- * Giọt nước trong logo, tràn mép phải để góc đó khỏi trống.
+ * Giọt nước trong logo, dùng chung cho thẻ tô đặc lẫn thẻ câm màu qua
+ * `currentColor`.
  *
- * Lấy `currentColor` nên thẻ tô đặc cho vệt trắng, thẻ câm màu cho vệt xám —
- * một hình dùng cho cả hai. Trắng 14% trên nền brand cho #3e5ffc, chữ trắng ở đó
- * còn 4.9:1 nên vẫn qua AA. aria-hidden vì thuần trang trí.
+ * Ở thẻ tô đặc, opacity bị chặn trên bởi tương phản chữ: trắng 14% trên nền brand
+ * cho #3e5ffc, chữ trắng ở đó còn 4.9:1. Đậm hơn là tụt xuống dưới AA. Thẻ câm
+ * màu không có trần đó vì chữ tối trên nền trắng còn dư tương phản.
+ *
+ * Cần thẻ cha có `position: relative` và `overflow: hidden`.
  */
 function DropletMotif({ opacity }: { opacity: number }) {
   return (
@@ -227,6 +230,8 @@ function DropletMotif({ opacity }: { opacity: number }) {
       viewBox="0 0 512 512"
       aria-hidden
       pos="absolute"
+      // Neo ở nửa TRÊN bên phải. Nửa dưới thẻ là chỗ các nút tràn chiều dài,
+      // hoạ tiết chạy xuống đó sẽ nằm khuất dưới nút.
       style={{ right: -38, top: -54, width: 214, pointerEvents: 'none' }}
     >
       <path
@@ -238,17 +243,15 @@ function DropletMotif({ opacity }: { opacity: number }) {
   )
 }
 
-/**
- * Không ai đủ điều kiện mua (§5.4 E28).
- *
- * Giữ hình dạng thẻ Tới lượt, chỉ câm màu: nó trả lời cùng câu hỏi và nằm cùng
- * vị trí, nên vẽ khác dạng là buộc người đọc tìm lại.
- */
+/** Không ai đủ điều kiện mua (§5.4 E28). */
 function IdleCard({ onRecord }: { onRecord: () => void }) {
   return (
+    // pos="relative" là mốc neo cho DropletMotif; overflow cắt phần giọt nước
+    // tràn khỏi mép thẻ. Bỏ một trong hai là hoạ tiết chạy ra ngoài bo góc.
     <Card withBorder padding="lg" radius="md" pos="relative" style={{ overflow: 'hidden' }}>
       <DropletMotif opacity={0.06} />
 
+      {/* Nâng nội dung lên trên hoạ tiết. */}
       <Box pos="relative">
         <Text fz={11} fw={700} tt="uppercase" lts={1.2} c="dimmed">
           Tới lượt
@@ -286,12 +289,9 @@ function TurnCard({
   // Giọng điệu không phán xét: "đang thiếu" chứ không phải "đang nợ" (§10.3).
   const detail = `đang ${shortfallPhrase(shortfall, bottleLabel)}`
 
-  // Thẻ này trả lời mục tiêu M1 — "đến lượt ai" trong dưới một giây — nên là thứ
-  // duy nhất trên Trang chủ được tô đặc, theo quy ước ở docs/design-tokens.md.
-  //
-  // Tên người là chữ to nhất thẻ, không phải cụm "Tới lượt": câu cần trả lời là
-  // "ai".
   return (
+    // pos="relative" là mốc neo cho DropletMotif; overflow cắt phần giọt nước
+    // tràn khỏi mép thẻ. Bỏ một trong hai là hoạ tiết chạy ra ngoài bo góc.
     <Card
       padding="lg"
       radius="md"
@@ -302,6 +302,7 @@ function TurnCard({
     >
       <DropletMotif opacity={0.14} />
 
+      {/* Nâng nội dung lên trên hoạ tiết. */}
       <Box pos="relative">
         <Text fz={11} fw={700} tt="uppercase" lts={1.2} c="brand.2">
           Tới lượt
@@ -314,7 +315,6 @@ function TurnCard({
         </Text>
 
         <Stack gap="xs" mt="md">
-          {/* Huých gửi thông báo đẩy thật, nên nó là hành động chính của thẻ. */}
           {!isYou && (
             <Button
               variant="white"
@@ -327,8 +327,6 @@ function TurnCard({
             </Button>
           )}
           <Button
-            // Còn một mình thì cho viền: chữ trắng không nền không viền trên nền
-            // brand không có tín hiệu nào cho biết bấm được.
             variant={isYou ? 'outline' : 'subtle'}
             color="white"
             radius="xl"

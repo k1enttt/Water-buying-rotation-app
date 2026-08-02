@@ -12,12 +12,9 @@ const DEFAULT_AUTO_CONFIRM_HOURS = 12
 /**
  * "Người ta ghi rằng bạn đã mua — đúng không?" (§5.3 E22)
  *
- * Đặt đầu Trang chủ chứ không giấu trong hộp thư: im lặng ở đây có hậu quả, quá
- * hạn thì hệ thống tự tính là đúng.
- *
- * Hỏi đúng một bản ghi, không liệt kê: câu hỏi có/không trả lời được ngay, và
- * thẻ nằm trên cùng nên nó dài thêm bao nhiêu là đẩy phần dưới xuống bấy nhiêu.
- * Dư thì dẫn sang Lịch sử.
+ * Im lặng cũng là một câu trả lời: quá `autoConfirmHours` thì cron ở
+ * backend/internal/api/confirm.go tự chốt thành `confirmed`. Vì vậy thẻ phải nêu
+ * số giờ đó, và không được đặt sau một lớp điều hướng nào.
  */
 export function ConfirmCard({
   roomId,
@@ -60,8 +57,6 @@ export function ConfirmCard({
         {/* key theo id: trả lời xong bản này thì câu hỏi kế tiếp là một khối mới,
             React dựng lại nên hiệu ứng fade chạy lại từ đầu. */}
         <Stack gap="xs" key={p.id} className="app-fade-in">
-          {/* Câu hỏi trực tiếp trả lời được ngay; câu kể thì người đọc phải tự
-              dịch sang câu hỏi trước. */}
           <div>
             <Text fz="md" fw={600}>
               Bạn có mua {p.quantity} {bottleLabel}?
