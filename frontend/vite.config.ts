@@ -22,7 +22,7 @@ export default defineConfig({
         lang: 'vi',
         display: 'standalone',
         start_url: '/',
-        theme_color: '#00555a',
+        theme_color: '#1e45fc',
         background_color: '#ffffff',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },

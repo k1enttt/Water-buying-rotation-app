@@ -91,7 +91,7 @@ export function HomePage() {
             }
           />
         ) : (
-          <Alert color="amber">
+          <Alert color="yellow">
             Không ai đang rảnh để mua. Ai giúp được thì bấm “Tôi vừa mua”.
           </Alert>
         )}

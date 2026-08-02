@@ -85,13 +85,12 @@ export function PurchaseRow({
             </Badge>
           )}
           {purchase.status === 'pending' && (
-            <Badge size="xs" variant="light" color="amber">
+            <Badge size="xs" variant="outline" color="yellow">
               chờ xác nhận
             </Badge>
           )}
-          {/* red.8 ghim sắc độ, xem ghi chú ở LeaveRoomSection. */}
           {disputed && (
-            <Badge size="xs" color="red.8">
+            <Badge size="xs" color="red">
               bị phản đối
             </Badge>
           )}
@@ -202,7 +201,7 @@ export function VoidModal({
             Thôi
           </Button>
           <Button
-            color="red.8"
+            color="red"
             loading={voidPurchase.isPending}
             disabled={!reason.trim()}
             onClick={confirm}

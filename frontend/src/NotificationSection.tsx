@@ -155,7 +155,7 @@ function PushPermission({
   // nên vẽ nút "Bật lại" ở đây là vẽ một nút chết. Chỉ còn đường chỉ chỗ.
   if (state === 'denied') {
     return (
-      <Alert color="amber" title="Trình duyệt đang chặn thông báo">
+      <Alert color="yellow" title="Trình duyệt đang chặn thông báo">
         Bạn đã từ chối trước đó nên app không hỏi lại được nữa. Mở khoá ở biểu tượng bên trái thanh
         địa chỉ → Thông báo → Cho phép. Hai công tắc trên vẫn có tác dụng với hộp thư trong app.
       </Alert>
@@ -163,7 +163,7 @@ function PushPermission({
   }
 
   return (
-    <Alert color="amber" title="Máy này chưa nhận được thông báo đẩy">
+    <Alert color="yellow" title="Máy này chưa nhận được thông báo đẩy">
       Nếu bạn dùng iPhone, cần Thêm app vào Màn hình chính thì Safari mới cho nhận thông báo. Hai
       công tắc trên vẫn có tác dụng với hộp thư trong app.
     </Alert>

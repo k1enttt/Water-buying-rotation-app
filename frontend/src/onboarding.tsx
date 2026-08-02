@@ -121,7 +121,7 @@ export function StartPage() {
       </Text>
 
       {noRoomAccess && (
-        <Alert color="amber" mb="md">
+        <Alert color="yellow" mb="md">
           Bạn chưa ở trong phòng đó. Nhập mã mời bên dưới để tham gia, hoặc nhờ người trong phòng
           gửi lại link mời.
         </Alert>
@@ -565,7 +565,7 @@ export function ClaimPage() {
         />
       )}
 
-      <Alert mt="md" color="amber">
+      <Alert mt="md" color="yellow">
         Chọn đúng tên để giữ lịch sử đã có.
       </Alert>
 

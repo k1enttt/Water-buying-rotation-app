@@ -49,17 +49,13 @@ export function MembersPage() {
   return (
     <Stack gap="sm">
       {standings.map((s, i) => (
-        // Nền vàng nhạt chứ không phải viền vàng. Viền mảnh trên thẻ trắng buộc
-        // phải dùng amber sẫm mới đủ tương phản, mà amber sẫm là màu nâu — đặt
-        // cạnh badge vàng kim thì đọc ra hai màu khác nhau chứ không phải một
-        // màu đậm nhạt. Nền pha loãng giữ được đúng một amber trên màn hình.
         <Card
           key={s.membershipId}
           withBorder
           padding="sm"
-          bg={
+          style={
             s.membershipId === next?.next?.membershipId
-              ? 'var(--mantine-color-amber-light)'
+              ? { borderColor: 'var(--mantine-primary-color-filled)' }
               : undefined
           }
         >
@@ -69,13 +65,7 @@ export function MembersPage() {
               <Text size="sm" fw={600} truncate>
                 {s.isYou ? `${s.displayName} (bạn)` : s.displayName}
               </Text>
-              {/* Ghim sắc độ 4: `color="amber"` sẽ đi qua biến -filled và ăn theo
-                  primaryShade, tức ra amber[9] nâu sẫm chứ không phải màu đã chốt. */}
-              {s.membershipId === next?.next?.membershipId && (
-                <Badge size="xs" color="amber.4">
-                  tới lượt
-                </Badge>
-              )}
+              {s.membershipId === next?.next?.membershipId && <Badge size="xs">tới lượt</Badge>}
               {!s.eligible && (
                 <Badge size="xs" variant="default">
                   🏖 vắng mặt

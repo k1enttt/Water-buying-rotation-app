@@ -82,7 +82,9 @@ function RoomResolver() {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <MantineProvider theme={theme} defaultColorScheme="auto">
+    {/* forceColorScheme thay vì defaultColorScheme="auto": app chỉ có nền sáng.
+        Bỏ chế độ tối là bỏ luôn cả một bảng màu thứ hai phải nuôi và kiểm. */}
+    <MantineProvider theme={theme} forceColorScheme="light">
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <Routes>

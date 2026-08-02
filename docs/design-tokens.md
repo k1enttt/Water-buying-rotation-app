@@ -2,56 +2,46 @@
 
 **Chốt ngày:** 02/08/2026
 
+App chỉ chạy ở **nền sáng** — không có chế độ tối. App cũng chỉ tự khai **một**
+màu; các màu mang nghĩa khác giữ nguyên bảng mặc định của Mantine.
+
 ---
 
-## Ba vai màu
+## Bốn vai màu
 
 | Vai | Màu | Dùng khi |
 |---|---|---|
-| **primary** | `petrol` `#00555a` | Bấm được / đang ở đây |
-| **accent** | `amber` `#ffc94b` | Chú ý chỗ này |
+| **brand** | `#1e45fc` — tự khai | Bấm được / đang ở đây / tới lượt |
 | **danger** | `red` của Mantine | Cẩn thận, khó lùi |
+| **warning** | `yellow` của Mantine | Có gì đó cần để ý |
+| **neutral** | `gray` của Mantine | Chữ, nền, viền, trạng thái nghỉ |
 
-Amber chỉ dùng cho nhãn và dấu nhấn. Nút bấm luôn là petrol hoặc đỏ.
-
-App không dùng màu vàng nào khác ngoài amber — cả nhắc nhở lẫn trạng thái chờ
-đều là amber. Hai nhóm phân biệt bằng **độ đặc**, không bằng màu:
-
-- **Tô đặc** = việc của bạn ngay bây giờ — `tới lượt`, `★ trưởng phòng`.
-- **Nhạt hoặc chỉ có viền** = thông tin nền — dải nhắc, `chờ xác nhận`.
+Brand là màu duy nhất hút mắt. Không có màu nhấn thứ hai — thứ tự quan trọng thể
+hiện bằng **tô đặc so với tô nhạt** của chính brand.
 
 ---
 
-## Hai thang màu
+## Thang màu brand
 
-Mỗi màu trải thành 10 sắc độ, `0` nhạt nhất tới `9` đậm nhất.
+Mã đã chốt nằm ở sắc độ **6**, đúng chỗ Mantine mặc định tô.
 
-**petrol** — mã đã chốt nằm ở sắc độ **9**
-
-| 0 | 1 | 2 | 3 | 4 | 5 | **6** | 7 | 8 | **9** |
+| 0 | 1 | 2 | 3 | 4 | 5 | **6** | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|---|---|
-| `#ebfdfe` | `#c1f9fc` | `#96f5fb` | `#6cf1f9` | `#41edf7` | `#16e9f5` | **`#09cbd6`** | `#07a3ac` | `#057a81` | **`#00555a`** |
-
-**amber** — mã đã chốt nằm ở sắc độ **4**
-
-| 0 | 1 | 2 | 3 | **4** | 5 | 6 | 7 | 8 | 9 |
-|---|---|---|---|---|---|---|---|---|---|
-| `#fbf7ee` | `#f7eaca` | `#f6dda3` | `#f9d379` | **`#ffc94b`** | `#ffbd24` | `#fbb000` | `#d49400` | `#ac7800` | `#855d00` |
+| `#eff1fb` | `#d1d7f6` | `#b1bdf3` | `#90a1f2` | `#6c84f3` | `#4665f7` | **`#1e45fc`** | `#032be5` | `#0222b4` | `#021883` |
 
 ---
 
 ## Sắc độ dùng cho từng chỗ
 
-| Chỗ | Nền sáng | Nền tối | Màu mực |
-|---|---|---|---|
-| Nút chính, tab đang chọn, thanh tiến độ, avatar | petrol `9` `#00555a` | petrol `6` `#09cbd6` | trắng ở nền sáng, **đen** ở nền tối |
-| Badge `tới lượt` · nhãn `★ trưởng phòng` | amber `4` `#ffc94b` | amber `4` `#ffc94b` | đen |
-| Nền thẻ người tới lượt | amber `1` `#f7eaca` | amber `9` tối lại | — |
-| Dải nhắc · badge `chờ xác nhận` · thẻ chờ xác nhận | nền amber `1`, chữ amber `9` | nền amber `9` tối lại, chữ amber `0` | — |
-| Rời phòng · xoá · bản ghi bị phản đối · lỗi lưu | đỏ Mantine | đỏ Mantine | trắng |
+| Chỗ | Màu | Mực |
+|---|---|---|
+| Nút chính · tab đang chọn · thanh tiến độ · avatar | brand `6` `#1e45fc` | trắng |
+| Badge `tới lượt` · nhãn `★ trưởng phòng` | brand `6` `#1e45fc` | trắng |
+| Viền thẻ người tới lượt | brand `6` `#1e45fc` | — |
+| Nút phụ (`variant="light"`) · nền thẻ "bạn" · hộp thư chưa đọc | brand `1` `#d1d7f6` | brand `9` `#021883` |
+| Dải nhắc · badge `chờ xác nhận` · thẻ chờ xác nhận | vàng Mantine | — |
+| Rời phòng · xoá · bản ghi bị phản đối · lỗi lưu | đỏ Mantine | trắng |
+| Màu thanh trình duyệt · icon PWA | `#1e45fc` | — |
 
-Ba chỗ khiến sắc độ phải đổi theo nền:
-
-- **Amber luôn đi với mực đen.** Chữ trắng trên `#ffc94b` chỉ đạt `1.5:1`; chữ đen đạt `11.4:1`.
-- **Petrol sáng hẳn lên ở nền tối, và đảo cả màu mực.** `#00555a` trên nền `#242424` chỉ đạt `1.8:1`; sắc độ `6` đạt `7.8:1`, nhưng nó sáng nên phải đổi sang mực đen (`10.5:1`).
-- **Amber không bao giờ làm viền mảnh hay chữ trên nền trắng.** Ở đó `#ffc94b` chỉ đạt `1.5:1`, mà kéo nó sẫm lại cho đủ tương phản thì ra màu nâu — đặt cạnh badge vàng kim sẽ đọc ra hai màu khác nhau. Cần nhấn mạnh thì tô nền pha loãng, đừng kẻ viền.
+Chữ trắng trên `#1e45fc` đạt `6.3:1`, và chính `#1e45fc` nổi `6.3:1` trên nền
+trắng — nên brand dùng được cho cả nền tô đặc lẫn chữ và đường viền mảnh.
