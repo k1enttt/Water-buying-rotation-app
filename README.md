@@ -6,13 +6,24 @@ Thay vì giữ một con trỏ "đang chỉ vào ai", app duy trì một sổ c�
 
 ## Tech stack
 
-Mantine 9 (React + TypeScript) · PocketBase v0.39 chạy dạng Go framework · Bun
+| | Dùng gì | Ghi chú |
+|---|---|---|
+| Frontend | React + TypeScript, Mantine 9 | build bằng Vite, đổ vào `backend/pb_public` |
+| Backend | PocketBase v0.39 chạy dạng Go framework | API, realtime, hook, cron trong cùng một tiến trình |
+| Dữ liệu | SQLite (của PocketBase) | schema khai báo bằng code trong `backend/migrations` |
+| Đăng nhập | Google OAuth2 qua auth sẵn có của PocketBase | token JWT trong `authStore`, không mật khẩu |
+| Phân quyền | API rule của từng collection | không middleware tự viết |
+| Công cụ | Bun | |
 
-Frontend build đổ vào `backend/pb_public`, nên bản phát hành là **một binary duy nhất** phục vụ cả API lẫn web app.
+Bản phát hành là **một binary duy nhất** phục vụ cả API lẫn web app.
 
 ## Khởi động
 
-Cần Go ≥ 1.25 và Bun ≥ 1.3. Đăng nhập Google là cửa duy nhất vào app, nên phải có `backend/.env` với `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` trước — cách lấy khoá xem [`DEVELOPMENT.md`](DEVELOPMENT.md#cấu-hình-đăng-nhập-google).
+Cần có trước:
+
+- Go ≥ 1.25
+- Bun ≥ 1.3
+- File `backend/.env` chứa `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` — đăng nhập Google là cửa duy nhất vào app, thiếu là không ai vào được. Cách lấy khoá: [`DEVELOPMENT.md`](DEVELOPMENT.md#cấu-hình-đăng-nhập-google).
 
 Hai tiến trình, hai cửa sổ terminal:
 
@@ -28,9 +39,23 @@ Mở http://localhost:5173.
 
 ## Trạng thái
 
-Đã có: schema, thuật toán sổ cái kèm test, khung ứng dụng Mantine.
+Đã có — đủ cho một phòng thật dùng:
 
-Chưa có: hook backend sinh bút toán từ `purchases`, custom route `next`/`recalc`/`claim`, cron, màn hình thật, PWA, thông báo đẩy. Lộ trình ở §15 của đặc tả.
+- Đăng nhập Google, tạo phòng, mã mời, thành viên ảo và "Nhận là tôi"
+- Sổ cái lượt, thuật toán bù trừ, hàng chờ dự đoán, màn "Vì sao đến lượt X?"
+- Trang chủ, ghi nhận mua, lịch sử, thành viên, cài đặt
+- Hủy bản ghi ghi nhầm, xác nhận / phản đối ghi hộ, rời phòng
+- Hộp thư trong app và Web Push, kèm giờ yên lặng và công tắc từng loại
+- PWA cài được, đọc offline; một tài khoản giữ nhiều phòng
+
+Chưa nối:
+
+- Kéo thả sắp thứ tự vòng (hiện là hai nút ↑↓)
+- Thông báo `turn_assigned` và `overdue`
+- Điều chỉnh lượt thủ công cho admin
+- Bắt đầu kỳ mới, xuất CSV, xóa phòng
+
+Lộ trình đầy đủ ở §15 của đặc tả.
 
 ## Tài liệu
 

@@ -13,7 +13,13 @@ Cả hai cài vào thư mục người dùng, không cần `sudo`. Nhớ thêm `
 
 ## Cấu hình đăng nhập Google
 
-Đăng nhập là cửa duy nhất vào app nên thiếu bước này là không ai vào được. Tạo OAuth client ở [Google Cloud Console](https://console.cloud.google.com) → Credentials → OAuth client ID → Web application, rồi thêm **đúng** năm redirect URI:
+Đăng nhập là cửa duy nhất vào app nên thiếu bước này là không ai vào được.
+
+**1. Tạo OAuth client**
+
+Vào [Google Cloud Console](https://console.cloud.google.com) → **Credentials** → **Create credentials** → **OAuth client ID** → loại **Web application**.
+
+**2. Thêm đúng năm Authorized redirect URI**
 
 ```
 http://localhost:5173/api/oauth2-redirect
@@ -23,11 +29,13 @@ http://127.0.0.1:8090/api/oauth2-redirect
 https://<tên-miền-thật>/api/oauth2-redirect
 ```
 
-SDK dựng redirect URI từ `window.location.origin` (xem `frontend/src/pocketbase.ts`), tức là **origin trên thanh địa chỉ**, không phải cổng của PocketBase. Nên lúc dev qua vite là cổng 5173, chỉ khi chạy binary đã build mới là 8090.
+- Cổng **5173** cho lúc dev qua vite, **8090** cho lúc chạy binary đã build. SDK dựng redirect URI từ `window.location.origin` (xem `frontend/src/pocketbase.ts`) — tức là origin trên thanh địa chỉ, không phải cổng của PocketBase.
+- Phải có cả `localhost` lẫn `127.0.0.1`: Google so khớp chuỗi tuyệt đối, hai cái đó là hai thứ khác nhau.
+- Thiếu hay thừa dấu `/` cuối cũng trượt. Sai một ký tự thì Google trả `redirect_uri_mismatch` ngay ở màn đăng nhập.
 
-Google so khớp chuỗi tuyệt đối: `localhost` và `127.0.0.1` là hai thứ khác nhau, thiếu hay thừa dấu `/` cuối cũng trượt. Sai một ký tự thì Google trả `redirect_uri_mismatch` ngay ở màn đăng nhập.
+**3. Đặt khoá vào `backend/.env`**
 
-Đặt khoá vào `backend/.env` (đã gitignore, không bao giờ vào git):
+File này đã gitignore, không bao giờ vào git.
 
 ```sh
 GOOGLE_CLIENT_ID=...
