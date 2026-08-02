@@ -1,4 +1,4 @@
-import { AppShell, Group, Paper, Stack, Text, Title, UnstyledButton } from '@mantine/core'
+import { AppShell, Box, Group, Paper, Stack, Text, Title, UnstyledButton } from '@mantine/core'
 import {
   IconHistory,
   IconHome,
@@ -24,8 +24,15 @@ const NAV_ITEMS = [
   { path: 'settings', label: 'Cài đặt', icon: IconSettings },
 ]
 
-// Cao hơn 44px một chút để vùng chạm đạt chuẩn (§10.3).
-export const TAB_BAR_HEIGHT = 56
+// Thanh tab dưới cùng. Cao hơn 44px nhiều để vùng chạm đạt chuẩn (§10.3) và để
+// viên thuốc đánh dấu tab đang chọn có chỗ thở.
+export const TAB_BAR_HEIGHT = 72
+
+// Viên thuốc bọc cả icon lẫn nhãn. Bo góc bằng nửa chiều cao — đó là ngưỡng làm
+// hai cạnh bên thành nửa hình tròn; lớn hơn nữa cũng không đổi gì.
+const CHIP_HEIGHT = 52
+const CHIP_MAX_WIDTH = 92
+const BAR_PADDING = 6
 
 export function Shell() {
   const { pathname } = useLocation()
@@ -50,6 +57,7 @@ export function Shell() {
     ...item,
     to: item.path ? `/r/${roomId}/${item.path}` : `/r/${roomId}`,
   }))
+  const activeIndex = nav.findIndex((item) => pathname === item.to)
 
   // Phòng không tồn tại, hoặc mình không ở trong đó: server trả 404/403.
   // Đừng vẽ ra một phòng rỗng trông y như thật — người dùng sẽ đọc dòng "không
@@ -107,11 +115,42 @@ export function Shell() {
         left={0}
         right={0}
       >
-        <Group grow gap={0}>
-          {nav.map((item) => (
-            <NavButton key={item.to} item={item} active={pathname === item.to} compact />
-          ))}
-        </Group>
+        <Box pos="relative" h={TAB_BAR_HEIGHT} px={BAR_PADDING}>
+          {/* Viên thuốc là MỘT phần tử trượt ngang, không phải nền bật/tắt ở từng
+              tab. Bật/tắt thì nó nhấp nháy tại chỗ; trượt thì mắt bám theo được và
+              hiểu là "vừa chuyển từ đây sang đây".
+
+              activeIndex = -1 khi đang ở đường dẫn con không nằm trong thanh tab —
+              lúc đó ẩn hẳn viên thuốc thay vì để nó đứng nhầm chỗ. */}
+          <Box
+            aria-hidden
+            className="app-tab-pill"
+            pos="absolute"
+            top={(TAB_BAR_HEIGHT - CHIP_HEIGHT) / 2}
+            left={BAR_PADDING}
+            h={CHIP_HEIGHT}
+            w={`calc((100% - ${BAR_PADDING * 2}px) / ${nav.length})`}
+            opacity={activeIndex < 0 ? 0 : 1}
+            style={{
+              transform: `translateX(${Math.max(activeIndex, 0) * 100}%)`,
+              pointerEvents: 'none',
+            }}
+          >
+            <Box
+              mx="auto"
+              h="100%"
+              maw={CHIP_MAX_WIDTH}
+              bg="var(--mantine-primary-color-filled)"
+              style={{ borderRadius: CHIP_HEIGHT / 2 }}
+            />
+          </Box>
+
+          <Group grow gap={0} h="100%" pos="relative">
+            {nav.map((item, i) => (
+              <NavButton key={item.to} item={item} active={i === activeIndex} compact />
+            ))}
+          </Group>
+        </Box>
       </Paper>
     </AppShell>
   )
@@ -126,21 +165,35 @@ function NavButton({
   active: boolean
   compact?: boolean
 }) {
-  const color = active ? 'var(--mantine-primary-color-filled)' : 'var(--mantine-color-dimmed)'
+  // Ở thanh tab, nền của tab đang chọn do viên thuốc trượt lo, nên chữ và icon
+  // phải là màu trắng chứ không phải màu brand.
+  const color = compact
+    ? active
+      ? 'var(--mantine-color-white)'
+      : 'var(--mantine-color-dimmed)'
+    : active
+      ? 'var(--mantine-primary-color-filled)'
+      : 'var(--mantine-color-dimmed)'
 
   return (
     <UnstyledButton
       component={NavLink}
       to={item.to}
       c={color}
-      p="xs"
-      h={compact ? TAB_BAR_HEIGHT : undefined}
+      p={compact ? 0 : 'xs'}
+      h={compact ? '100%' : undefined}
+      className={compact ? 'app-tab-item' : undefined}
       style={{ borderRadius: compact ? 0 : 'var(--mantine-radius-sm)' }}
     >
       {compact ? (
         <Stack gap={2} align="center" justify="center" h="100%">
-          <item.icon size={20} />
-          <Text size="xs">{item.label}</Text>
+          {/* Độ dày nét đặt bằng CSS chứ không qua prop `stroke`: prop ghi thành
+              thuộc tính SVG, mà thuộc tính thì CSS không chuyển tiếp được — nét sẽ
+              nhảy giật trong khi màu thì mượt. */}
+          <item.icon size={23} className="app-tab-icon" data-active={active || undefined} />
+          <Text fz={10.5} fw={active ? 700 : 500} lh={1.2}>
+            {item.label}
+          </Text>
         </Stack>
       ) : (
         <Group gap="sm">

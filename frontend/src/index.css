@@ -5,6 +5,40 @@ body,
   height: 100%;
 }
 
+/* Thanh tab dưới cùng — xem Shell.tsx.
+
+   Viên thuốc trượt bằng đường cong "standard" của Material: ra nhanh, vào chậm.
+   Chữ và icon đổi màu chậm hơn viên thuốc một chút (200ms so với 280ms) để màu
+   trắng kịp bắt đầu hiện lúc viên thuốc đã trôi tới nơi, thay vì đổi trước rồi
+   đứng chờ nền chạy theo. */
+.app-tab-pill {
+  transition: transform 280ms cubic-bezier(0.4, 0, 0.2, 1), opacity 160ms linear;
+}
+
+.app-tab-item {
+  transition: color 200ms ease-in-out;
+}
+
+/* Đặt độ dày nét qua CSS mới chuyển tiếp được — thuộc tính stroke-width trên thẻ
+   SVG thì không. Ghi đè luôn thuộc tính mà Tabler gắn sẵn. */
+.app-tab-icon {
+  stroke-width: 1.9;
+  transition: stroke-width 200ms ease-in-out;
+}
+
+.app-tab-icon[data-active] {
+  stroke-width: 2.2;
+}
+
+/* Ai đã tắt hiệu ứng chuyển động ở cấp hệ điều hành thì tôn trọng lựa chọn đó. */
+@media (prefers-reduced-motion: reduce) {
+  .app-tab-pill,
+  .app-tab-item,
+  .app-tab-icon {
+    transition: none;
+  }
+}
+
 /* Safari trên iOS tự phóng to cả trang khi focus vào ô nhập có cỡ chữ dưới
    16px, và không bao giờ thu lại. Đặt sàn 16px cho MỌI ô nhập chứ không riêng ô
    mã phòng — ô tên phòng, ô thêm tên, ô ghi chú đều dính đúng bẫy đó.
