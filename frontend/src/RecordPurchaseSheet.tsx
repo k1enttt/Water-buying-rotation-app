@@ -149,7 +149,7 @@ function SheetBody({
         </Group>
       </Group>
 
-      <Button variant="subtle" size="compact-sm" onClick={moreHandlers.toggle}>
+      <Button variant="outline" size="compact-sm" onClick={moreHandlers.toggle}>
         Tùy chọn khác · lùi ngày, ghi chú
       </Button>
       <Collapse expanded={showMore}>

@@ -222,39 +222,71 @@ function TurnCard({
   onNudge: () => void
 }) {
   // Giọng điệu không phán xét: "đang thiếu" chứ không phải "đang nợ" (§10.3).
-  const detail = `${isYou ? 'Bạn' : displayName} đang ${shortfallPhrase(shortfall, bottleLabel)}`
+  const detail = `đang ${shortfallPhrase(shortfall, bottleLabel)}`
 
+  // Thẻ này là câu trả lời cho mục tiêu M1 — "đến lượt ai" trong dưới một giây —
+  // nên nó là thứ DUY NHẤT trên Trang chủ được tô đặc. Bảng màu đơn sắc không có
+  // màu thứ hai để hút mắt, độ đặc là thứ còn lại để nói "đọc tôi trước".
+  //
+  // Tên người là chữ to nhất thẻ, không phải cụm "Tới lượt": câu hỏi cần trả lời
+  // là "ai", chứ không phải "chuyện gì".
   return (
-    <Card withBorder padding="md" bg={isYou ? 'var(--mantine-primary-color-light)' : undefined}>
-      <Group>
-        <Avatar name={displayName} color="initials" size="lg" />
-        <div style={{ flex: 1 }}>
-          <Text fw={700} fz="lg">
-            {isYou ? 'Tới lượt bạn' : `Tới lượt ${displayName}`}
-          </Text>
-          <Text size="sm" c="dimmed">
-            {detail}
-          </Text>
-        </div>
-      </Group>
+    <Card padding="lg" radius="md" bg="var(--mantine-primary-color-filled)" c="white" pos="relative" style={{ overflow: 'hidden' }}>
+      {/* Giọt nước trong logo, tràn mép phải để góc đó khỏi trống. Trắng 14% làm
+          nền chỗ đó sáng lên thành #3e5ffc — chữ trắng vẫn còn 4.9:1, vẫn qua AA
+          kể cả khi chữ đè lên hoạ tiết. aria-hidden vì nó thuần trang trí. */}
+      <Box
+        component="svg"
+        viewBox="0 0 512 512"
+        aria-hidden
+        pos="absolute"
+        style={{ right: -38, top: -54, width: 214, pointerEvents: 'none' }}
+      >
+        <path
+          fill="currentColor"
+          opacity={0.14}
+          d="M256 104c-8 0-15 4-19 11-13 21-42 71-58 108-11 26-17 48-17 68 0 52 42 94 94 94s94-42 94-94c0-20-6-42-17-68-16-37-45-87-58-108-4-7-11-11-19-11z"
+        />
+      </Box>
 
-      <Group mt="sm" gap="xs">
-        <Button variant="outline" size="sm" radius="xl" onClick={onWhy}>
-          Vì sao? →
-        </Button>
-        {/* Huých chỉ hiện khi không phải lượt mình. */}
-        {!isYou && (
+      <Box pos="relative">
+        <Text fz={11} fw={700} tt="uppercase" lts={1.2} c="brand.2">
+          Tới lượt
+        </Text>
+        <Text fz={31} fw={800} lh={1.1} truncate>
+          {isYou ? 'Bạn' : displayName}
+        </Text>
+        <Text size="sm" c="brand.2">
+          {detail}
+        </Text>
+
+        <Stack gap="xs" mt="md">
+          {/* Huých gửi thông báo đẩy thật — nó là hành động, không phải lối thoát.
+              Trước đây vẽ bằng variant="subtle" nên ra chữ brand[9] gần như đen,
+              không ai nhận ra bấm được. */}
+          {!isYou && (
+            <Button
+              variant="white"
+              radius="xl"
+              fullWidth
+              leftSection={<IconHandClick size={18} />}
+              onClick={onNudge}
+            >
+              Huých {displayName}
+            </Button>
+          )}
           <Button
-            variant="subtle"
-            size="sm"
+            // Còn mình Vì sao thì cho nó viền để không thành một dòng chữ lạc lõng.
+            variant={isYou ? 'outline' : 'subtle'}
+            color="white"
             radius="xl"
-            leftSection={<IconHandClick size={16} />}
-            onClick={onNudge}
+            fullWidth
+            onClick={onWhy}
           >
-            Huých {displayName}
+            Vì sao? →
           </Button>
-        )}
-      </Group>
+        </Stack>
+      </Box>
     </Card>
   )
 }

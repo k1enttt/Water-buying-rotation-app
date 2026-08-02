@@ -72,7 +72,7 @@ export function WhyModal({
             <Button onClick={() => navigate(`/r/${roomId}/history`)}>
               Xem lịch sử
             </Button>
-            <Button variant="subtle" onClick={onClose}>
+            <Button variant="outline" onClick={onClose}>
               Đóng
             </Button>
           </Group>

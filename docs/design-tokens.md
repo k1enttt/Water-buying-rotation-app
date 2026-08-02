@@ -24,8 +24,15 @@ hiện bằng cách vẽ, không bằng màu.
 | Mức | Vẽ thế nào | Dùng cho |
 |---|---|---|
 | **chính** | tô đặc brand, chữ trắng | Việc chính của màn. Mỗi màn một cái |
-| **phụ** | nền trong suốt, viền và chữ brand | Lối đi thứ hai, huỷ, quay lại |
-| **bỏ qua** | chỉ có chữ | Đóng, để sau, bỏ qua |
+| **phụ** | nền trong suốt, viền và chữ brand | Mọi nút chữ còn lại: lối đi thứ hai, huỷ, đóng, để sau |
+
+Nút **có chữ** chỉ có đúng hai mức trên. Không có mức thứ ba kiểu "chỉ có chữ,
+không viền" — thiếu viền thì không còn tín hiệu nào nói nó bấm được.
+
+Nút **chỉ có icon** (`ActionIcon`: chuông hộp thư, mũi tên đổi thứ tự, dấu ba
+chấm, nút quay lại) thì ngược lại — không đóng khung, vì viền quanh từng icon
+nhỏ làm màn hình đầy hộp. Icon lấy màu `brand` `9` `#021883`, gần như đen, và
+đó là đúng: icon công cụ là đồ dùng trung tính, không phải chỗ khoe thương hiệu.
 
 ---
 

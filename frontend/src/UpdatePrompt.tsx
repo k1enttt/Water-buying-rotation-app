@@ -19,7 +19,7 @@ export function UpdatePrompt() {
         <Group justify="space-between" wrap="nowrap">
           <Text size="sm">Có phiên bản mới.</Text>
           <Group gap="xs" wrap="nowrap">
-            <Button variant="subtle" size="sm" onClick={() => setNeedRefresh(false)}>
+            <Button variant="outline" size="sm" onClick={() => setNeedRefresh(false)}>
               Để sau
             </Button>
             <Button size="sm" onClick={() => updateServiceWorker(true)}>

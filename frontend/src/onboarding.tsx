@@ -379,7 +379,7 @@ export function CreateRoomPage() {
           </Text>
           <InvitePanel roomName={name} code={created.code} />
 
-          <Button variant="subtle" fullWidth onClick={() => navigate(`/r/${created.id}`)}>
+          <Button variant="outline" fullWidth onClick={() => navigate(`/r/${created.id}`)}>
             Để sau
           </Button>
         </Stack>
@@ -440,7 +440,7 @@ function SwitchRoomGate({
       <Button fullWidth mt="lg" onClick={onAccept}>
         Chuyển sang {invite.roomName}
       </Button>
-      <Button variant="subtle" fullWidth mt="xs" onClick={onDecline}>
+      <Button variant="outline" fullWidth mt="xs" onClick={onDecline}>
         Từ chối, ở lại {currentRoom.name}
       </Button>
     </Screen>
