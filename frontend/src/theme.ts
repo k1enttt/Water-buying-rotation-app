@@ -55,8 +55,10 @@ export const theme = createTheme({
 //   • đỏ tô đặc thành red[9] ở nền sáng (tốt lên: chữ trắng 5.5:1 thay vì 3.3:1)
 //     nhưng thành red[6] ở nền tối (xấu đi: 3.3:1). Ba chỗ nút/badge đỏ tô đặc
 //     ghim thẳng `red.8` để thoát.
-//   • biến -outline của amber ở nền tối rơi xuống amber[2]. Viền thẻ người tới
-//     lượt vì thế dùng --app-turn-border tự khai trong index.css.
+//   • sắc độ 9 của amber là màu nâu, nên mọi chỗ amber KHÔNG tô đặc (chữ Alert,
+//     viền outline) đều ra nâu. Không sửa được: vàng không làm chữ trên nền
+//     trắng nổi. Thay vào đó tránh để nâu chạm vàng kim — thẻ người tới lượt
+//     dùng nền pha loãng thay cho viền, badge chờ xác nhận dùng variant="light".
 
 declare module '@mantine/core' {
   export interface MantineThemeColorsOverride {

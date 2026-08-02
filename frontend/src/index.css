@@ -5,21 +5,6 @@ body,
   height: 100%;
 }
 
-/* Viền thẻ người tới lượt cần hai sắc độ amber khác nhau: nền sáng phải đậm vì
-   nền của đường viền là màu trắng của thẻ (amber[4] ở đó chỉ đạt 1.5:1), nền tối
-   thì amber[4] đã nổi 10.1:1.
-
-   Biến --mantine-color-amber-outline có sẵn từng làm đúng việc này, nhưng nó suy
-   ra từ primaryShade — đổi primaryShade.dark sang 6 là nó tụt xuống amber[2].
-   Khai riêng để viền không phụ thuộc vào một con số dành cho màu khác. */
-:root {
-  --app-turn-border: var(--mantine-color-amber-9);
-}
-
-[data-mantine-color-scheme='dark'] {
-  --app-turn-border: var(--mantine-color-amber-4);
-}
-
 /* Safari trên iOS tự phóng to cả trang khi focus vào ô nhập có cỡ chữ dưới
    16px, và không bao giờ thu lại. Đặt sàn 16px cho MỌI ô nhập chứ không riêng ô
    mã phòng — ô tên phòng, ô thêm tên, ô ghi chú đều dính đúng bẫy đó.

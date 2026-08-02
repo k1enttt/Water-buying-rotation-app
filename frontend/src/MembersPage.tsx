@@ -49,16 +49,17 @@ export function MembersPage() {
   return (
     <Stack gap="sm">
       {standings.map((s, i) => (
+        // Nền vàng nhạt chứ không phải viền vàng. Viền mảnh trên thẻ trắng buộc
+        // phải dùng amber sẫm mới đủ tương phản, mà amber sẫm là màu nâu — đặt
+        // cạnh badge vàng kim thì đọc ra hai màu khác nhau chứ không phải một
+        // màu đậm nhạt. Nền pha loãng giữ được đúng một amber trên màn hình.
         <Card
           key={s.membershipId}
           withBorder
           padding="sm"
-          style={
+          bg={
             s.membershipId === next?.next?.membershipId
-              ? // amber[9] ở nền sáng, amber[4] ở nền tối — xem index.css. Dùng
-                // amber[4] cho cả hai thì viền chỉ đạt 1.5:1 trên thẻ trắng, nhìn
-                // như lỗi hiển thị chứ không như dấu nhấn.
-                { borderColor: 'var(--app-turn-border)' }
+              ? 'var(--mantine-color-amber-light)'
               : undefined
           }
         >

@@ -85,7 +85,7 @@ export function PurchaseRow({
             </Badge>
           )}
           {purchase.status === 'pending' && (
-            <Badge size="xs" variant="outline" color="amber">
+            <Badge size="xs" variant="light" color="amber">
               chờ xác nhận
             </Badge>
           )}
