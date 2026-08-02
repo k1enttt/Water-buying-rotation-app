@@ -21,7 +21,7 @@ thì phần A có sẵn token để dùng.
 | A3 | Route chuyển quyền trưởng phòng |
 | A4 | Màn Thành viên: nhãn `★ trưởng phòng`, ẩn nút đổi thứ tự với thành viên thường |
 | A5 | Màn Cài đặt: dòng "Trưởng phòng", lời nhắn "nhắn ai" cho thành viên thường |
-| B | Bộ màu `petrol` + `amber` trong `theme.ts` |
+| B | Bộ màu trong `theme.ts` — đã xong, xem Phần B |
 
 **Ngoài phạm vi** — cố ý bỏ, không phải quên
 
@@ -151,8 +151,11 @@ và không ai sửa được `rooms` nữa để tự cứu.
 
 **Đổi ở `MembersPage.tsx`:**
 
-- Thẻ của người có `role === 'admin'` thêm `<Badge>★ trưởng phòng</Badge>`, màu
-  `amber`, đặt cạnh badge `tới lượt` hiện có (`MembersPage.tsx:68`).
+- Thẻ của người có `role === 'admin'` thêm `<Badge variant="light">★ trưởng
+  phòng</Badge>`, đặt cạnh badge `tới lượt` hiện có. **Làm khác đặc tả gốc:** bản
+  đầu ghi màu `amber`, nhưng bảng màu chốt lại là đơn sắc nên không còn màu đó.
+  Dùng `variant="light"` để phân biệt bằng độ đặc — tô đặc nghĩa là "việc của bạn
+  ngay bây giờ", nhãn này là thông tin nền.
 - Hai `ActionIcon` mũi tên (`MembersPage.tsx:76-103`) chỉ hiện khi người đang
   đăng nhập là admin. Thành viên thường không thấy — **ẩn hẳn chứ không
   `disabled`**: nút xám vẫn nói "bạn có thể làm được, chỉ là chưa", sai thông điệp.
@@ -171,8 +174,10 @@ giống hệt nhau.
 - Nội dung: `display_name` của membership có `role === 'admin'`. Nhiều admin thì
   nối bằng `, ` — thực tế sau A.4 luôn là một người.
 - Trưởng phòng thấy `An (bạn) ▸`, bấm được → mở modal chuyển quyền.
-- Thành viên thường thấy `An`, không bấm được, viền `amber` để hút mắt đúng như
-  mockup 12b.
+- Thành viên thường thấy `An` trong một khối chỉ đọc. **Làm khác đặc tả gốc:**
+  bản đầu ghi viền `amber` để hút mắt. Bỏ vì hai lẽ — không còn màu amber, và
+  trong app này màu brand nghĩa là "bấm được", tô viền brand lên một khối không
+  bấm được là nói dối. Tên đã lặp lại ngay ở câu Alert bên dưới nên vẫn đủ nổi.
 
 **Sửa lời Alert** (`SettingsPage.tsx:165`) từ
 `Chỉ admin của phòng mới đổi được những mục này`
@@ -207,8 +212,11 @@ Go, `backend/internal/api/transfer_test.go`, theo khuôn `leave_test.go`:
 | `TestTransferAdminRejectsVirtualMember` | 400 khi `user == ""` |
 | `TestTransferAdminRejectsSelf` | 400 |
 
-Thêm vào `routes_test.go` một test rule: thành viên thường `PATCH`
-`memberships` của người khác → 403. Đây là test canh cái lỗ ở A.1; thiếu nó thì
+Thêm một test rule: thành viên thường `PATCH` `memberships` của người khác phải
+bị chặn. **Làm khác đặc tả gốc:** đặt ở `transfer_test.go` chứ không phải
+`routes_test.go`, vì nó cùng mối quan tâm với route chuyển quyền. Đã kiểm test
+này thật sự đỏ khi gỡ migration — không có rule thì cả ba đòn trả HTTP 200 và
+dữ liệu hỏng thật. Đây là test canh cái lỗ ở A.1; thiếu nó thì
 một migration sau lỡ tay mở lại rule mà không ai biết.
 
 ## A.8 Kiểm bằng tay
@@ -227,27 +235,11 @@ vai phải đảo hoàn toàn ở cả hai.
 
 # Phần B — Bộ màu chủ đạo
 
-Chốt `petrol` `#00555a` làm primary, `amber` `#ffc94b` làm accent, đỏ của Mantine
-làm danger.
+**Đã xong.** Bộ màu chốt cuối cùng khác hẳn thứ ghi trong bản đầu của đặc tả
+này: một màu đơn sắc `#1e45fc`, bỏ chế độ tối, màu ngữ nghĩa giữ nguyên bảng
+Mantine. Chi tiết ở [`docs/design-tokens.md`](../../design-tokens.md).
 
-**Bộ màu là [`docs/design-tokens.md`](../../design-tokens.md)** — thang màu và
-sắc độ dùng cho từng chỗ. Không chép lại ở đây để khỏi có hai bản lệch nhau.
-
-Việc phải làm trong phần này:
-
-| # | Việc |
-|---|---|
-| B1 | `frontend/src/theme.ts` — khai hai thang màu |
-| B2 | Gắn theme vào `MantineProvider` (`main.tsx:106`) |
-| B3 | `MembersPage.tsx:59,68` — viền thẻ và badge `tới lượt` đổi sang amber |
-
-Một ràng buộc đã biết và chưa có lời giải: Mantine sinh
-`--mantine-color-<tên>-filled` cho mọi màu bằng chung một `primaryShade`
-(`get-css-color-variables.mjs:12`), mà petrol cần sắc độ `9` còn amber cần `4`.
-Phải tìm hiểu cơ chế custom theme của Mantine trước khi viết `theme.ts`.
-
-Không thêm token spacing / bo góc / cỡ chữ — dùng mặc định Mantine. Giữ nguyên
-các sàn kích thước cảm ứng đã có trong `index.css`.
+Đường đi tới đó có ghi lại trong lịch sử git, từ `53146a1` tới `fb5f6ea`.
 
 ---
 
@@ -271,7 +263,7 @@ các sàn kích thước cảm ứng đã có trong `index.css`.
 | `backend/internal/api/rooms.go` | Đăng ký route `/rooms/{id}/transfer` |
 | `backend/internal/api/routes_test.go` | Test rule `memberships` |
 | `frontend/src/queries.ts` | `useTransferAdmin`; ghi chú lại `useSwapRotation` giờ là admin-only |
-| `frontend/src/MembersPage.tsx` | A.5 + màu amber |
+| `frontend/src/MembersPage.tsx` | A.5 |
 | `frontend/src/SettingsPage.tsx` | A.6 |
 | `frontend/src/main.tsx` | Gắn theme |
 
@@ -283,7 +275,10 @@ các sàn kích thước cảm ứng đã có trong `index.css`.
 
 ## Thứ tự làm
 
-Phần B trước — nó độc lập, và làm xong thì phần A có sẵn `amber` để dùng ở nhãn
-★ và badge. Trong phần A thì A.3 (siết rule) trước A.5 (ẩn mũi tên): sửa lỗ bảo
-mật trước, chỉnh giao diện sau, để nếu phải dừng giữa chừng thì thứ còn dang dở
-là cái vô hại.
+Phần B trước — nó độc lập, và làm xong thì phần A có sẵn token màu để dùng.
+Trong phần A thì A.3 (siết rule) trước A.5 (ẩn mũi tên): sửa lỗ bảo mật trước,
+chỉnh giao diện sau, để nếu phải dừng giữa chừng thì thứ còn dang dở là cái vô
+hại.
+
+**Đã làm theo đúng thứ tự đó.** Phần B ở `fb5f6ea`, phần A ở `dad191f`
+(backend) và `70ccb43` (frontend).
