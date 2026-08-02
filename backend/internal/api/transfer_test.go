@@ -181,3 +181,74 @@ func TestMemberCannotWriteOtherMembership(t *testing.T) {
 		t.Error("purchase_count của An bị ghi đè")
 	}
 }
+
+// Chủ phòng rời đi thì owner phải theo người thay.
+//
+// DeleteRule của rooms chỉ xét owner, nên bỏ sót là đảo ngược quyền xoá phòng.
+// Kiểm bằng chính lệnh DELETE chứ không chỉ so trường owner: cái đáng canh là
+// hậu quả, không phải giá trị trung gian.
+func TestOwnerFollowsAdminWhenOwnerLeaves(t *testing.T) {
+	app := newTestApp(t)
+	h := newTestServer(t, app)
+	roomID, _, anUser, binh, binhUser := seedRoomWithMember(t, app, h)
+
+	if w, _ := do(t, h, "POST", "/api/rooms/"+roomID+"/leave", tokenFor(t, anUser), `{}`); w.Code != http.StatusOK {
+		t.Fatalf("An rời phòng: HTTP %d", w.Code)
+	}
+
+	room := roomOf(t, app, roomID)
+	if got := room.GetString("owner"); got != binhUser.Id {
+		t.Errorf("owner = %q, muốn chuyển sang Bình %q", got, binhUser.Id)
+	}
+	if got := roleOf(t, app, binh.Id); got != "admin" {
+		t.Errorf("role của Bình = %q, muốn admin", got)
+	}
+
+	// An đã rời phòng, không được xoá phòng nữa.
+	if w, _ := do(t, h, "DELETE", "/api/collections/rooms/records/"+roomID, tokenFor(t, anUser), ""); w.Code < 400 {
+		t.Errorf("An đã rời mà vẫn xoá được phòng: HTTP %d", w.Code)
+	}
+	// Bình đang là trưởng phòng, phải xoá được.
+	if w, _ := do(t, h, "DELETE", "/api/collections/rooms/records/"+roomID, tokenFor(t, binhUser), ""); w.Code >= 400 {
+		t.Errorf("trưởng phòng Bình không xoá được phòng: HTTP %d", w.Code)
+	}
+}
+
+// Ca thứ hai: chủ phòng rời đi trong khi phòng VẪN CÒN admin khác.
+//
+// Nhánh nâng người ở lâu nhất trong leave.go không chạy vì admin_users chưa
+// rỗng, nên nếu điều kiện chuyển owner bám vào "có nâng ai không" thì ca này lọt.
+//
+// Phải dựng trạng thái hai admin bằng tay: route chuyển quyền luôn hạ admin cũ
+// nên không đi qua nó mà tạo ra được. Trạng thái này có thật trong dữ liệu cũ —
+// schema cho phép admin_users tới 20 phần tử.
+func TestOwnerMovesWhenOwnerLeavesButAnotherAdminRemains(t *testing.T) {
+	app := newTestApp(t)
+	h := newTestServer(t, app)
+	roomID, _, anUser, binh, binhUser := seedRoomWithMember(t, app, h)
+
+	binhRec, err := app.FindRecordById("memberships", binh.Id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	binhRec.Set("role", "admin")
+	if err := app.Save(binhRec); err != nil {
+		t.Fatal(err)
+	}
+	room := roomOf(t, app, roomID)
+	room.Set("admin_users", []string{anUser.Id, binhUser.Id})
+	if err := app.Save(room); err != nil {
+		t.Fatal(err)
+	}
+
+	if w, _ := do(t, h, "POST", "/api/rooms/"+roomID+"/leave", tokenFor(t, anUser), `{}`); w.Code != http.StatusOK {
+		t.Fatalf("An rời phòng: HTTP %d", w.Code)
+	}
+
+	if got := roomOf(t, app, roomID).GetString("owner"); got != binhUser.Id {
+		t.Errorf("owner = %q, muốn chuyển sang Bình %q", got, binhUser.Id)
+	}
+	if w, _ := do(t, h, "DELETE", "/api/collections/rooms/records/"+roomID, tokenFor(t, anUser), ""); w.Code < 400 {
+		t.Errorf("An đã rời mà vẫn xoá được phòng: HTTP %d", w.Code)
+	}
+}
