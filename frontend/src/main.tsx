@@ -18,6 +18,7 @@ import { ClaimPage, CreateRoomPage, StartPage } from './onboarding'
 import { pb, useAuthUser } from './pocketbase'
 import { useRooms } from './queries'
 import { Shell } from './Shell'
+import { theme } from './theme'
 import { rememberedRoom } from './lastRoom'
 
 const queryClient = new QueryClient({
@@ -81,7 +82,7 @@ function RoomResolver() {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <MantineProvider defaultColorScheme="auto">
+    <MantineProvider theme={theme} defaultColorScheme="auto">
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <Routes>

@@ -55,7 +55,10 @@ export function MembersPage() {
           padding="sm"
           style={
             s.membershipId === next?.next?.membershipId
-              ? { borderColor: 'var(--mantine-primary-color-filled)' }
+              ? // Biến -outline tự đổi theo chế độ: amber[9] ở nền sáng, amber[4] ở
+                // nền tối. Dùng amber[4] cho cả hai thì viền chỉ đạt 1.5:1 trên thẻ
+                // trắng — nhìn như lỗi hiển thị chứ không như dấu nhấn.
+                { borderColor: 'var(--mantine-color-amber-outline)' }
               : undefined
           }
         >
@@ -65,7 +68,13 @@ export function MembersPage() {
               <Text size="sm" fw={600} truncate>
                 {s.isYou ? `${s.displayName} (bạn)` : s.displayName}
               </Text>
-              {s.membershipId === next?.next?.membershipId && <Badge size="xs">tới lượt</Badge>}
+              {/* Ghim sắc độ 4: `color="amber"` sẽ đi qua biến -filled và ăn theo
+                  primaryShade, tức ra amber[9] nâu sẫm chứ không phải màu đã chốt. */}
+              {s.membershipId === next?.next?.membershipId && (
+                <Badge size="xs" color="amber.4">
+                  tới lượt
+                </Badge>
+              )}
               {!s.eligible && (
                 <Badge size="xs" variant="default">
                   🏖 vắng mặt

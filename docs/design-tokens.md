@@ -40,11 +40,11 @@ Mỗi màu trải thành 10 sắc độ, `0` nhạt nhất tới `9` đậm nh�
 |---|---|---|---|
 | Nút chính, tab đang chọn, thanh tiến độ, avatar | petrol `9` `#00555a` | petrol `8` `#067980` | trắng |
 | Badge `tới lượt` · nhãn `★ trưởng phòng` | amber `4` `#ffc94b` | amber `4` `#ffc94b` | đen |
-| Viền thẻ người tới lượt | amber `8` `#ac7800` | amber `4` `#ffc94b` | — |
+| Viền thẻ người tới lượt | amber `9` `#855d00` | amber `4` `#ffc94b` | — |
 | Rời phòng · xoá · bản ghi bị phản đối · lỗi lưu | đỏ Mantine | đỏ Mantine | trắng |
 
 Ba chỗ khiến sắc độ phải đổi theo nền:
 
 - **Amber luôn đi với mực đen.** Chữ trắng trên `#ffc94b` chỉ đạt `1.5:1`; chữ đen đạt `11.4:1`.
 - **Petrol nhạt đi ở nền tối.** `#00555a` trên nền `#242424` chỉ đạt `1.8:1`; sắc độ `8` đạt `3.0:1`.
-- **Viền amber đậm lên ở nền sáng.** Nền của đường viền là màu trắng của thẻ, nên `#ffc94b` chỉ đạt `1.5:1`; sắc độ `8` đạt `3.9:1`.
+- **Viền amber đậm lên ở nền sáng.** Nền của đường viền là màu trắng của thẻ, nên `#ffc94b` chỉ đạt `1.5:1`; sắc độ `9` đạt `5.9:1`.
