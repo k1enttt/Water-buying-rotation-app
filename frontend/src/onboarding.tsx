@@ -171,7 +171,7 @@ export function StartPage() {
             <Text size="sm" c="dimmed" mb="sm">
               Không cần ai cài app trước.
             </Text>
-            <Button variant="light" fullWidth onClick={() => navigate('/create')}>
+            <Button variant="outline" fullWidth onClick={() => navigate('/create')}>
               + Tạo phòng mới
             </Button>
           </Card>
@@ -257,7 +257,7 @@ export function CreateRoomPage() {
           />
           <Group gap="xs">
             {NAME_SUGGESTIONS.map((s) => (
-              <Button key={s} variant="default" size="compact-sm" onClick={() => setName(s)}>
+              <Button key={s} variant="outline" size="compact-sm" onClick={() => setName(s)}>
                 {s}
               </Button>
             ))}

@@ -17,7 +17,15 @@ màu; các màu mang nghĩa khác giữ nguyên bảng mặc định của Manti
 | **neutral** | `gray` của Mantine | Chữ, nền, viền, trạng thái nghỉ |
 
 Brand là màu duy nhất hút mắt. Không có màu nhấn thứ hai — thứ tự quan trọng thể
-hiện bằng **tô đặc so với tô nhạt** của chính brand.
+hiện bằng cách vẽ, không bằng màu.
+
+**Ba mức nút, không có mức thứ tư:**
+
+| Mức | Vẽ thế nào | Dùng cho |
+|---|---|---|
+| **chính** | tô đặc brand, chữ trắng | Việc chính của màn. Mỗi màn một cái |
+| **phụ** | nền trong suốt, viền và chữ brand | Lối đi thứ hai, huỷ, quay lại |
+| **bỏ qua** | chỉ có chữ | Đóng, để sau, bỏ qua |
 
 ---
 
@@ -38,7 +46,8 @@ Mã đã chốt nằm ở sắc độ **6**, đúng chỗ Mantine mặc định 
 | Nút chính · tab đang chọn · thanh tiến độ · avatar | brand `6` `#1e45fc` | trắng |
 | Badge `tới lượt` · nhãn `★ trưởng phòng` | brand `6` `#1e45fc` | trắng |
 | Viền thẻ người tới lượt | brand `6` `#1e45fc` | — |
-| Nút phụ (`variant="light"`) · nền thẻ "bạn" · hộp thư chưa đọc | brand `1` `#d1d7f6` | brand `9` `#021883` |
+| Nút phụ — viền và chữ, nền trong suốt | brand `6` `#1e45fc` | — |
+| Nền thẻ "bạn" · hộp thư chưa đọc | brand `1` `#d1d7f6` | — |
 | Dải nhắc · badge `chờ xác nhận` · thẻ chờ xác nhận | vàng Mantine | — |
 | Rời phòng · xoá · bản ghi bị phản đối · lỗi lưu | đỏ Mantine | trắng |
 | Màu thanh trình duyệt · icon PWA | `#1e45fc` | — |

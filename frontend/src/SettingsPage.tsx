@@ -118,7 +118,7 @@ export function SettingsPage() {
               của Group kéo nó cao bằng ô mã. Trên màn hẹp bỏ chữ, giữ lại nhãn cho
               trình đọc màn hình — icon một mình không nói được gì. */}
           <Button
-            variant="light"
+            variant="outline"
             h="auto"
             px={narrow ? 'md' : undefined}
             aria-label="Mời người vào phòng"

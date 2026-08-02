@@ -141,7 +141,7 @@ function PushPermission({
   if (state === 'default') {
     return (
       <Button
-        variant="light"
+        variant="outline"
         leftSection={<IconBellRinging size={18} />}
         loading={busy}
         onClick={onAsk}

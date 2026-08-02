@@ -63,7 +63,7 @@ function CodeBox({ code }: { code: string }) {
     <>
       <CopyButton value={code} timeout={2000}>
         {({ copied, copy }) => (
-          <Button variant={copied ? 'light' : 'default'} size="lg" onClick={copy}>
+          <Button variant={copied ? 'filled' : 'outline'} size="lg" onClick={copy}>
             <Text ff="monospace" fz={26} fw={700} lts={6}>
               {copied ? 'Đã sao chép' : code}
             </Text>
@@ -112,7 +112,7 @@ export function ShareInviteButton({
   return (
     <Button
       fullWidth={fullWidth}
-      variant={copied ? 'light' : 'filled'}
+      variant={copied ? 'outline' : 'filled'}
       leftSection={copied ? <IconCheck size={18} /> : <IconShare size={18} />}
       onClick={share}
     >

@@ -60,7 +60,7 @@ export function ConfirmCard({
               <Button
                 size="xs"
                 radius="xl"
-                variant="default"
+                variant="outline"
                 leftSection={<IconQuestionMark size={14} />}
                 loading={dispute.isPending && dispute.variables === p.id}
                 onClick={() => dispute.mutate(p.id)}

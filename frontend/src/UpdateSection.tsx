@@ -81,7 +81,7 @@ export function UpdateSection() {
           }
         </Text>
         <Button
-          variant="default"
+          variant="outline"
           leftSection={<IconRefresh size={16} />}
           loading={state === 'checking'}
           onClick={check}

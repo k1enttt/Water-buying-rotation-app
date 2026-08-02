@@ -44,7 +44,7 @@ export function PushPrompt({ opened, onClose }: { opened: boolean; onClose: () =
           </Alert>
         )}
         <Group justify="flex-end">
-          <Button variant="default" onClick={later}>
+          <Button variant="outline" onClick={later}>
             Để sau
           </Button>
           <Button loading={busy} onClick={allow}>

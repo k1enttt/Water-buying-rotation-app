@@ -197,7 +197,7 @@ export function VoidModal({
           </Alert>
         )}
         <Group justify="flex-end">
-          <Button variant="default" onClick={close}>
+          <Button variant="outline" onClick={close}>
             Thôi
           </Button>
           <Button

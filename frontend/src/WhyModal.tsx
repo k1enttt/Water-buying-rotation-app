@@ -69,7 +69,7 @@ export function WhyModal({
           <Divider />
 
           <Group grow>
-            <Button variant="default" onClick={() => navigate(`/r/${roomId}/history`)}>
+            <Button onClick={() => navigate(`/r/${roomId}/history`)}>
               Xem lịch sử
             </Button>
             <Button variant="subtle" onClick={onClose}>

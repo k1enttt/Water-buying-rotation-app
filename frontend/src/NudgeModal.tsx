@@ -80,7 +80,7 @@ export function NudgeModal({
               </Alert>
             )}
             <Group justify="flex-end">
-              <Button variant="default" onClick={onClose}>
+              <Button variant="outline" onClick={onClose}>
                 Thôi
               </Button>
               <Button loading={nudge.isPending} disabled={!note.trim()} onClick={send}>

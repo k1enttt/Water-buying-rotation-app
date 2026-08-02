@@ -239,7 +239,7 @@ function TurnCard({
       </Group>
 
       <Group mt="sm" gap="xs">
-        <Button variant="light" size="sm" radius="xl" onClick={onWhy}>
+        <Button variant="outline" size="sm" radius="xl" onClick={onWhy}>
           Vì sao? →
         </Button>
         {/* Huých chỉ hiện khi không phải lượt mình. */}

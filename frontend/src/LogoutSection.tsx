@@ -46,7 +46,7 @@ export function LogoutSection() {
           {user?.email}
         </Text>
         <Button
-          variant="default"
+          variant="outline"
           leftSection={<IconLogout size={18} />}
           loading={busy}
           onClick={logout}

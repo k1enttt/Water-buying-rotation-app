@@ -37,8 +37,8 @@ export function LeaveRoomSection({
         Rời phòng
       </Text>
       <Button
-        variant="light"
-        color="red"
+        variant="outline"
+        color="red.8"
         leftSection={<IconLogout size={18} />}
         onClick={handlers.open}
       >
@@ -67,7 +67,7 @@ export function LeaveRoomSection({
           {leave.isError && <Alert color="red">Rời phòng chưa được. Thử lại nhé.</Alert>}
 
           <Group justify="flex-end">
-            <Button variant="default" onClick={handlers.close}>
+            <Button variant="outline" onClick={handlers.close}>
               Ở lại
             </Button>
             <Button color="red" loading={leave.isPending} onClick={confirm}>
