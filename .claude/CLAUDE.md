@@ -9,4 +9,4 @@ Client không bao giờ được ghi trực tiếp vào `turn_ledger`. API rule 
 ## Rules (`.claude/rules/`)
 
 - `naming-conventions.md` — mã tiếng Anh, chữ tiếng Việt: tên hàm/biến/type/component/collection/route/file phải tiếng Anh; comment, chuỗi UI, commit message, docs thì tiếng Việt
-- `comments.md` — mã nói làm gì, comment nói vì sao: không kể lại thay đổi, không nói miệng thay cho ràng buộc, không chép lại điều mã đã nói
+- `comments.md` — mã nói làm gì, comment nói vì sao. Không mô tả thiết kế giao diện, không kể lại thay đổi, không chép lại điều mã đã nói. Ngược lại phải ghi mục đích vô hình của một khai báo, và điều kiện đo được của một con số
