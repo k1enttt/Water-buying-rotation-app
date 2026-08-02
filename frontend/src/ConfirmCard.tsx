@@ -29,7 +29,7 @@ export function ConfirmCard({
   if (!purchases.length) return null
 
   return (
-    <Card withBorder padding="md" bg="var(--mantine-color-yellow-light)">
+    <Card withBorder padding="md" bg="var(--mantine-color-amber-light)">
       <Stack gap="sm">
         <Text size="xs" tt="uppercase" fw={700} c="dimmed">
           Chờ bạn xác nhận

@@ -38,7 +38,7 @@ export function PushPrompt({ opened, onClose }: { opened: boolean; onClose: () =
           chuông trong app, chỉ là không được báo khi đang đóng app.
         </Text>
         {failed && (
-          <Alert color="yellow">
+          <Alert color="amber">
             Chưa bật được. Nếu bạn dùng iPhone, cần thêm app vào Màn hình chính trước thì Safari mới
             cho nhận thông báo.
           </Alert>

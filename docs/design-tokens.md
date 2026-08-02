@@ -14,6 +14,12 @@
 
 Amber chỉ dùng cho nhãn và dấu nhấn. Nút bấm luôn là petrol hoặc đỏ.
 
+App không dùng màu vàng nào khác ngoài amber — cả nhắc nhở lẫn trạng thái chờ
+đều là amber. Hai nhóm phân biệt bằng **độ đặc**, không bằng màu:
+
+- **Tô đặc** = việc của bạn ngay bây giờ — `tới lượt`, `★ trưởng phòng`.
+- **Nhạt hoặc chỉ có viền** = thông tin nền — dải nhắc, `chờ xác nhận`.
+
 ---
 
 ## Hai thang màu
@@ -22,9 +28,9 @@ Mỗi màu trải thành 10 sắc độ, `0` nhạt nhất tới `9` đậm nh�
 
 **petrol** — mã đã chốt nằm ở sắc độ **9**
 
-| 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | **9** |
+| 0 | 1 | 2 | 3 | 4 | 5 | **6** | 7 | 8 | **9** |
 |---|---|---|---|---|---|---|---|---|---|
-| `#f3f6f6` | `#d7e5e6` | `#b6d8da` | `#92cfd3` | `#68cad0` | `#3bc8d1` | `#20b6bf` | `#119aa2` | `#067980` | **`#00555a`** |
+| `#ebfdfe` | `#c1f9fc` | `#96f5fb` | `#6cf1f9` | `#41edf7` | `#16e9f5` | **`#09cbd6`** | `#07a3ac` | `#057a81` | **`#00555a`** |
 
 **amber** — mã đã chốt nằm ở sắc độ **4**
 
@@ -38,13 +44,14 @@ Mỗi màu trải thành 10 sắc độ, `0` nhạt nhất tới `9` đậm nh�
 
 | Chỗ | Nền sáng | Nền tối | Màu mực |
 |---|---|---|---|
-| Nút chính, tab đang chọn, thanh tiến độ, avatar | petrol `9` `#00555a` | petrol `8` `#067980` | trắng |
+| Nút chính, tab đang chọn, thanh tiến độ, avatar | petrol `9` `#00555a` | petrol `6` `#09cbd6` | trắng ở nền sáng, **đen** ở nền tối |
 | Badge `tới lượt` · nhãn `★ trưởng phòng` | amber `4` `#ffc94b` | amber `4` `#ffc94b` | đen |
 | Viền thẻ người tới lượt | amber `9` `#855d00` | amber `4` `#ffc94b` | — |
+| Dải nhắc · badge `chờ xác nhận` · thẻ chờ xác nhận | nền amber `1`, chữ amber `9` | nền amber `9` tối lại, chữ amber `0` | — |
 | Rời phòng · xoá · bản ghi bị phản đối · lỗi lưu | đỏ Mantine | đỏ Mantine | trắng |
 
 Ba chỗ khiến sắc độ phải đổi theo nền:
 
 - **Amber luôn đi với mực đen.** Chữ trắng trên `#ffc94b` chỉ đạt `1.5:1`; chữ đen đạt `11.4:1`.
-- **Petrol nhạt đi ở nền tối.** `#00555a` trên nền `#242424` chỉ đạt `1.8:1`; sắc độ `8` đạt `3.0:1`.
+- **Petrol sáng hẳn lên ở nền tối, và đảo cả màu mực.** `#00555a` trên nền `#242424` chỉ đạt `1.8:1`; sắc độ `6` đạt `7.8:1`, nhưng nó sáng nên phải đổi sang mực đen (`10.5:1`).
 - **Viền amber đậm lên ở nền sáng.** Nền của đường viền là màu trắng của thẻ, nên `#ffc94b` chỉ đạt `1.5:1`; sắc độ `9` đạt `5.9:1`.

@@ -70,7 +70,9 @@ export function LeaveRoomSection({
             <Button variant="default" onClick={handlers.close}>
               Ở lại
             </Button>
-            <Button color="red" loading={leave.isPending} onClick={confirm}>
+            {/* Ghim sắc độ: `color="red"` đi qua biến -filled nên ăn theo
+                primaryShade, ra red[6] ở nền tối và chữ trắng chỉ còn 3.3:1. */}
+            <Button color="red.8" loading={leave.isPending} onClick={confirm}>
               Rời phòng
             </Button>
           </Group>

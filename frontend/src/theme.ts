@@ -1,4 +1,9 @@
-import { createTheme, type DefaultMantineColor, type MantineColorsTuple } from '@mantine/core'
+import {
+  createTheme,
+  virtualColor,
+  type DefaultMantineColor,
+  type MantineColorsTuple,
+} from '@mantine/core'
 
 /**
  * Bộ màu của app. Bảng tra đầy đủ ở `docs/design-tokens.md`.
@@ -7,9 +12,9 @@ import { createTheme, type DefaultMantineColor, type MantineColorsTuple } from '
  * nằm ở petrol[9] (#00555a) và amber[4] (#ffc94b) — hai bậc khác nhau, và đó là
  * lý do phải đặt primaryShade bên dưới.
  */
-const petrol: MantineColorsTuple = [
-  '#f3f6f6', '#d7e5e6', '#b6d8da', '#92cfd3', '#68cad0',
-  '#3bc8d1', '#20b6bf', '#119aa2', '#067980', '#00555a',
+const petrolRamp: MantineColorsTuple = [
+  '#ebfdfe', '#c1f9fc', '#96f5fb', '#6cf1f9', '#41edf7',
+  '#16e9f5', '#09cbd6', '#07a3ac', '#057a81', '#00555a',
 ]
 
 const amber: MantineColorsTuple = [
@@ -18,28 +23,43 @@ const amber: MantineColorsTuple = [
 ]
 
 export const theme = createTheme({
-  colors: { petrol, amber },
+  colors: {
+    petrolRamp,
+    amber,
+    // petrol phải là virtualColor dù hai chế độ dùng chung một thang màu.
+    //
+    // Lý do nằm ở chỗ Mantine chọn màu mực: với màu thường, resolver gọi
+    // parseThemeColor KHÔNG truyền colorScheme, nên mực luôn suy ra từ sắc độ của
+    // nền sáng và ra một giá trị tĩnh. Nền sáng là #00555a nên nó chốt mực trắng
+    // — rồi đem nguyên mực trắng đó đặt lên #09cbd6 ở nền tối, còn 1.9:1.
+    //
+    // virtualColor đi nhánh khác: Mantine sinh biến -contrast riêng cho từng chế
+    // độ qua getVirtualColorContrast, và hàm này CÓ truyền colorScheme. Nhờ vậy
+    // nền sáng ra mực trắng, nền tối ra mực đen.
+    petrol: virtualColor({ name: 'petrol', light: 'petrolRamp', dark: 'petrolRamp' }),
+  },
   primaryColor: 'petrol',
 
-  // Mantine tô đặc bằng sắc độ 6 nếu không nói gì, mà sắc độ 6 của petrol là
-  // #20b6bf — xanh cyan sáng, không phải màu đã chốt. Nền tối thì ngược lại:
-  // #00555a đặt trên nền #242424 chỉ đạt 1.8:1, nút gần như tàng hình, nên phải
-  // nhích lên sắc độ 8 (#067980, nổi 3.0:1, chữ trắng 5.2:1).
-  primaryShade: { light: 9, dark: 8 },
+  // Mantine tô đặc bằng sắc độ 6 nếu không nói gì, mà mã đã chốt nằm ở sắc độ 9.
+  // Nền tối thì ngược lại: #00555a đặt trên nền #242424 chỉ nổi 1.8:1, nút gần
+  // như tàng hình, nên quay về sắc độ 6 (#09cbd6, nổi 7.8:1, mực đen 9.9:1).
+  primaryShade: { light: 9, dark: 6 },
 
-  // Chọn mực trắng hay đen theo độ sáng của nền. Petrol 0.072 → mực trắng, amber
-  // 0.635 → mực đen; ngưỡng mặc định 0.3 xử lý đúng cả hai nên không chỉnh.
-  // Không có nó thì badge amber lấy chữ trắng mặc định và tụt xuống 1.5:1.
+  // Chọn mực trắng hay đen theo độ sáng của nền. Không có nó thì badge amber lấy
+  // chữ trắng mặc định và tụt xuống 1.5:1.
   autoContrast: true,
 })
 
-// primaryShade áp cho MỌI màu chứ không riêng primary, nên đỏ cảnh báo cũng nhảy
-// từ red[6] sang red[9] ở nền sáng. Nhận có chủ đích: chữ trắng trên #c92a2a đạt
-// 5.5:1 thay vì 3.3:1 của #fa5252, tức vá luôn một lỗi tương phản sẵn có. Chế độ
-// tối không đổi vì mặc định của Mantine vốn đã là 8.
+// primaryShade áp cho MỌI màu chứ không riêng primary. Hai hệ quả đã xử lý:
+//
+//   • đỏ tô đặc thành red[9] ở nền sáng (tốt lên: chữ trắng 5.5:1 thay vì 3.3:1)
+//     nhưng thành red[6] ở nền tối (xấu đi: 3.3:1). Ba chỗ nút/badge đỏ tô đặc
+//     ghim thẳng `red.8` để thoát.
+//   • biến -outline của amber ở nền tối rơi xuống amber[2]. Viền thẻ người tới
+//     lượt vì thế dùng --app-turn-border tự khai trong index.css.
 
 declare module '@mantine/core' {
   export interface MantineThemeColorsOverride {
-    colors: Record<'petrol' | 'amber' | DefaultMantineColor, MantineColorsTuple>
+    colors: Record<'petrol' | 'petrolRamp' | 'amber' | DefaultMantineColor, MantineColorsTuple>
   }
 }

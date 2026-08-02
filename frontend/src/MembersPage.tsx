@@ -55,10 +55,10 @@ export function MembersPage() {
           padding="sm"
           style={
             s.membershipId === next?.next?.membershipId
-              ? // Biến -outline tự đổi theo chế độ: amber[9] ở nền sáng, amber[4] ở
-                // nền tối. Dùng amber[4] cho cả hai thì viền chỉ đạt 1.5:1 trên thẻ
-                // trắng — nhìn như lỗi hiển thị chứ không như dấu nhấn.
-                { borderColor: 'var(--mantine-color-amber-outline)' }
+              ? // amber[9] ở nền sáng, amber[4] ở nền tối — xem index.css. Dùng
+                // amber[4] cho cả hai thì viền chỉ đạt 1.5:1 trên thẻ trắng, nhìn
+                // như lỗi hiển thị chứ không như dấu nhấn.
+                { borderColor: 'var(--app-turn-border)' }
               : undefined
           }
         >
