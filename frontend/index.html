@@ -8,6 +8,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- brand[6], khớp docs/design-tokens.md. -->
     <meta name="theme-color" content="#1e45fc" />
+    <!-- App không có chế độ tối. Mantine đặt color-scheme qua CSS, nhưng đó là
+         sau khi CSS nạp — trước đó trình duyệt vẫn theo hệ điều hành và vẽ ô
+         nhập, thanh cuộn màu tối một nhịp. Khai ở đây thì không có nhịp đó. -->
+    <meta name="color-scheme" content="light" />
     <!-- iOS không lấy icon từ manifest, phải chỉ riêng ở đây. Đúng đường này mới
          thêm được vào Màn hình chính, và đó lại là điều kiện bắt buộc để Web Push
          chạy trên iPhone (Safari 16.4+). -->

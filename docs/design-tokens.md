@@ -43,7 +43,7 @@ Mã đã chốt nằm ở sắc độ **6**, đúng chỗ Mantine mặc định 
 
 | Chỗ | Màu | Mực |
 |---|---|---|
-| Nút chính · tab đang chọn · thanh tiến độ · avatar | brand `6` `#1e45fc` | trắng |
+| Nút chính · tab đang chọn · thanh tiến độ | brand `6` `#1e45fc` | trắng |
 | Badge `tới lượt` · nhãn `★ trưởng phòng` | brand `6` `#1e45fc` | trắng |
 | Viền thẻ người tới lượt | brand `6` `#1e45fc` | — |
 | Nút phụ — viền và chữ, nền trong suốt | brand `6` `#1e45fc` | — |
@@ -51,6 +51,12 @@ Mã đã chốt nằm ở sắc độ **6**, đúng chỗ Mantine mặc định 
 | Dải nhắc · badge `chờ xác nhận` · thẻ chờ xác nhận | vàng Mantine | — |
 | Rời phòng · xoá · bản ghi bị phản đối · lỗi lưu | đỏ Mantine | trắng |
 | Màu thanh trình duyệt · icon PWA | `#1e45fc` | — |
+| Avatar | Mantine tự sinh từ tên (`color="initials"`) | — |
+
+Avatar cố ý nằm ngoài bảng màu: màu ở đó dùng để **phân biệt người**, không phải
+để thể hiện thương hiệu. Ở `Avatar.Group` trên Trang chủ, nơi các avatar chồng
+lên nhau và không có tên đi kèm, màu là thứ duy nhất tách được người này với
+người kia.
 
 Chữ trắng trên `#1e45fc` đạt `6.3:1`, và chính `#1e45fc` nổi `6.3:1` trên nền
 trắng — nên brand dùng được cho cả nền tô đặc lẫn chữ và đường viền mảnh.
