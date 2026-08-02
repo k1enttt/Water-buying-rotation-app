@@ -54,8 +54,8 @@ func transferAdmin(e *core.RequestEvent) error {
 		if err != nil {
 			return err
 		}
-		// Hạ và nâng phải cùng một transaction: đứt ở giữa là phòng không còn
-		// trưởng phòng nào, mà lúc đó cũng không ai sửa được rooms để tự cứu.
+		// Đứt giữa transaction là phòng mất trưởng phòng vĩnh viễn: rooms lúc
+		// đó không còn ai sửa được.
 		for _, m := range members {
 			if m.Id != target.Id && m.GetString("role") == "admin" {
 				m.Set("role", "member")

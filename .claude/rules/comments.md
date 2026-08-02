@@ -62,8 +62,7 @@ Chép lại là tạo bản sao thứ hai, và nó sẽ lệch khi quy ước đ
 **Con số đo được, kèm đơn vị.** `// #ffc94b với chữ trắng chỉ đạt 1.5:1, dưới
 chuẩn AA` đáng giá hơn `// màu này khó đọc`.
 
-**Hệ quả nếu làm sai.** `// Không nguyên tử thì đứt ở giữa là phòng không còn
-trưởng phòng nào, mà lúc đó cũng không ai sửa được rooms để tự cứu.`
+**Hệ quả nếu làm sai.** `// Đứt giữa transaction là phòng mất trưởng phòng vĩnh viễn.`
 
 **Ràng buộc từ bên ngoài** — trình duyệt, thư viện, đặc tả, phần cứng:
 `// iOS xét theo pixel tính toán, không theo cỡ chữ gốc của trình duyệt.`
