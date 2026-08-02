@@ -58,11 +58,15 @@ export function DisputedBanner({
             </Text>
           </div>
 
+          {/* Đỏ ở thẻ này là màu TRẠNG THÁI — khớp badge "bị phản đối" trong danh
+              sách và chip đỏ ở Lịch sử. Nút thì mang nghĩa riêng của nó: giữ
+              nguyên là kết cục bình thường nên tô brand, còn đỏ để dành cho đúng
+              cái cửa phá huỷ. Trước đây ngược lại, đỏ đặc nằm trên hành động an
+              toàn còn hành động huỷ thì chỉ có viền mờ. */}
           <Group gap="xs" grow>
             <Button
               size="sm"
               radius="xl"
-              color="red.8"
               loading={confirm.isPending}
               onClick={() => confirm.mutate(p.id)}
             >
