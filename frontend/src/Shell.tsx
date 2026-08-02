@@ -116,12 +116,12 @@ export function Shell() {
         right={0}
       >
         <Box pos="relative" h={TAB_BAR_HEIGHT} px={BAR_PADDING}>
-          {/* Viên thuốc là MỘT phần tử trượt ngang, không phải nền bật/tắt ở từng
-              tab. Bật/tắt thì nó nhấp nháy tại chỗ; trượt thì mắt bám theo được và
-              hiểu là "vừa chuyển từ đây sang đây".
+          {/* Một phần tử trượt ngang chứ không phải nền bật/tắt ở từng tab: bật
+              tắt thì nó nhấp nháy tại chỗ, không cho thấy đã chuyển từ tab nào
+              sang tab nào.
 
-              activeIndex = -1 khi đang ở đường dẫn con không nằm trong thanh tab —
-              lúc đó ẩn hẳn viên thuốc thay vì để nó đứng nhầm chỗ. */}
+              activeIndex = -1 ở đường dẫn con không nằm trong thanh tab; lúc đó
+              ẩn viên thuốc thay vì để nó đứng nhầm chỗ. */}
           <Box
             aria-hidden
             className="app-tab-pill"

@@ -14,9 +14,8 @@ import { useConfirmPurchase } from './queries'
  * ghi bị phản đối, đọc xong là hết — mà treo thì kéo dài tới khi có người quyết.
  * Trang chủ là chỗ admin đằng nào cũng mở, chuông thì có thể không.
  *
- * Cùng lối với thẻ "Bạn có mua …?": nói thẳng một bản ghi, quyết được ngay tại
- * chỗ, dư mới dẫn sang Lịch sử. Trước đây dải này chỉ kể lể rồi đẩy admin đi nơi
- * khác mới làm được việc.
+ * Hỏi một bản ghi và quyết được tại chỗ, dư mới dẫn sang Lịch sử — cùng lối với
+ * ConfirmCard.
  */
 export function DisputedBanner({
   roomId,
@@ -50,19 +49,14 @@ export function DisputedBanner({
             <Text size="sm" fw={700}>
               Bản ghi {p.quantity} {bottleLabel} của {who} bị phản đối
             </Text>
-            {/* Giữ đúng mệnh đề đáng giá: treo thì cả phòng xếp lượt trên một
-                bảng số thiếu. Bỏ câu "bạn xem rồi chọn giữ nguyên hay hủy" —
-                hai cái nút bên dưới đã nói điều đó rồi. */}
             <Text size="xs" c="dimmed">
               {formatWhen(p.occurred_at)} · chưa tính vào lượt của ai cho tới khi bạn quyết
             </Text>
           </div>
 
-          {/* Đỏ ở thẻ này là màu TRẠNG THÁI — khớp badge "bị phản đối" trong danh
-              sách và chip đỏ ở Lịch sử. Nút thì mang nghĩa riêng của nó: giữ
-              nguyên là kết cục bình thường nên tô brand, còn đỏ để dành cho đúng
-              cái cửa phá huỷ. Trước đây ngược lại, đỏ đặc nằm trên hành động an
-              toàn còn hành động huỷ thì chỉ có viền mờ. */}
+          {/* Nền đỏ là màu trạng thái, khớp badge "bị phản đối" ở danh sách và
+              chip đỏ ở Lịch sử. Nút mang nghĩa riêng: giữ nguyên là kết cục
+              thường nên tô brand, đỏ dành cho nút phá huỷ. */}
           <Group gap="xs" grow>
             <Button
               size="sm"

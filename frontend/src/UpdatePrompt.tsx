@@ -16,10 +16,8 @@ export function UpdatePrompt() {
   if (!needRefresh) return null
 
   return (
-    // Neo TRÊN thanh tab, không phải sát đáy màn hình. Thanh tab cố định cao
-    // TAB_BAR_HEIGHT ở đáy, nên bottom:12 đặt dải này nằm gọn bên trong nó —
-    // nút "Tải lại" bị che, bấm không tới. Nút nổi "Tôi vừa mua" neo đúng cách
-    // từ đầu, dải này thì không.
+    // Thanh tab cố định cao TAB_BAR_HEIGHT ở đáy, nên bottom nhỏ hơn số đó đặt
+    // dải này nằm bên trong nó và nút "Tải lại" bấm không tới.
     <Affix position={{ bottom: TAB_BAR_HEIGHT + 12, left: 12, right: 12 }}>
       <Paper withBorder shadow="md" p="sm">
         <Group justify="space-between" wrap="nowrap">

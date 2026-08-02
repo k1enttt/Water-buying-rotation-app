@@ -19,11 +19,9 @@ export const theme = createTheme({
   colors: { brand },
   primaryColor: 'brand',
 
-  // Chọn mực trắng hay đen theo độ sáng nền, ngưỡng mặc định 0.3.
-  //
-  // Brand (0.116) và đỏ (0.271) đều dưới ngưỡng nên vẫn mực trắng như cũ —
-  // bật cái này không đổi gì ở chúng. Nó tồn tại vì VÀNG: chip "Chờ xác nhận"
-  // tô đặc bằng yellow[6] (0.6), mực trắng ở đó chỉ đạt 1.9:1.
+  // Chọn mực trắng hay đen theo độ sáng nền, ngưỡng 0.3. Cần cho vàng: chip
+  // "Chờ xác nhận" tô yellow[6] (0.6), mực trắng ở đó chỉ 1.9:1. Brand (0.116)
+  // và đỏ (0.271) dưới ngưỡng nên vẫn mực trắng.
   autoContrast: true,
 })
 

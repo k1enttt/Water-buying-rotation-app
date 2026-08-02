@@ -12,14 +12,12 @@ const DEFAULT_AUTO_CONFIRM_HOURS = 12
 /**
  * "Người ta ghi rằng bạn đã mua — đúng không?" (§5.3 E22)
  *
- * Đặt ngay đầu Trang chủ chứ không giấu trong hộp thư: đây là câu hỏi đang chờ
- * bạn trả lời, không phải tin tức để đọc lúc rảnh. Và im lặng ở đây có hậu quả —
- * quá hạn thì hệ thống tự tính là đúng — nên phải nói ra điều đó ngay trên thẻ.
+ * Đặt đầu Trang chủ chứ không giấu trong hộp thư: im lặng ở đây có hậu quả, quá
+ * hạn thì hệ thống tự tính là đúng.
  *
- * Thẻ hỏi về ĐÚNG MỘT bản ghi, không liệt kê cả danh sách. Hai lý do: một câu
- * hỏi có/không thì trả lời được ngay, còn một danh sách thì phải đọc hết mới
- * biết bắt đầu từ đâu; và thẻ này nằm trên cùng Trang chủ nên nó dài ra bao
- * nhiêu là đẩy phần còn lại xuống bấy nhiêu. Còn dư thì dẫn sang Lịch sử.
+ * Hỏi đúng một bản ghi, không liệt kê: câu hỏi có/không trả lời được ngay, và
+ * thẻ nằm trên cùng nên nó dài thêm bao nhiêu là đẩy phần dưới xuống bấy nhiêu.
+ * Dư thì dẫn sang Lịch sử.
  */
 export function ConfirmCard({
   roomId,
@@ -62,8 +60,8 @@ export function ConfirmCard({
         {/* key theo id: trả lời xong bản này thì câu hỏi kế tiếp là một khối mới,
             React dựng lại nên hiệu ứng fade chạy lại từ đầu. */}
         <Stack gap="xs" key={p.id} className="app-fade-in">
-          {/* Hỏi thẳng thay vì tường thuật. "X ghi nhận bạn đã mua 1 bình" là câu
-              kể, người đọc phải tự dịch sang câu hỏi rồi mới trả lời được. */}
+          {/* Câu hỏi trực tiếp trả lời được ngay; câu kể thì người đọc phải tự
+              dịch sang câu hỏi trước. */}
           <div>
             <Text fz="md" fw={600}>
               Bạn có mua {p.quantity} {bottleLabel}?

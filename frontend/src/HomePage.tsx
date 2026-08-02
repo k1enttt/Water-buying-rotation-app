@@ -216,10 +216,9 @@ export function HomePage() {
 /**
  * Giọt nước trong logo, tràn mép phải để góc đó khỏi trống.
  *
- * Lấy màu theo `currentColor` nên thẻ tô đặc thì nó là vệt trắng mờ, thẻ câm màu
- * thì là vệt xám mờ — cùng một hình, không cần hai bản. Ở nền brand, trắng 14%
- * làm nền chỗ đó sáng lên thành #3e5ffc, chữ trắng vẫn còn 4.9:1 nên vẫn qua AA
- * kể cả khi chữ đè lên hoạ tiết. aria-hidden vì nó thuần trang trí.
+ * Lấy `currentColor` nên thẻ tô đặc cho vệt trắng, thẻ câm màu cho vệt xám —
+ * một hình dùng cho cả hai. Trắng 14% trên nền brand cho #3e5ffc, chữ trắng ở đó
+ * còn 4.9:1 nên vẫn qua AA. aria-hidden vì thuần trang trí.
  */
 function DropletMotif({ opacity }: { opacity: number }) {
   return (
@@ -242,9 +241,8 @@ function DropletMotif({ opacity }: { opacity: number }) {
 /**
  * Không ai đủ điều kiện mua (§5.4 E28).
  *
- * Giữ nguyên hình dạng thẻ Tới lượt, chỉ câm màu. Nó đang trả lời ĐÚNG câu hỏi
- * mà thẻ kia trả lời và nằm đúng vị trí đó — vẽ thành một dải cảnh báo phẳng thì
- * mắt đang quen tìm khối lớn ở chỗ này sẽ hụt.
+ * Giữ hình dạng thẻ Tới lượt, chỉ câm màu: nó trả lời cùng câu hỏi và nằm cùng
+ * vị trí, nên vẽ khác dạng là buộc người đọc tìm lại.
  */
 function IdleCard({ onRecord }: { onRecord: () => void }) {
   return (
@@ -288,12 +286,11 @@ function TurnCard({
   // Giọng điệu không phán xét: "đang thiếu" chứ không phải "đang nợ" (§10.3).
   const detail = `đang ${shortfallPhrase(shortfall, bottleLabel)}`
 
-  // Thẻ này là câu trả lời cho mục tiêu M1 — "đến lượt ai" trong dưới một giây —
-  // nên nó là thứ DUY NHẤT trên Trang chủ được tô đặc. Bảng màu đơn sắc không có
-  // màu thứ hai để hút mắt, độ đặc là thứ còn lại để nói "đọc tôi trước".
+  // Thẻ này trả lời mục tiêu M1 — "đến lượt ai" trong dưới một giây — nên là thứ
+  // duy nhất trên Trang chủ được tô đặc, theo quy ước ở docs/design-tokens.md.
   //
-  // Tên người là chữ to nhất thẻ, không phải cụm "Tới lượt": câu hỏi cần trả lời
-  // là "ai", chứ không phải "chuyện gì".
+  // Tên người là chữ to nhất thẻ, không phải cụm "Tới lượt": câu cần trả lời là
+  // "ai".
   return (
     <Card
       padding="lg"
@@ -317,9 +314,7 @@ function TurnCard({
         </Text>
 
         <Stack gap="xs" mt="md">
-          {/* Huých gửi thông báo đẩy thật — nó là hành động, không phải lối thoát.
-              Trước đây vẽ bằng variant="subtle" nên ra chữ brand[9] gần như đen,
-              không ai nhận ra bấm được. */}
+          {/* Huých gửi thông báo đẩy thật, nên nó là hành động chính của thẻ. */}
           {!isYou && (
             <Button
               variant="white"
@@ -332,7 +327,8 @@ function TurnCard({
             </Button>
           )}
           <Button
-            // Còn mình Vì sao thì cho nó viền để không thành một dòng chữ lạc lõng.
+            // Còn một mình thì cho viền: chữ trắng không nền không viền trên nền
+            // brand không có tín hiệu nào cho biết bấm được.
             variant={isYou ? 'outline' : 'subtle'}
             color="white"
             radius="xl"

@@ -7,10 +7,9 @@ body,
 
 /* Thanh tab dưới cùng — xem Shell.tsx.
 
-   Viên thuốc trượt bằng đường cong "standard" của Material: ra nhanh, vào chậm.
-   Chữ và icon đổi màu chậm hơn viên thuốc một chút (200ms so với 280ms) để màu
-   trắng kịp bắt đầu hiện lúc viên thuốc đã trôi tới nơi, thay vì đổi trước rồi
-   đứng chờ nền chạy theo. */
+   cubic-bezier là đường cong "standard" của Material: ra nhanh, vào chậm. Chữ và
+   icon đổi màu trong 200ms, chậm hơn viên thuốc 280ms, để màu trắng bắt đầu hiện
+   lúc viên thuốc đã trôi tới nơi. */
 .app-tab-pill {
   transition: transform 280ms cubic-bezier(0.4, 0, 0.2, 1), opacity 160ms linear;
 }
@@ -30,10 +29,8 @@ body,
   stroke-width: 2.2;
 }
 
-/* Nội dung vừa thay trong một thẻ đang mở. Dùng cho thẻ "Bạn có mua …?": trả lời
-   xong một bản ghi thì câu hỏi kế tiếp hiện ra, và nếu nó nhảy vào tức thì thì
-   người dùng dễ tưởng mình bấm hụt. Chỉ có lượt vào, không có lượt ra — phần cũ
-   đã bị React thay mất rồi. */
+/* Nội dung vừa thay trong một thẻ đang mở: đổi tức thì thì người dùng không
+   nhận ra nội dung đã khác. Không có lượt ra vì React đã thay phần cũ. */
 @keyframes app-fade-in {
   from {
     opacity: 0;
@@ -49,7 +46,6 @@ body,
   animation: app-fade-in 220ms ease-out both;
 }
 
-/* Ai đã tắt hiệu ứng chuyển động ở cấp hệ điều hành thì tôn trọng lựa chọn đó. */
 @media (prefers-reduced-motion: reduce) {
   .app-tab-pill,
   .app-tab-item,
