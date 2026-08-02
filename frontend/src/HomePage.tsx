@@ -1,6 +1,5 @@
 import {
   Affix,
-  Alert,
   Avatar,
   Box,
   Button,
@@ -96,9 +95,7 @@ export function HomePage() {
             }
           />
         ) : (
-          <Alert color="yellow">
-            Không ai đang rảnh để mua. Ai giúp được thì bấm “Tôi vừa mua”.
-          </Alert>
+          <IdleCard onRecord={() => setSheetOpen(true)} />
         )}
 
         {!!next?.queue?.length && (
@@ -216,6 +213,63 @@ export function HomePage() {
   )
 }
 
+/**
+ * Giọt nước trong logo, tràn mép phải để góc đó khỏi trống.
+ *
+ * Lấy màu theo `currentColor` nên thẻ tô đặc thì nó là vệt trắng mờ, thẻ câm màu
+ * thì là vệt xám mờ — cùng một hình, không cần hai bản. Ở nền brand, trắng 14%
+ * làm nền chỗ đó sáng lên thành #3e5ffc, chữ trắng vẫn còn 4.9:1 nên vẫn qua AA
+ * kể cả khi chữ đè lên hoạ tiết. aria-hidden vì nó thuần trang trí.
+ */
+function DropletMotif({ opacity }: { opacity: number }) {
+  return (
+    <Box
+      component="svg"
+      viewBox="0 0 512 512"
+      aria-hidden
+      pos="absolute"
+      style={{ right: -38, top: -54, width: 214, pointerEvents: 'none' }}
+    >
+      <path
+        fill="currentColor"
+        opacity={opacity}
+        d="M256 104c-8 0-15 4-19 11-13 21-42 71-58 108-11 26-17 48-17 68 0 52 42 94 94 94s94-42 94-94c0-20-6-42-17-68-16-37-45-87-58-108-4-7-11-11-19-11z"
+      />
+    </Box>
+  )
+}
+
+/**
+ * Không ai đủ điều kiện mua (§5.4 E28).
+ *
+ * Giữ nguyên hình dạng thẻ Tới lượt, chỉ câm màu. Nó đang trả lời ĐÚNG câu hỏi
+ * mà thẻ kia trả lời và nằm đúng vị trí đó — vẽ thành một dải cảnh báo phẳng thì
+ * mắt đang quen tìm khối lớn ở chỗ này sẽ hụt.
+ */
+function IdleCard({ onRecord }: { onRecord: () => void }) {
+  return (
+    <Card withBorder padding="lg" radius="md" pos="relative" style={{ overflow: 'hidden' }}>
+      <DropletMotif opacity={0.06} />
+
+      <Box pos="relative">
+        <Text fz={11} fw={700} tt="uppercase" lts={1.2} c="dimmed">
+          Tới lượt
+        </Text>
+        <Text fz={31} fw={800} lh={1.1}>
+          Chưa ai
+        </Text>
+        <Text size="sm" c="dimmed">
+          cả phòng đang để “đang vắng”
+        </Text>
+
+        <Button variant="outline" radius="xl" fullWidth mt="md" onClick={onRecord}>
+          Tôi mua giúp
+        </Button>
+      </Box>
+    </Card>
+  )
+}
+
 function TurnCard({
   displayName,
   isYou,
@@ -241,23 +295,15 @@ function TurnCard({
   // Tên người là chữ to nhất thẻ, không phải cụm "Tới lượt": câu hỏi cần trả lời
   // là "ai", chứ không phải "chuyện gì".
   return (
-    <Card padding="lg" radius="md" bg="var(--mantine-primary-color-filled)" c="white" pos="relative" style={{ overflow: 'hidden' }}>
-      {/* Giọt nước trong logo, tràn mép phải để góc đó khỏi trống. Trắng 14% làm
-          nền chỗ đó sáng lên thành #3e5ffc — chữ trắng vẫn còn 4.9:1, vẫn qua AA
-          kể cả khi chữ đè lên hoạ tiết. aria-hidden vì nó thuần trang trí. */}
-      <Box
-        component="svg"
-        viewBox="0 0 512 512"
-        aria-hidden
-        pos="absolute"
-        style={{ right: -38, top: -54, width: 214, pointerEvents: 'none' }}
-      >
-        <path
-          fill="currentColor"
-          opacity={0.14}
-          d="M256 104c-8 0-15 4-19 11-13 21-42 71-58 108-11 26-17 48-17 68 0 52 42 94 94 94s94-42 94-94c0-20-6-42-17-68-16-37-45-87-58-108-4-7-11-11-19-11z"
-        />
-      </Box>
+    <Card
+      padding="lg"
+      radius="md"
+      bg="var(--mantine-primary-color-filled)"
+      c="white"
+      pos="relative"
+      style={{ overflow: 'hidden' }}
+    >
+      <DropletMotif opacity={0.14} />
 
       <Box pos="relative">
         <Text fz={11} fw={700} tt="uppercase" lts={1.2} c="brand.2">
