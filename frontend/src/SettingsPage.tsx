@@ -11,12 +11,13 @@ import {
   Text,
   TextInput,
 } from '@mantine/core'
-import { IconCheck, IconCopy, IconUserPlus } from '@tabler/icons-react'
+import { IconCheck, IconChevronRight, IconCopy, IconLock, IconUserPlus } from '@tabler/icons-react'
 import { useDisclosure, useMediaQuery } from '@mantine/hooks'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 
 import { InvitePanel } from './InvitePanel'
+import { TransferAdminModal } from './TransferAdminModal'
 import { LeaveRoomSection } from './LeaveRoomSection'
 import { LogoutSection } from './LogoutSection'
 import { NotificationSection } from './NotificationSection'
@@ -46,6 +47,7 @@ export function SettingsPage() {
   const { data: next } = useNextBuyer(roomId)
   const update = useUpdateRoom(roomId)
   const [inviteOpen, inviteHandlers] = useDisclosure(false)
+  const [transferOpen, transferHandlers] = useDisclosure(false)
   // getInitialValueInEffect: false để đọc ngay từ lần render đầu — mặc định của
   // Mantine trả undefined một nhịp, và trên điện thoại nhịp đó là một lần nhấp
   // nháy chữ "Mời" trước khi thu về icon.
@@ -66,6 +68,11 @@ export function SettingsPage() {
 
   const me = memberships?.find((m) => m.user === user?.id)
   const canEdit = me?.role === 'admin' || room.owner === user?.id
+
+  // Sau route chuyển quyền thì phòng luôn có đúng một trưởng phòng, nhưng dữ
+  // liệu cũ có thể còn nhiều — nối tên bằng dấu phẩy thay vì chọn bừa một người.
+  const admins = (memberships ?? []).filter((m) => m.role === 'admin')
+  const adminNames = admins.map((m) => m.display_name).join(', ') || 'chưa có ai'
   const myStanding = next?.standings.find((s) => s.membershipId === me?.id)
 
   const dirty =
@@ -84,6 +91,40 @@ export function SettingsPage() {
         value={name}
         disabled={!canEdit}
         onChange={(e) => setName(e.currentTarget.value)}
+      />
+
+      {/* Dòng này là chỗ DUY NHẤT ở màn Cài đặt trả lời "ai là trưởng phòng", và
+          cả hai vai đều thấy. Thiếu nó thì thành viên bị chặn ở dưới đọc xong
+          dòng "chỉ trưởng phòng đổi được" là hết đường — không biết nhắn ai. */}
+      <div>
+        <Text size="sm" fw={500} mb={4}>
+          Trưởng phòng
+        </Text>
+        {canEdit ? (
+          <Button
+            variant="outline"
+            fullWidth
+            justify="space-between"
+            rightSection={<IconChevronRight size={16} />}
+            onClick={transferHandlers.open}
+          >
+            {adminNames} (bạn)
+          </Button>
+        ) : (
+          <Paper withBorder p="sm">
+            <Text size="sm" fw={600}>
+              {adminNames}
+            </Text>
+          </Paper>
+        )}
+      </div>
+
+      <TransferAdminModal
+        opened={transferOpen}
+        onClose={transferHandlers.close}
+        roomId={roomId}
+        memberships={memberships ?? []}
+        myMembershipId={me?.id ?? ''}
       />
 
       <div>
@@ -161,8 +202,12 @@ export function SettingsPage() {
         onChange={(v) => setEditWindow(typeof v === 'number' ? v : DEFAULT_EDIT_WINDOW)}
       />
 
+      {/* Nói đích danh ai mở được, thay vì chỉ nói "bạn không được". Câu cũ là
+          một ngõ cụt; câu này biến nó thành bước tiếp theo. */}
       {!canEdit && (
-        <Alert variant="light">Chỉ admin của phòng mới đổi được những mục này.</Alert>
+        <Alert variant="light" icon={<IconLock size={18} />}>
+          Chỉ trưởng phòng đổi được. Nhắn <b>{adminNames}</b> nếu cả phòng muốn đổi.
+        </Alert>
       )}
       {update.isError && <Alert color="red">Lưu chưa được. Thử lại nhé.</Alert>}
 

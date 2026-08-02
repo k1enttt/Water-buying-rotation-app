@@ -13,7 +13,8 @@ import { IconChevronDown, IconChevronUp } from '@tabler/icons-react'
 import { useParams } from 'react-router'
 
 import { shortfallPhrase } from './format'
-import { useHistory, useNextBuyer, useRoom, useSwapRotation } from './queries'
+import { useAuthUser } from './pocketbase'
+import { useHistory, useMemberships, useNextBuyer, useRoom, useSwapRotation } from './queries'
 
 /**
  * Màn 11. Không gọi thêm gì cho phần chính: route /next đã trả standings theo
@@ -29,7 +30,17 @@ export function MembersPage() {
   const { data: purchases } = useHistory(roomId, false)
   const swap = useSwapRotation(roomId)
 
+  // Standing không mang role, nhưng useMemberships thì có và SettingsPage đã gọi
+  // nó rồi — React Query dùng chung cache nên thêm chỗ này không tốn request.
+  // Rẻ hơn hẳn việc thêm một trường mới xuyên backend.
+  const user = useAuthUser()
+  const { data: memberships } = useMemberships(roomId)
+
   if (isPending) return <Skeleton h={280} radius="md" />
+
+  const roleOf = (membershipId: string) =>
+    memberships?.find((m) => m.id === membershipId)?.role
+  const iAmAdmin = memberships?.find((m) => m.user === user?.id)?.role === 'admin'
 
   const bottleLabel = room?.settings?.bottleLabel || 'bình'
   const standings = next?.standings ?? []
@@ -66,13 +77,25 @@ export function MembersPage() {
                 {s.isYou ? `${s.displayName} (bạn)` : s.displayName}
               </Text>
               {s.membershipId === next?.next?.membershipId && <Badge size="xs">tới lượt</Badge>}
+              {/* Đây là chỗ DUY NHẤT trong app trả lời "ai là trưởng phòng".
+                  Dùng variant="light" chứ không tô đặc: tô đặc trong app này
+                  nghĩa là "việc của bạn ngay bây giờ", còn đây là thông tin nền.
+                  Nhờ vậy nó cũng không tranh chỗ với badge "tới lượt" ngay cạnh. */}
+              {roleOf(s.membershipId) === 'admin' && (
+                <Badge size="xs" variant="light">
+                  ★ trưởng phòng
+                </Badge>
+              )}
               {!s.eligible && (
                 <Badge size="xs" variant="default">
                   🏖 vắng mặt
                 </Badge>
               )}
             </Group>
-            <Group gap={2} wrap="nowrap">
+            {/* Ẩn HẲN với thành viên thường, không phải làm mờ. Nút xám vẫn nói
+                "bạn làm được, chỉ là chưa" — sai thông điệp, vì họ sẽ không bao
+                giờ bấm được. Server cũng đã chặn từ migration 1785672000. */}
+            <Group gap={2} wrap="nowrap" display={iAmAdmin ? undefined : 'none'}>
               <ActionIcon
                 variant="subtle"
                 size="sm"
@@ -140,9 +163,12 @@ export function MembersPage() {
         </Group>
       )}
 
-      <Text size="xs" c="dimmed" mt="xs">
-        Dùng mũi tên để đổi thứ tự vòng. Thứ tự chỉ dùng khi mọi người đang ngang nhau.
-      </Text>
+      {/* Dòng này nói về mũi tên nên cũng chỉ trưởng phòng thấy. */}
+      {iAmAdmin && (
+        <Text size="xs" c="dimmed" mt="xs">
+          Dùng mũi tên để đổi thứ tự vòng. Thứ tự chỉ dùng khi mọi người đang ngang nhau.
+        </Text>
+      )}
     </Stack>
   )
 }
