@@ -1,4 +1,14 @@
-# Tới Lượt
+<div align="center">
+  <img src="frontend/public/icon.svg" width="72" alt="">
+  <h1>Tới Lượt</h1>
+  <p><em>Hết cãi nhau chuyện mua nước</em></p>
+  <p>
+    <img src="https://img.shields.io/badge/Go-1.25-00ADD8?logo=go&logoColor=white" alt="Go 1.25">
+    <img src="https://img.shields.io/badge/PocketBase-0.39-B8DBE4?logo=pocketbase&logoColor=black" alt="PocketBase 0.39">
+    <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19">
+    <img src="https://img.shields.io/badge/PWA-c%C3%A0i%20%C4%91%C6%B0%E1%BB%A3c-5A0FC8?logo=pwa&logoColor=white" alt="PWA cài được">
+  </p>
+</div>
 
 App quản lý lượt mua nước cho nhóm ở chung. Trả lời hai câu hỏi: **đến lượt ai** và **bình còn hay hết**.
 
