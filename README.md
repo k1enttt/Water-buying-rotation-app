@@ -7,6 +7,7 @@
     <img src="https://img.shields.io/badge/PocketBase-0.39-B8DBE4?logo=pocketbase&logoColor=black" alt="PocketBase 0.39">
     <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19">
     <img src="https://img.shields.io/badge/PWA-5A0FC8?logo=pwa&logoColor=white" alt="PWA">
+    <img src="https://img.shields.io/badge/License-MIT-green" alt="License: MIT">
   </p>
 </div>
 
@@ -71,3 +72,11 @@ Lộ trình đầy đủ ở §15 của đặc tả.
 
 - [`DEVELOPMENT.md`](DEVELOPMENT.md) — dựng môi trường, chạy dev, build, test, quy ước đóng góp
 - [`docs/spec.md`](docs/spec.md) — đặc tả đầy đủ
+
+## Tác giả
+
+k1enttt — [kientathuc@gmail.com](mailto:kientathuc@gmail.com)
+
+## Giấy phép
+
+[MIT](LICENSE)
